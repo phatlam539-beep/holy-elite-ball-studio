@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "title": "Why Deep-Sea Fish Don't Crush",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "font": "Segoe UI Black",
+  "palette": {
+    "bg": "#0A0E1A",
+    "surface": "#131B2E",
+    "text_primary": "#F8FAFC",
+    "text_muted": "#94A3B8",
+    "gold": "#FFD23F",
+    "cyan": "#38BDF8",
+    "green": "#22C55E",
+    "red": "#EF4444"
+  },
+  "audio": {
+    "path": "audio/narration_master.wav",
+    "sample_rate": 44100,
+    "channels": 2,
+    "duration_sec": 6.5,
+    "lufs": -14.0
+  },
+  "scenes": [
+    {
+      "id": "scene_01_hook",
+      "act": "hook",
+      "start_sec": 0.0,
+      "duration_sec": 3.0,
+      "narration": "At 8,000 meters down, ocean pressure hits 800 atmospheres and should flatten any skull.",
+      "on_screen_text": "800 ATM = INSTANT CRUSH",
+      "visual_layer": {
+        "layer1_bg": "obsidian_grid_abyss",
+        "layer2_pixel": "sprites/snailfish_depth_270x480.png",
+        "layer3_hud": "pressure_gauge_800atm"
+      },
+      "hud_callout": "800 ATMOSPHERES",
+      "sfx_cue": "alert",
+      "highlight_terms": [
+        { "term": "800 atmospheres", "role": "gold" },
+        { "term": "flatten", "role": "red" }
+      ]
+    },
+    {
+      "id": "scene_02_mechanism",
+      "act": "mechanism",
+      "start_sec": 3.0,
+      "duration_sec": 3.5,
+      "narration": "But snailfish pack TMAO molecules inside their cells so water pressure stays balanced.",
+      "on_screen_text": "TMAO MOLECULES HOLD THE LINE",
+      "visual_layer": {
+        "layer1_bg": "slate_grid_zoom",
+        "layer2_pixel": "sprites/tmao_cell_shield_270x480.png",
+        "layer3_hud": "equilibrium_badge"
+      },
+      "hud_callout": "TMAO STABILIZER",
+      "sfx_cue": "success",
+      "highlight_terms": [
+        { "term": "TMAO molecules", "role": "cyan" },
+        { "term": "balanced", "role": "green" }
+      ]
+    }
+  ]
+}

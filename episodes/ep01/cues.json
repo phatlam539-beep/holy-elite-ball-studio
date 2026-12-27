@@ -1,0 +1,397 @@
+[
+  {
+    "index": 0,
+    "start_ms": 0,
+    "end_ms": 1561,
+    "text": "Your gym teacher lied.",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}Your gym teacher lied.",
+    "highlight_terms": [
+      {
+        "term": "lactic acid",
+        "role": "red"
+      },
+      {
+        "term": "burn",
+        "role": "gold"
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "start_ms": 1571,
+    "end_ms": 3132,
+    "text": "That burn isn't lactic",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}That {\\1c&H3FD2FF&}burn{\\1c&HFCFAF8&} isn't lactic",
+    "highlight_terms": [
+      {
+        "term": "lactic acid",
+        "role": "red"
+      },
+      {
+        "term": "burn",
+        "role": "gold"
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "start_ms": 3142,
+    "end_ms": 3990,
+    "text": "acid at all.",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}acid at all.",
+    "highlight_terms": [
+      {
+        "term": "lactic acid",
+        "role": "red"
+      },
+      {
+        "term": "burn",
+        "role": "gold"
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "start_ms": 4000,
+    "end_ms": 5414,
+    "text": "When you sprint, rapid",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}When you sprint, rapid",
+    "highlight_terms": [
+      {
+        "term": "ATP",
+        "role": "gold"
+      },
+      {
+        "term": "H+ ions",
+        "role": "red"
+      },
+      {
+        "term": "pH",
+        "role": "red"
+      }
+    ]
+  },
+  {
+    "index": 4,
+    "start_ms": 5424,
+    "end_ms": 7161,
+    "text": "ATP breakdown floods muscle",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}{\\1c&H3FD2FF&}ATP{\\1c&HFCFAF8&} breakdown floods muscle",
+    "highlight_terms": [
+      {
+        "term": "ATP",
+        "role": "gold"
+      },
+      {
+        "term": "H+ ions",
+        "role": "red"
+      },
+      {
+        "term": "pH",
+        "role": "red"
+      }
+    ]
+  },
+  {
+    "index": 5,
+    "start_ms": 7171,
+    "end_ms": 8390,
+    "text": "cells with H+ ions,",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}cells with {\\1c&H4444EF&}H+ ions{\\1c&HFCFAF8&},",
+    "highlight_terms": [
+      {
+        "term": "ATP",
+        "role": "gold"
+      },
+      {
+        "term": "H+ ions",
+        "role": "red"
+      },
+      {
+        "term": "pH",
+        "role": "red"
+      }
+    ]
+  },
+  {
+    "index": 6,
+    "start_ms": 8400,
+    "end_ms": 9490,
+    "text": "crashing your pH.",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}crashing your {\\1c&H4444EF&}pH{\\1c&HFCFAF8&}.",
+    "highlight_terms": [
+      {
+        "term": "ATP",
+        "role": "gold"
+      },
+      {
+        "term": "H+ ions",
+        "role": "red"
+      },
+      {
+        "term": "pH",
+        "role": "red"
+      }
+    ]
+  },
+  {
+    "index": 7,
+    "start_ms": 9500,
+    "end_ms": 10490,
+    "text": "So the enzyme LDH",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}So the enzyme {\\1c&HF8BD38&}LDH{\\1c&HFCFAF8&}",
+    "highlight_terms": [
+      {
+        "term": "LDH",
+        "role": "cyan"
+      },
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "H+",
+        "role": "red"
+      },
+      {
+        "term": "NAD+",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 8,
+    "start_ms": 10500,
+    "end_ms": 12137,
+    "text": "turns pyruvate into lactate,",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}turns pyruvate into {\\1c&HF8BD38&}lactate{\\1c&HFCFAF8&},",
+    "highlight_terms": [
+      {
+        "term": "LDH",
+        "role": "cyan"
+      },
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "H+",
+        "role": "red"
+      },
+      {
+        "term": "NAD+",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 9,
+    "start_ms": 12147,
+    "end_ms": 13666,
+    "text": "consuming H+ and recycling",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}consuming {\\1c&H4444EF&}H+{\\1c&HFCFAF8&} and recycling",
+    "highlight_terms": [
+      {
+        "term": "LDH",
+        "role": "cyan"
+      },
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "H+",
+        "role": "red"
+      },
+      {
+        "term": "NAD+",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 10,
+    "start_ms": 13676,
+    "end_ms": 15078,
+    "text": "NAD+ so glycolysis never",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}{\\1c&H5EC522&}NAD+{\\1c&HFCFAF8&} so glycolysis never",
+    "highlight_terms": [
+      {
+        "term": "LDH",
+        "role": "cyan"
+      },
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "H+",
+        "role": "red"
+      },
+      {
+        "term": "NAD+",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 11,
+    "start_ms": 15088,
+    "end_ms": 15490,
+    "text": "stalls.",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,100,\\fscx100\\fscy100)}stalls.",
+    "highlight_terms": [
+      {
+        "term": "LDH",
+        "role": "cyan"
+      },
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "H+",
+        "role": "red"
+      },
+      {
+        "term": "NAD+",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 12,
+    "start_ms": 15500,
+    "end_ms": 17157,
+    "text": "Then lactate shuttles out",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}Then {\\1c&HF8BD38&}lactate{\\1c&HFCFAF8&} shuttles out",
+    "highlight_terms": [
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "clean fuel",
+        "role": "gold"
+      },
+      {
+        "term": "mitochondria",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 13,
+    "start_ms": 17167,
+    "end_ms": 18157,
+    "text": "of your legs as",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}of your legs as",
+    "highlight_terms": [
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "clean fuel",
+        "role": "gold"
+      },
+      {
+        "term": "mitochondria",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 14,
+    "start_ms": 18167,
+    "end_ms": 19424,
+    "text": "clean fuel for your",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}{\\1c&H3FD2FF&}clean fuel{\\1c&HFCFAF8&} for your",
+    "highlight_terms": [
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "clean fuel",
+        "role": "gold"
+      },
+      {
+        "term": "mitochondria",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 15,
+    "start_ms": 19434,
+    "end_ms": 21490,
+    "text": "heart, liver, and mitochondria.",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}heart, liver, and {\\1c&H5EC522&}mitochondria{\\1c&HFCFAF8&}.",
+    "highlight_terms": [
+      {
+        "term": "lactate",
+        "role": "cyan"
+      },
+      {
+        "term": "clean fuel",
+        "role": "gold"
+      },
+      {
+        "term": "mitochondria",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 16,
+    "start_ms": 21500,
+    "end_ms": 22948,
+    "text": "Blaming lactate for the",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}Blaming lactate for the",
+    "highlight_terms": [
+      {
+        "term": "firefighters",
+        "role": "gold"
+      },
+      {
+        "term": "saving you",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 17,
+    "start_ms": 22958,
+    "end_ms": 24216,
+    "text": "burn is like blaming",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}burn is like blaming",
+    "highlight_terms": [
+      {
+        "term": "firefighters",
+        "role": "gold"
+      },
+      {
+        "term": "saving you",
+        "role": "green"
+      }
+    ]
+  },
+  {
+    "index": 18,
+    "start_ms": 24226,
+    "end_ms": 26000,
+    "text": "firefighters for saving you.",
+    "ass_text": "{\\fscx112\\fscy112\\t(0,120,\\fscx100\\fscy100)}{\\1c&H3FD2FF&}firefighters{\\1c&HFCFAF8&} for {\\1c&H5EC522&}saving you{\\1c&HFCFAF8&}.",
+    "highlight_terms": [
+      {
+        "term": "firefighters",
+        "role": "gold"
+      },
+      {
+        "term": "saving you",
+        "role": "green"
+      }
+    ]
+  }
+]

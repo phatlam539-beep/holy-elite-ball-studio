@@ -1,0 +1,102 @@
+{
+  "ep": "ep04-toilet-syncope",
+  "title": "Why Straining on the Toilet Makes You Dizzy",
+  "format_version": "3.2",
+  "composition_id": "Ep04ToiletSyncope",
+  "native_resolution": [270, 480],
+  "fps": 24,
+  "duration": 18.0,
+  "audio": {
+    "bg_music": "synth_audio_58.27hz_drone_pad",
+    "drone_level_db": -14.0,
+    "phone_hook_ms": 50,
+    "flow_shot1_trim_s": [0.0, 2.5],
+    "flow_shot2_trim_s": [0.0, 3.5]
+  },
+  "beats": [
+    {
+      "id": "shot1_jay_strain_a",
+      "t_start": 0.0,
+      "t_end": 1.2,
+      "caption": "NOT JUST \"HEAVY POOP.\"",
+      "source": "ep04_shot1_jay_strain_270x480.mp4"
+    },
+    {
+      "id": "shot1_jay_strain_b",
+      "t_start": 1.2,
+      "t_end": 2.5,
+      "caption": "YOU PINCHED A NERVE.",
+      "source": "ep04_shot1_jay_strain_270x480.mp4"
+    },
+    {
+      "id": "shot2_pelvis_squeeze_a",
+      "t_start": 2.5,
+      "t_end": 4.25,
+      "caption": "STRAINING SQUEEZES",
+      "source": "ep04_shot2_pelvis_squeeze_270x480.mp4"
+    },
+    {
+      "id": "shot2_pelvis_squeeze_b",
+      "t_start": 4.25,
+      "t_end": 6.0,
+      "caption": "VEINS & BLADDER TOO",
+      "source": "ep04_shot2_pelvis_squeeze_270x480.mp4"
+    },
+    {
+      "id": "shot3_warp_stall",
+      "t_start": 6.0,
+      "t_end": 7.25,
+      "caption": "BLOOD FLOW STALLS",
+      "component": "WarpTunnelCanvas"
+    },
+    {
+      "id": "shot4_vagus_brake_a",
+      "t_start": 7.25,
+      "t_end": 9.35,
+      "caption": "ONE NERVE HITS THE BRAKES",
+      "component": "NeuralPulseOverlay"
+    },
+    {
+      "id": "shot4_vagus_brake_b",
+      "t_start": 9.35,
+      "t_end": 11.5,
+      "caption": "HEART SLOWS. VISION DIMS.",
+      "component": "NeuralPulseOverlay"
+    },
+    {
+      "id": "shot5_jay_dizzy",
+      "t_start": 11.5,
+      "t_end": 13.5,
+      "caption": "PRESSURE DROPS FAST",
+      "source": "ep04_shot5_jay_dizzy.png"
+    },
+    {
+      "id": "shot5_jay_chill",
+      "t_start": 13.5,
+      "t_end": 15.5,
+      "caption": "THAT POST-POOP CHILL HITS.",
+      "source": "ep04_shot5_jay_chill.png"
+    },
+    {
+      "id": "shot6_loop_a",
+      "t_start": 15.5,
+      "t_end": 16.7,
+      "caption": "DON'T HOLD YOUR BREATH.",
+      "source": "ep04_shot1_frame0.png"
+    },
+    {
+      "id": "shot6_loop_b",
+      "t_start": 16.7,
+      "t_end": 18.0,
+      "caption": "",
+      "source": "ep04_shot1_frame0.png"
+    }
+  ],
+  "upload": {
+    "ig_caption": "Why straining on the toilet makes you dizzy. Holding your breath spikes belly pressure, squeezes return veins beside your bladder, and triggers a nerve reflex that slows your heart. Send this to the friend who lives on the toilet with their phone. #bodyscience #biology #healthfacts #guthealth #holyeliteball",
+    "tiktok_caption": "Straining on the toilet can briefly slow your heart. Send this to a 30-minute phone pooper. #bodyscience #biology #healthfacts #holyeliteball",
+    "yt_title": "Why Straining on the Toilet Makes You Dizzy",
+    "yt_description": "Why pushing too hard on the toilet can cause dizziness or a weird chill afterward: holding your breath spikes chest and belly pressure, briefly slows blood returning to your heart, and triggers a vagus nerve reflex (often called the Valsalva maneuver or defecation syncope). Exhale gently instead of holding your breath, and talk to a doctor if you ever faint or strain frequently.\n\n#Shorts #bodyscience #biology #healthfacts #holyeliteball",
+    "pinned_comment": "The actual biology behind toilet dizziness & that weird post-poop chill: Pushing while holding your breath performs a Valsalva maneuver. During the strain phase, intrathoracic and intra-abdominal pressures spike sharply, compressing large return veins (vena cavae) and reducing venous return, preload, and blood pressure — briefly dipping blood flow to your brain. When you stop pushing (release/recovery), pressure rebounds and baroreceptors plus visceral pelvic afferents stimulate the vagus nerve (parasympathetic reflex), slowing your heart (cardioinhibitory bradycardia) and dropping vessel tone (vasodepression). In vulnerable people — especially with dehydration, constipation, or older age — that swing can trigger situational (defecation) syncope. Note: Gentle steady exhaling reduces peak straining pressure. Talk to a doctor if you ever actually faint, feel chest pain, or deal with chronic constipation. Verified Sources (PubMed PMIDs): 26662857, 30725933, 15848122, 29562304, 20032564, 22188510, 3778072, 29262088."
+  }
+}

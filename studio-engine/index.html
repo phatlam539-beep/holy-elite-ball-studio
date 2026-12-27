@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>Elite Ball Knowledge — 3D Toon-Pixel Studio</title>
+</head>
+<body>
+  <div id="stage">
+    <!-- Low-res 360x640 WebGL canvas upscaled 3x via NearestFilter CSS to 1080x1920 -->
+    <canvas id="gl-canvas" width="360" height="640"></canvas>
+
+    <!-- Razor-sharp 1080x1920 Vector/DOM Overlay HUD -->
+    <div id="hud-overlay">
+      <!-- Top Telemetry Bar: y=130..230 (y=0..130 clear; right 140px clear) -->
+      <header id="telemetry-bar">
+        <div id="time-dilation-pill" class="tele-card tele-cyan">
+          <span class="chevrons" id="dilation-chevrons">&gt;&gt;</span>
+          <span id="dilation-label">REAL SPEED</span>
+        </div>
+
+        <div id="load-meter-card" class="tele-card tele-red">
+          <div class="load-header">
+            <i data-lucide="flame" class="icon-xs"></i>
+            <span>H+ / pH LOAD</span>
+          </div>
+          <div class="load-segments" id="load-segments"></div>
+        </div>
+
+        <div id="odometer-card" class="tele-card tele-gold">
+          <div class="odo-label">NAD+ RECYCLE</div>
+          <div class="odo-value" id="odometer-value">042%</div>
+        </div>
+      </header>
+
+      <!-- Chapter Banner: y=245..345 -->
+      <section id="chapter-banner">
+        <div class="hazard-stripe"></div>
+        <div class="chapter-pill" id="chapter-num">1</div>
+        <div class="chapter-copy">
+          <div class="chapter-title" id="chapter-title">LACTATE RESCUE LOCK</div>
+          <div class="chapter-sub" id="chapter-sub">MUSCLE SARCOMERE CUTAWAY // LDH POCKET</div>
+        </div>
+        <div class="hazard-stripe"></div>
+      </section>
+
+      <!-- 3D-Tracked Bent Elbow Callouts Layer (1080x1920 SVG + crisp DOM labels) -->
+      <svg id="callout-svg" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+      <div id="callout-labels"></div>
+
+      <!-- Macro-to-Micro Viewfinder Reticle [ ] + zoom flash -->
+      <div id="viewfinder-reticle">
+        <span class="bracket tl"></span>
+        <span class="bracket tr"></span>
+        <span class="bracket bl"></span>
+        <span class="bracket br"></span>
+        <span id="reticle-tag">MACRO LOCK</span>
+      </div>
+      <div id="zoom-flash"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

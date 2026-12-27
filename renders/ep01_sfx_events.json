@@ -1,0 +1,72 @@
+[
+  {
+    "sec": 0,
+    "type": "power_up",
+    "volume": 0.9,
+    "pitch": 1,
+    "note": "0.0s punchy Reels hook"
+  },
+  {
+    "sec": 2.6,
+    "type": "zoom_whoosh",
+    "volume": 0.8,
+    "pitch": 1,
+    "note": "2.6s zoom sub-whoosh into muscle"
+  },
+  {
+    "sec": 6.8,
+    "type": "alarm_stall",
+    "volume": 0.95,
+    "pitch": 1,
+    "note": "6.8s stall clank + motor power-down + BGM low-pass"
+  },
+  {
+    "sec": 10.8,
+    "type": "ldh_clunk",
+    "volume": 1,
+    "pitch": 1,
+    "note": "10.8s +6dB 4-layer LDH slam + -4dB BGM duck -> full drop!"
+  },
+  {
+    "sec": 15.1,
+    "type": "viewfinder_lock",
+    "volume": 0.85,
+    "pitch": 1,
+    "note": "15.1s MCT pneumatic valve pop"
+  },
+  {
+    "sec": 17.26,
+    "type": "gear_tick",
+    "volume": 0.8,
+    "pitch": 1,
+    "note": "Deep lub-dub heartbeat 1"
+  },
+  {
+    "sec": 18.34,
+    "type": "gear_tick",
+    "volume": 0.8,
+    "pitch": 1,
+    "note": "Deep lub-dub heartbeat 2"
+  },
+  {
+    "sec": 19.43,
+    "type": "gear_tick",
+    "volume": 0.8,
+    "pitch": 1,
+    "note": "Deep lub-dub heartbeat 3"
+  },
+  {
+    "sec": 20.52,
+    "type": "gear_tick",
+    "volume": 0.8,
+    "pitch": 1,
+    "note": "Deep lub-dub heartbeat 4"
+  },
+  {
+    "sec": 23.82,
+    "type": "power_up",
+    "volume": 0.75,
+    "pitch": 0.8,
+    "note": "23.82s decisive final sub-bass button hit"
+  }
+]

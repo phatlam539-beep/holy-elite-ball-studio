@@ -1,0 +1,65 @@
+{
+  "ep": "ep03-stand-up-dizzy",
+  "title": "Why Your Vision Goes Black When You Stand Up",
+  "format_version": "3.0",
+  "composition_id": "Ep03StandUpDizzy",
+  "native_resolution": [270, 480],
+  "fps": 24,
+  "duration": 21.5,
+  "audio": {
+    "bg_music": "synth_audio_58.27hz_drone_pad",
+    "flow_shot1_lowpass_hz": 1500,
+    "flow_shot1_gain_db": -9.0
+  },
+  "beats": [
+    {
+      "id": "shot1_standup",
+      "t_start": 0.0,
+      "t_end": 2.583,
+      "caption": "STAND UP TOO FAST",
+      "source": "ep03_shot1_clean_270x480.mp4"
+    },
+    {
+      "id": "shot2_gravity_drain",
+      "t_start": 2.583,
+      "t_end": 6.375,
+      "caption": "GRAVITY PULLS BLOOD",
+      "component": "GravityDrainCanvas"
+    },
+    {
+      "id": "shot3_pressure_drop",
+      "t_start": 6.375,
+      "t_end": 9.583,
+      "caption": "YOUR BRAIN LOSES PRESSURE",
+      "component": "WarpTunnelCanvas"
+    },
+    {
+      "id": "shot4_heart_surge",
+      "t_start": 9.583,
+      "t_end": 13.375,
+      "caption": "YOUR HEART PANICS",
+      "component": "HeartSurgeCanvas"
+    },
+    {
+      "id": "shot5_blood_reaches_eyes",
+      "t_start": 13.375,
+      "t_end": 16.958,
+      "caption": "BLOOD HITS YOUR EYES AGAIN",
+      "component": "NeuralPulseOverlay"
+    },
+    {
+      "id": "shot6_eye_loop",
+      "t_start": 16.958,
+      "t_end": 21.5,
+      "caption": "A 3-SECOND REBOOT.",
+      "component": "EyeLoopCanvas"
+    }
+  ],
+  "upload": {
+    "ig_caption": "Why your vision goes black when you stand up too fast. Gravity pulls blood toward your legs for a split second until your heart and blood vessels tighten to push pressure back up to your brain and eyes. Send this to the friend who stands up and sees the universe. #bodyscience #biology #healthfacts #science #holyeliteball",
+    "tiktok_caption": "Standing up too fast and seeing TV static is basically a 3-second blood pressure reboot. Send this to someone who gets this every morning. #bodyscience #biology #healthfacts #holyeliteball",
+    "yt_title": "Why Your Vision Goes Black When You Stand Up",
+    "yt_description": "Why standing up too fast causes brief dizziness and tunnel vision: gravity pulls blood toward your legs for a few seconds until your baroreceptor reflex speeds up your heart and tightens blood vessels to restore flow to your brain and eyes.\n\n#Shorts #bodyscience #biology #science #holyeliteball",
+    "pinned_comment": "The actual mechanism behind that 3-second blackout: Doctors call this brief drop initial orthostatic hypotension (a transient blood pressure drop within ~15 seconds of standing, >40 mmHg systolic and/or >20 mmHg diastolic). Standing up quickly lets gravity shift roughly 500–800 mL of blood toward your lower body and splanchnic vessels, briefly lowering arterial pressure and blood flow to your retina and brain. Pressure sensors in your carotid sinus and aortic arch (baroreceptors) fire within seconds, triggering sympathetic vasoconstriction and a faster heart rate to restore normal flow. Note: Occasional mild lightheadedness is common (especially when dehydrated or after sitting long), but frequent dizziness, chest pain, or actual fainting should be checked by a doctor. Sources (PubMed PMIDs): 17199559, 30078529, 17561808, 30190008, 26174784, 21431947."
+  }
+}

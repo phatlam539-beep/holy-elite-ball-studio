@@ -1,0 +1,70 @@
+import React from "react";
+import { Composition } from "remotion";
+import { Ep01Scene1 } from "./scenes/Ep01Scene1";
+import { Ep01Scene1V2 } from "./scenes/Ep01Scene1V2";
+import timing from "./scenes/ep01_scene1_timing.json";
+import { Ep02Caffeine } from "./Ep02Caffeine";
+import ep02Script from "../../episodes/ep02-caffeine/script.json";
+import { V3SmokeTest } from "./v3/V3SmokeTest";
+import { Ep03StandUpDizzy } from "./v3/Ep03StandUpDizzy";
+import { Ep04ToiletSyncope } from "./v3/Ep04ToiletSyncope";
+
+const FPS = 30;
+const SCENE1_FRAMES = Math.ceil(timing.duration_sec * FPS);
+const EP02_FRAMES = Math.round(ep02Script.duration * ep02Script.fps);
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      <Composition
+        id="Ep01Scene1"
+        component={Ep01Scene1}
+        durationInFrames={SCENE1_FRAMES}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Ep01Scene1V2"
+        component={Ep01Scene1V2}
+        durationInFrames={SCENE1_FRAMES}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Ep02Caffeine"
+        component={Ep02Caffeine}
+        durationInFrames={EP02_FRAMES}
+        fps={ep02Script.fps}
+        width={180}
+        height={320}
+        defaultProps={{ script: ep02Script }}
+      />
+      <Composition
+        id="V3SmokeTest"
+        component={V3SmokeTest}
+        durationInFrames={144}
+        fps={24}
+        width={270}
+        height={480}
+      />
+      <Composition
+        id="Ep03StandUpDizzy"
+        component={Ep03StandUpDizzy}
+        durationInFrames={516}
+        fps={24}
+        width={270}
+        height={480}
+      />
+      <Composition
+        id="Ep04ToiletSyncope"
+        component={Ep04ToiletSyncope}
+        durationInFrames={432}
+        fps={24}
+        width={270}
+        height={480}
+      />
+    </>
+  );
+};

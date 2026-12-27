@@ -1,0 +1,26 @@
+{
+  "name": "elite-ball-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real 30 fps Remotion motion-graphics engine for Elite Ball Knowledge",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:scene1": "remotion render src/index.ts Ep01Scene1 ../renders/ep01_scene1_preview.mp4 --codec=h264 --image-format=png --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/motion-blur": "^4.0.551",
+    "@remotion/noise": "^4.0.551",
+    "gsap": "^3.12.7",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

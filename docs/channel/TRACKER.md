@@ -1,0 +1,63 @@
+# Holy Elite Ball — Channel Tracker
+
+Combined Backlog, Episode Log, Insights Notes, and 30-Day Repost Calendar.
+
+---
+
+## 1. Active Pipeline & Backlog
+
+| Ep | Slug | Topic | Status | Target KPI / Notes |
+|---|---|---|---|---|
+| 01 | `ep01` | Lactate Myth | Published | Baseline established; 48h check pending Thu Dec 24 evening |
+| 02 | `ep02-caffeine` | Caffeine — 3 PM Crash | **`rendered_17s_v4_awaiting_review`** (17.0s / 510f paradox cold-open cut, living clock+DEBT HUD, shot1_b cup-rim clean, mirror-pad zero black gap, f426–f427 `#FFFFFF` flash, <=67 RGB colors/frame) | Target: IG Sends Per Reach + Full Completion/Loop; YT Stayed to watch `>= 60%` |
+| 03 | `ep03-stand-up-dizzy` | Vision Goes Black Standing Up | **`rendered_21.5s_v3_awaiting_review`** (Pixel-Cinema v3.0, 270x480@24fps -> 4x 1080x1920, Flow Shot 1 rescue + Canvas 2D Shots 2-6, 6 NCBI PMIDs, 4x2 QA) | Target: IG Sends Per Reach + 100% seamless loop |
+| 04 | `ep04-toilet-syncope` | Why Straining on the Toilet Makes You Dizzy | **`rendered_18s_v3_2_awaiting_review`** (v3.2 Jay hybrid, 270x480@24fps -> 4x 1080x1920, `5.76 MB`, 2 cleaned Flow clips + Shot 4 asymmetric vagus brake + Shot 5 dizzy->chill + Bayer loop, `0.0-0.5s` mid-band `-19.61 dBFS`, 8 verified PubMed PMIDs, `4x2` QA, self-score `7.4/10`) | Target: IG Sends Per Reach + YT Stayed to Watch `>= 60%` + Seamless Loop |
+| 05 | `ep04-creatine` | Creatine — ATP Refill & Water Myth | queued | Format v2.2/v3.x queued behind Ep 04 Toilet Syncope |
+| 06 | `ep05-hypertrophy` | Muscle Micro-Tears / Hypertrophy | queued | v3.0+ Pixel-Cinema Hybrid |
+
+---
+
+## 2. Episode Log & Insights Notes
+
+### Ep 01 — Lactate Myth (`ep01`)
+- **Length**: `24s` (Format v1)
+- **Instagram Reels (~9h snapshot)**:
+  - Views: `1,274` | Viewers: `1,058`
+  - Avg Watch Time: `9s / 24s` (`37.5%`) | Skip Rate: `35.9%`
+  - Likes: `13` (`1.2%`) | Saves: `0` | Shares: `0` | Reposts: `1` | Comments: `1`
+  - Profile Visits: `6` | Follows: `0`
+  - Audience: Age 18–34 `89.6%` (`100%` non-followers)
+- **YouTube Shorts (3h snapshot)**:
+  - Views: `769` | Engaged Views: `148`
+  - Stayed to Watch: `14.8%` vs Swiped Away: `85.2%`
+  - Avg View Duration: `0:19 / 0:24` (`~79%`)
+  - Device Watch Time: Mobile `45.8%`, TV `29.3%`, Computer `20.7%`, Tablet `4.2%`
+  - Search Traffic: `2.5%` (`19` views)
+- **Pending Insights**:
+  - Re-capture Geo/Country breakdown + YT Retention curve at **48h mark (Thu Dec 24 evening)**.
+- **Key Lessons Applied to Format v2.2**:
+  - People who stayed on YT watched `~79%`, proving core curiosity works, but `85.2%` swiped away early -> need instant Frame-0 physical action + impact SFX before music, bigger mobile-first typography (`1.4–1.5x`), and tighter `18–20s` pacing.
+  - Zero shares/saves on IG -> replace textbook correction ending with one sharp, shareable mental model (social currency).
+
+### Ep 02 — Caffeine: 3 PM Crash (`ep02-caffeine`)
+- **Status**: `rendered_17s_v4_awaiting_review` — 17.0s (`510` frames) native `180x320` -> `6x` neighbor (`1080x1920`, `30fps`, `libx264 -crf 14`, `5.16 MB`) final cut reusing existing crisp v3 Nano Banana assets ONLY (`0` new `image-generator` calls, `cover_ep02_v3.png` reused). Frame-0 paradox cold-open (`COFFEE = / 0 ENERGY.`, `15:00`, `8/8` red `DEBT`), hard rewind to cleaned `v3_desk_shot1_b.png` (cup-rim splash removed), living clock+8-seg `DEBT` HUD, receptor compression/adenosine bounces, 3-wave dam, 1f white crack (`f324`), mirror-padded tremor (`0` black edge gaps), true 2f `#FFFFFF` flash (`f426–f427`), all 510 frames `<= 67` unique RGB colors, seamless slump loop + floating `z/Z/z`. Deliverables in `02_outbox_qa\` (`ep02_v4_keyframe_qa.png`, `report_ep02_v4.md`) and `03_finals\` (`ep02-caffeine_v4_final.mp4`, `upload.md`, `cover_ep02_v3.png`). Awaiting Phat's review on iPad Pro M5 / iPhone.
+- **Target KPIs**:
+  - YT Stayed to Watch: `>= 60%`
+  - IG Avg Watch Time: `>= 55–60%`
+  - Share + Save Rate: `>= 1%` of viewers
+
+### Ep 03 — Vision Goes Black Standing Up (`ep03-stand-up-dizzy`)
+- **Status**: `rendered_21.5s_v3_awaiting_review` — `21.500s` (`516` frames @ `24fps`, `270x480` -> `4x` nearest `1080x1920`, `libx264 -crf 14`, `9.25 MB`). Flow Shot 1 rescued (`0.000s->1.250s` trim + `0.714x` slow + `64c` locked palette + `BLOCK=2` Bayer vignette); Shots 2–6 built locally in Canvas 2D + supersampled plates (`GravityDrainCanvas`, indigo `WarpTunnelCanvas` + 4f `endFlare`, `HeartSurgeCanvas` lub-dub, `NeuralPulseOverlay` over Shot 5 brain/eye plate, `EyeLoopCanvas` seamless loop to `f000`). Audio: `synth_audio.py` `58.27 Hz` drone + sweeps + lub-dub heartbeats + warm reverb chime + maj9 chord bloom over tamed Shot 1 foley (`-9 dB` / `1500 Hz` LP). 6 NCBI-verified PMIDs (`17199559`, `30078529`, `17561808`, `30190008`, `26174784`, `21431947`). Awaiting Phat's review on iPad Pro M5 / iPhone.
+
+### Ep 04 — Why Straining on the Toilet Makes You Dizzy (`ep04-toilet-syncope`)
+- **Status**: `rendered_18s_v3_2_awaiting_review` — `18.000s` (`432` frames @ `24fps`, `270x480` -> `4x` nearest `1080x1920`, `libx264 -crf 14`, `5.76 MB`, render+encode `38.3s`). Ingested 2 uploaded Jay Flow clips (`ep04_shot1_jay_strain.mp4` trimmed `0.00–2.50s` / `60f`; `ep04_shot2_pelvis_squeeze.mp4` trimmed `0.00–3.50s` / `84f`), corner watermarks stripped (`gwr.mjs` + dark-navy corner patch on `61/84` Shot 2 frames), pixelized `--bloom --max-colors 64`. Shot 3 `WarpTunnelCanvas` (`1.25s` / `30f` + 4f `endFlare`), Shot 4 asymmetric brain + golden vagus cable + brake switch + heart (`NeuralPulseOverlay`), Shot 5 dizzy (`2px` shiver, local edit due to Nano Banana 503) -> Nano Banana chill (`FASTOCTREE` 64c + pixel sparkles), Shot 6 Bayer blink/iris loop to `ep04_shot1_frame0.png` (`LOOP_MAE = 1.494`). Audio: `58.27 Hz` drone + `0.05s` pipe clank hook (`0.0–0.5s` mid-band `200–2500 Hz` RMS `-19.61 dBFS`, peak `-0.80 dBFS`) + hydraulic squeeze + stall ping + slowing lub-dub knocks + `11.55s` relief exhale/chime + Flow foley. 8 verified PubMed PMIDs (`26662857`, `30725933`, `15848122`, `29562304`, `20032564`, `22188510`, `3778072`, `29262088`). Deliverables in `02_outbox_qa\` (`ep04_v3_2_keyframe_qa.png`, `report_ep04_v3_2.md`) and `03_finals\` (`ep04-toilet-syncope_v3_2_final.mp4`, `cover_ep04_v3_2.png`, `upload.md`). Honest self-score: `7.4/10` — awaiting Phat's review on iPad Pro M5 / iPhone.
+
+---
+
+## 3. 30-Day Repost Calendar
+
+*(Populate automatically via `/log <ep>` when an episode beats baseline.)*
+
+| Original Ep | Publish Date | Eligible Repost Date (+30d) | Platform | Status |
+|---|---|---|---|---|
+| — | — | — | — | Pending Ep 01 48h & Ep 02 launch |

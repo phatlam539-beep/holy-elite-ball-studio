@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>EP01 Scene 1 — Lactate Rescue</title>
+  <style>
+    @font-face {
+      font-family: "Segoe UI Black";
+      src: url("assets/fonts/seguibl.ttf") format("truetype");
+      font-weight: 900;
+      font-style: normal;
+    }
+
+    :root {
+      --bg: #0A0E1A;
+      --surface: #131B2E;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --gold: #FFD23F;
+      --cyan: #38BDF8;
+      --green: #22C55E;
+      --red: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Black", "Archivo Black", sans-serif;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Layer 1: Animated pixel-grid backdrop + depth vignette (full bleed) */
+    #backdrop-grid {
+      position: absolute;
+      inset: -64px;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 2px, transparent 2px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    #backdrop-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.16) 2px, transparent 2px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 44% 42%, transparent 32%, rgba(10, 14, 26, 0.88) 92%);
+      pointer-events: none;
+    }
+
+    /* Safe content column: x=60..910 (right 140px x=940..1080 completely clear) */
+    .stage-col {
+      position: absolute;
+      left: 60px;
+      width: 850px;
+    }
+
+    /* Top HUD strip: y=170..255 */
+    #hud-strip {
+      top: 170px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--surface);
+      border: 4px solid var(--cyan);
+      box-shadow: 6px 6px 0 var(--bg), 0 0 0 2px var(--bg);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .hud-badge-center {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--bg);
+      border: 3px solid var(--gold);
+      color: var(--gold);
+      font-size: 21px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .hud-atp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-weight: 900;
+      font-size: 23px;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* Hazard Hook Banner: y=274..376 */
+    #hook-banner {
+      top: 274px;
+      height: 102px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--text);
+      color: var(--bg);
+      border: 5px solid var(--bg);
+      box-shadow: 8px 8px 0 var(--surface), 0 0 0 3px var(--gold);
+      overflow: hidden;
+    }
+
+    .hazard-cap {
+      width: 44px;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--gold),
+        var(--gold) 12px,
+        var(--bg) 12px,
+        var(--bg) 24px
+      );
+      flex-shrink: 0;
+    }
+
+    #banner-text-wrap {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      height: 100%;
+      font-size: 38px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    /* Biochemistry Conveyor Chamber: y=400..930 */
+    #conveyor-chamber {
+      top: 400px;
+      height: 530px;
+      background: var(--surface);
+      border: 5px solid var(--muted);
+      box-shadow: 10px 10px 0 #050811;
+      overflow: hidden;
+    }
+
+    #chamber-header {
+      height: 56px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0D1424;
+      border-bottom: 4px solid var(--bg);
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    #chamber-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 3px solid var(--cyan);
+      color: var(--cyan);
+      background: var(--bg);
+    }
+
+    #chamber-svg {
+      position: absolute;
+      left: 0;
+      top: 56px;
+      width: 840px;
+      height: 466px;
+      display: block;
+    }
+
+    /* Stall overlay banner inside chamber (no CSS transform since GSAP animates scale/y) */
+    #stall-alarm-badge {
+      position: absolute;
+      left: 185px;
+      width: 480px;
+      top: 84px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--red);
+      color: var(--text);
+      border: 4px solid var(--bg);
+      box-shadow: 6px 6px 0 var(--bg);
+      font-size: 30px;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    /* Lactate Rescue Lock badge snapping onto LDH dock (x=604..810, y=214..378) */
+    #lactate-rescue-lock {
+      position: absolute;
+      left: 604px;
+      top: 214px;
+      width: 206px;
+      height: 164px;
+      padding: 16px 12px;
+      background: var(--green);
+      color: var(--bg);
+      border: 5px solid var(--bg);
+      box-shadow: 7px 7px 0 var(--bg), 0 0 0 3px var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 7;
+    }
+
+    #lactate-rescue-lock .lock-title {
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+    }
+
+    #lactate-rescue-lock .lock-sub {
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: 16px;
+      font-weight: 900;
+      background: var(--bg);
+      color: var(--green);
+      padding: 4px 10px;
+    }
+
+    /* Flying +2 ATP tokens */
+    .atp-token {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--gold);
+      color: var(--bg);
+      border: 3px solid var(--bg);
+      box-shadow: 4px 4px 0 var(--bg);
+      font-size: 24px;
+      font-weight: 900;
+      z-index: 8;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    /* NAD+ Gauge Panel: y=952..1165 */
+    #nad-panel {
+      top: 952px;
+      height: 212px;
+      background: var(--surface);
+      border: 4px solid var(--cyan);
+      box-shadow: 8px 8px 0 #050811;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .nad-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nad-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    #nad-pct {
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+
+    .nad-bar-track {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      background: var(--bg);
+      border: 4px solid var(--muted);
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    #nad-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--cyan);
+      transform-origin: left center;
+    }
+
+    .nad-ticks {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to right,
+        transparent,
+        transparent 44px,
+        rgba(10, 14, 26, 0.55) 44px,
+        rgba(10, 14, 26, 0.55) 50px
+      );
+      pointer-events: none;
+    }
+
+    .nad-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    #ldh-state-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--bg);
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Kinetic Subtitles Band: y=1220..1540 */
+    #subtitle-band {
+      top: 1220px;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      left: 60px;
+      width: 850px;
+      pointer-events: none;
+    }
+
+    .sub-phrase {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .sub-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .sw {
+      display: inline-block;
+      font-size: 62px;
+      line-height: 1.08;
+      letter-spacing: 0.015em;
+      color: var(--text);
+      -webkit-text-stroke: 4px var(--bg);
+      paint-order: stroke fill;
+      text-shadow: 6px 6px 0 var(--bg), 0 0 18px rgba(10, 14, 26, 0.9);
+      opacity: 0.85;
+    }
+
+    .sw.kw-red {
+      color: var(--red);
+    }
+
+    .sw.kw-green {
+      color: var(--green);
+    }
+
+    .sw.kw-gold {
+      color: var(--gold);
+    }
+
+    .icon-sm {
+      width: 24px;
+      height: 24px;
+      stroke-width: 2.75;
+      flex-shrink: 0;
+    }
+
+    .icon-md {
+      width: 32px;
+      height: 32px;
+      stroke-width: 2.75;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="ep01-scene1"
+    data-start="0"
+    data-duration="4.0"
+    data-width="1080"
+    data-height="1920"
+    data-fps="30"
+  >
+    <!-- Synced Voiceover Audio -->
+    <audio id="voice-hook" data-start="0" data-duration="3.82" src="assets/hook_voice.wav"></audio>
+
+    <!-- Layer 1: Animated pixel-grid + depth vignette -->
+    <div id="backdrop-grid"></div>
+    <div id="backdrop-dots"></div>
+    <div id="vignette"></div>
+
+    <!-- HUD Telemetry Strip (y=170..255) -->
+    <div id="hud-strip" class="stage-col clip" data-start="0" data-duration="4.0" data-track-index="1">
+      <div class="hud-pill">
+        <i data-lucide="activity" class="icon-sm"></i>
+        <span>EP.01 // CELL FUEL</span>
+      </div>
+      <div id="not-waste-badge" class="hud-badge-center">
+        <i data-lucide="shield-check" class="icon-sm"></i>
+        <span>NOT A WASTE PRODUCT</span>
+      </div>
+      <div class="hud-atp">
+        <i data-lucide="zap" class="icon-sm"></i>
+        <span id="atp-counter">ATP: +2</span>
+      </div>
+    </div>
+
+    <!-- Hazard-Striped Hook Banner (y=274..376) -->
+    <div id="hook-banner" class="stage-col clip" data-start="0" data-duration="4.0" data-track-index="2">
+      <div class="hazard-cap"></div>
+      <div id="banner-text-wrap">
+        <div id="banner-active" class="banner-label">
+          <i id="banner-icon-myth" data-lucide="triangle-alert" class="icon-md"></i>
+          <span id="banner-label-text">"LACTIC ACID" MYTH</span>
+        </div>
+      </div>
+      <div class="hazard-cap"></div>
+    </div>
+
+    <!-- Hero Biochemistry Conveyor Chamber (y=400..930) -->
+    <div id="conveyor-chamber" class="stage-col clip" data-start="0" data-duration="4.0" data-track-index="3">
+      <div id="chamber-header">
+        <span style="color: var(--text);">GLYCOLYSIS CONVEYOR // MUSCLE CYTOSOL</span>
+        <span id="chamber-status-pill">
+          <i data-lucide="cpu" class="icon-sm"></i>
+          <span id="chamber-status-text">RUNNING</span>
+        </span>
+      </div>
+
+      <svg id="chamber-svg" viewBox="0 0 840 466" shape-rendering="crispEdges">
+        <defs>
+          <pattern id="beltChevrons" width="36" height="28" patternUnits="userSpaceOnUse">
+            <rect width="36" height="28" fill="#0A0E1A" />
+            <polygon points="4,4 16,14 4,24 12,24 24,14 12,4" fill="#38BDF8" />
+          </pattern>
+        </defs>
+
+        <!-- Chamber subtle internal grid -->
+        <rect x="0" y="0" width="840" height="466" fill="#131B2E" />
+        <rect x="16" y="16" width="808" height="434" fill="#0F172A" stroke="#1E293B" stroke-width="3" />
+
+        <!-- Conveyor Belt Rail A (Glucose -> Pyruvate) -->
+        <rect x="170" y="218" width="210" height="44" fill="#0A0E1A" stroke="#94A3B8" stroke-width="3" />
+        <g id="belt-a-group">
+          <rect id="belt-a-fill" x="174" y="226" width="240" height="28" fill="url(#beltChevrons)" />
+        </g>
+
+        <!-- Conveyor Belt Rail B (Pyruvate -> LDH Dock) -->
+        <rect x="470" y="218" width="160" height="44" fill="#0A0E1A" stroke="#94A3B8" stroke-width="3" />
+        <g id="belt-b-group">
+          <rect id="belt-b-fill" x="474" y="226" width="190" height="28" fill="url(#beltChevrons)" />
+        </g>
+
+        <!-- Station 1: GLUCOSE C6 Node -->
+        <g id="node-glucose">
+          <rect x="34" y="168" width="144" height="144" fill="#0A0E1A" />
+          <rect x="38" y="172" width="136" height="136" fill="#131B2E" stroke="#38BDF8" stroke-width="4" />
+          <polygon points="106,192 140,211 140,249 106,268 72,249 72,211" fill="#0A0E1A" stroke="#FFD23F" stroke-width="4" />
+          <text x="106" y="238" text-anchor="middle" fill="#FFD23F" font-size="22" font-family="JetBrains Mono, monospace" font-weight="900">C6</text>
+          <text x="106" y="294" text-anchor="middle" fill="#F8FAFC" font-size="20" font-family="Segoe UI Black, sans-serif">GLUCOSE</text>
+        </g>
+
+        <!-- Moving Glucose Pellets on Belt A -->
+        <circle id="pellet-1" cx="195" cy="240" r="10" fill="#FFD23F" stroke="#0A0E1A" stroke-width="3" />
+        <circle id="pellet-2" cx="255" cy="240" r="10" fill="#FFD23F" stroke="#0A0E1A" stroke-width="3" />
+        <circle id="pellet-3" cx="315" cy="240" r="10" fill="#38BDF8" stroke="#0A0E1A" stroke-width="3" />
+
+        <!-- Station 2: PYRUVATE Reactor -->
+        <g id="node-pyruvate">
+          <rect x="352" y="148" width="166" height="184" fill="#0A0E1A" />
+          <rect id="pyruvate-frame" x="356" y="152" width="158" height="176" fill="#131B2E" stroke="#FFD23F" stroke-width="4" />
+          <!-- Rotating core gear -->
+          <g id="pyruvate-rotor" transform="translate(435, 224)">
+            <rect x="-32" y="-32" width="64" height="64" fill="#0A0E1A" stroke="#38BDF8" stroke-width="4" />
+            <rect x="-14" y="-42" width="28" height="84" fill="none" stroke="#FFD23F" stroke-width="3" />
+            <rect x="-42" y="-14" width="84" height="28" fill="none" stroke="#FFD23F" stroke-width="3" />
+            <circle cx="0" cy="0" r="14" fill="#FFD23F" />
+          </g>
+          <text x="435" y="308" text-anchor="middle" fill="#F8FAFC" font-size="22" font-family="Segoe UI Black, sans-serif">PYRUVATE</text>
+        </g>
+
+        <!-- Moving Pyruvate / H+ Packets on Belt B -->
+        <rect id="pkt-b1" x="520" y="230" width="20" height="20" fill="#38BDF8" stroke="#0A0E1A" stroke-width="3" />
+        <rect id="pkt-b2" x="572" y="230" width="20" height="20" fill="#EF4444" stroke="#0A0E1A" stroke-width="3" />
+
+        <!-- Station 3: LDH Dock (Target for Rescue Lock) -->
+        <g id="node-ldh-dock">
+          <rect x="610" y="160" width="194" height="160" fill="#0A0E1A" />
+          <rect id="ldh-dock-border" x="614" y="164" width="186" height="152" fill="#131B2E" stroke="#94A3B8" stroke-width="4" stroke-dasharray="10 6" />
+          <text x="707" y="218" text-anchor="middle" fill="#94A3B8" font-size="22" font-family="JetBrains Mono, monospace" font-weight="900">LDH DOCK</text>
+          <text x="707" y="252" text-anchor="middle" fill="#EF4444" font-size="18" font-family="JetBrains Mono, monospace" font-weight="900">NADH JAM</text>
+        </g>
+
+        <!-- NAD+ Return Conduit (Bottom feedback loop: LDH -> Pyruvate) -->
+        <path d="M 707 322 L 707 386 L 435 386 L 435 336" fill="none" stroke="#38BDF8" stroke-width="6" stroke-dasharray="14 10" id="nad-return-line" />
+        <polygon points="435,332 423,352 447,352" fill="#38BDF8" />
+        <rect x="498" y="366" width="150" height="36" fill="#0A0E1A" stroke="#38BDF8" stroke-width="3" />
+        <text x="573" y="391" text-anchor="middle" fill="#38BDF8" font-size="20" font-family="JetBrains Mono, monospace" font-weight="900">+NAD+ LOOP</text>
+
+        <!-- Green Rescue Shockwave Ring -->
+        <circle id="rescue-shockwave" cx="707" cy="240" r="16" fill="none" stroke="#22C55E" stroke-width="8" opacity="0" />
+      </svg>
+
+      <!-- Red STALL Alarm Badge -->
+      <div id="stall-alarm-badge">
+        <i data-lucide="triangle-alert" class="icon-md"></i>
+        <span>STALL // NAD+ DEPLETED</span>
+      </div>
+
+      <!-- Green LACTATE Rescue Lock -->
+      <div id="lactate-rescue-lock">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <i data-lucide="lock" class="icon-md"></i>
+          <span class="lock-title">LACTATE</span>
+        </div>
+        <span class="lock-sub">RESCUE LOCKED</span>
+      </div>
+
+      <!-- Flying +2 ATP Tokens -->
+      <div id="atp-tok-1" class="atp-token" style="left: 380px; top: 170px;">
+        <i data-lucide="zap" class="icon-sm"></i><span>+2 ATP</span>
+      </div>
+      <div id="atp-tok-2" class="atp-token" style="left: 305px; top: 168px;">
+        <i data-lucide="zap" class="icon-sm"></i><span>+2 ATP</span>
+      </div>
+      <div id="atp-tok-3" class="atp-token" style="left: 465px; top: 175px;">
+        <i data-lucide="zap" class="icon-sm"></i><span>+2 ATP</span>
+      </div>
+    </div>
+
+    <!-- NAD+ Gauge Panel (y=952..1165) -->
+    <div id="nad-panel" class="stage-col clip" data-start="0" data-duration="4.0" data-track-index="4">
+      <div class="nad-top-row">
+        <div class="nad-title">
+          <i data-lucide="gauge" class="icon-md"></i>
+          <span>NAD+ RECYCLING GAUGE</span>
+        </div>
+        <span id="nad-pct">82%</span>
+      </div>
+      <div class="nad-bar-track">
+        <div id="nad-bar-fill"></div>
+        <div class="nad-ticks"></div>
+      </div>
+      <div class="nad-bottom-row">
+        <span id="hplus-note">H+ BUFFER: STANDBY</span>
+        <span id="ldh-state-chip">
+          <i data-lucide="refresh-cw" class="icon-sm"></i>
+          <span id="ldh-state-text">LDH: READY</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Synced Kinetic Subtitles Band (y=1220..1540) -->
+    <div id="subtitle-band" class="clip" data-start="0" data-duration="4.0" data-track-index="5">
+      <!-- Beat 1: 0.00s..1.98s -->
+      <div id="sub-beat-1" class="sub-phrase">
+        <div class="sub-line">
+          <span id="w-0" class="sw">Your</span>
+          <span id="w-1" class="sw">muscles</span>
+          <span id="w-2" class="sw">aren't</span>
+          <span id="w-3" class="sw">making</span>
+        </div>
+        <div class="sub-line">
+          <span id="w-4" class="sw kw-red">lactic</span>
+          <span id="w-5" class="sw kw-red">acid!</span>
+        </div>
+      </div>
+
+      <!-- Beat 2: 2.02s..4.00s -->
+      <div id="sub-beat-2" class="sub-phrase">
+        <div class="sub-line">
+          <span id="w-6" class="sw kw-green">Lactate</span>
+          <span id="w-7" class="sw">is</span>
+          <span id="w-8" class="sw kw-gold">SAVING</span>
+        </div>
+        <div class="sub-line">
+          <span id="w-9" class="sw">your</span>
+          <span id="w-10" class="sw">set!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script src="lib/lucide.min.js"></script>
+  <script>
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    const nadPctEl = document.getElementById("nad-pct");
+    const atpCounterEl = document.getElementById("atp-counter");
+    const chamberStatusTextEl = document.getElementById("chamber-status-text");
+    const ldhStateTextEl = document.getElementById("ldh-state-text");
+    const hplusNoteEl = document.getElementById("hplus-note");
+    const bannerLabelTextEl = document.getElementById("banner-label-text");
+    const stateObj = { nad: 82, atp: 2 };
+
+    // 1. Backdrop pixel grid continuous motion (0 -> 4.0s)
+    tl.fromTo(
+      "#backdrop-grid",
+      { x: 0, y: 0 },
+      { x: -48, y: -48, duration: 4.0, ease: "none" },
+      0
+    );
+
+    // 2. HUD & chamber initial slam-in (t=0 -> 0.25s, already visible on frame 0!)
+    tl.fromTo(
+      "#hook-banner",
+      { y: -12, scale: 0.96, opacity: 0.9 },
+      { y: 0, scale: 1, opacity: 1, duration: 0.25, ease: "back.out(1.7)" },
+      0
+    );
+
+    // 3. Initial conveyor run (t=0 -> 0.85s)
+    tl.fromTo(
+      "#pyruvate-rotor",
+      { rotation: 0, svgOrigin: "435 224" },
+      { rotation: 180, svgOrigin: "435 224", duration: 0.85, ease: "none" },
+      0
+    );
+    tl.fromTo(
+      "#belt-a-fill",
+      { x: 0 },
+      { x: 36, duration: 0.42, repeat: 1, ease: "none" },
+      0
+    );
+    tl.fromTo(
+      "#pellet-1",
+      { attr: { cx: 190 } },
+      { attr: { cx: 342 }, duration: 0.85, ease: "none" },
+      0
+    );
+    tl.fromTo(
+      "#pellet-2",
+      { attr: { cx: 248 } },
+      { attr: { cx: 342 }, duration: 0.6, ease: "none" },
+      0
+    );
+
+    // Early +2 ATP token launch
+    tl.fromTo(
+      "#atp-tok-1",
+      { y: 40, scale: 0.6, opacity: 0 },
+      { y: -55, scale: 1.05, opacity: 1, duration: 0.35, ease: "back.out(1.8)" },
+      0.15
+    );
+    tl.to("#atp-tok-1", { y: -95, opacity: 0, duration: 0.25, ease: "power2.in" }, 0.6);
+
+    // 4. STALL ALARM AT t=0.87s ("lactic acid!")
+    tl.fromTo(
+      "#stall-alarm-badge",
+      { scale: 1.35, y: -20, autoAlpha: 0 },
+      { scale: 1, y: 0, autoAlpha: 1, duration: 0.22, ease: "back.out(2.0)", immediateRender: false },
+      0.87
+    );
+    tl.to(
+      "#conveyor-chamber",
+      { borderColor: "#EF4444", duration: 0.12 },
+      0.87
+    );
+    tl.to(
+      "#chamber-status-pill",
+      { borderColor: "#EF4444", color: "#EF4444", duration: 0.12 },
+      0.87
+    );
+    tl.to(
+      "#nad-panel",
+      { borderColor: "#EF4444", duration: 0.15 },
+      0.87
+    );
+    tl.to(
+      "#nad-bar-fill",
+      { scaleX: 0.14, backgroundColor: "#EF4444", duration: 0.55, ease: "power2.out" },
+      0.87
+    );
+    tl.to(
+      stateObj,
+      {
+        nad: 14,
+        duration: 0.55,
+        ease: "power2.out",
+        onUpdate: () => {
+          nadPctEl.textContent = Math.round(stateObj.nad) + "%";
+          nadPctEl.style.color = stateObj.nad < 35 ? "#EF4444" : "#38BDF8";
+        },
+      },
+      0.87
+    );
+    // Chamber shake during stall (t=0.90..1.70s)
+    tl.to(
+      "#conveyor-chamber",
+      { x: 6, duration: 0.06, repeat: 9, yoyo: true, ease: "none" },
+      0.92
+    );
+    tl.to("#conveyor-chamber", { x: 0, duration: 0.05 }, 1.56);
+
+    // Pulse stall badge
+    tl.to(
+      "#stall-alarm-badge",
+      { scale: 1.06, duration: 0.2, repeat: 3, yoyo: true, ease: "sine.inOut" },
+      1.12
+    );
+
+    // Text labels flip at 0.87s via timeline callback-safe tween state
+    tl.to({}, {
+      duration: 0.01,
+      onUpdate: function () {
+        if (tl.time() >= 2.05) {
+          chamberStatusTextEl.textContent = "RESCUED";
+          ldhStateTextEl.textContent = "LDH: LACTATE LOCK";
+          hplusNoteEl.textContent = "H+ BUFFERED -> FUEL";
+        } else if (tl.time() >= 0.87) {
+          chamberStatusTextEl.textContent = "STALLED";
+          ldhStateTextEl.textContent = "LDH: BLOCKED";
+          hplusNoteEl.textContent = "H+ SURGE // NO NAD+";
+        } else {
+          chamberStatusTextEl.textContent = "RUNNING";
+          ldhStateTextEl.textContent = "LDH: READY";
+          hplusNoteEl.textContent = "H+ BUFFER: STANDBY";
+        }
+      },
+    }, 0.0);
+
+    // Ensure text stays synced across entire seek range
+    tl.eventCallback("onUpdate", () => {
+      const t = tl.time();
+      if (t >= 2.05) {
+        chamberStatusTextEl.textContent = "RESCUED";
+        ldhStateTextEl.textContent = "LDH: LACTATE LOCK";
+        hplusNoteEl.textContent = "H+ BUFFERED -> FUEL";
+        atpCounterEl.textContent = "ATP: +6";
+        bannerLabelTextEl.textContent = "LACTATE SAVES THE SET";
+      } else if (t >= 0.87) {
+        chamberStatusTextEl.textContent = "STALLED";
+        ldhStateTextEl.textContent = "LDH: BLOCKED";
+        hplusNoteEl.textContent = "H+ SURGE // NO NAD+";
+        atpCounterEl.textContent = "ATP: +2";
+        bannerLabelTextEl.textContent = '"LACTIC ACID" MYTH';
+      } else {
+        chamberStatusTextEl.textContent = "RUNNING";
+        ldhStateTextEl.textContent = "LDH: READY";
+        hplusNoteEl.textContent = "H+ BUFFER: STANDBY";
+        atpCounterEl.textContent = "ATP: +2";
+        bannerLabelTextEl.textContent = '"LACTIC ACID" MYTH';
+      }
+    });
+
+    // 5. LACTATE RESCUE LOCK AT t=2.05s ("Lactate is SAVING your set!")
+    tl.to("#stall-alarm-badge", { autoAlpha: 0, scale: 0.8, duration: 0.14, ease: "power2.in" }, 2.0);
+    tl.to("#node-ldh-dock", { autoAlpha: 0, duration: 0.1 }, 2.04);
+
+    tl.fromTo(
+      "#lactate-rescue-lock",
+      { scale: 1.55, y: -48, autoAlpha: 0 },
+      { scale: 1, y: 0, autoAlpha: 1, duration: 0.34, ease: "back.out(2.1)", immediateRender: false },
+      2.05
+    );
+
+    tl.fromTo(
+      "#rescue-shockwave",
+      { attr: { r: 16 }, opacity: 0.95 },
+      { attr: { r: 210 }, opacity: 0, duration: 0.55, ease: "power2.out", immediateRender: false },
+      2.05
+    );
+
+    // Flip banner & HUD badges to Bio-Rescue Green
+    tl.fromTo(
+      "#banner-active",
+      { backgroundColor: "#F8FAFC", color: "#0A0E1A" },
+      { backgroundColor: "#22C55E", color: "#0A0E1A", duration: 0.2, immediateRender: false },
+      2.05
+    );
+    tl.to("#hook-banner", { boxShadow: "8px 8px 0 #131B2E, 0 0 0 3px #22C55E", duration: 0.2 }, 2.05);
+    tl.to("#not-waste-badge", { backgroundColor: "#22C55E", color: "#0A0E1A", borderColor: "#F8FAFC", duration: 0.2 }, 2.05);
+    tl.to("#conveyor-chamber", { borderColor: "#22C55E", duration: 0.2 }, 2.05);
+    tl.to("#chamber-status-pill", { borderColor: "#22C55E", color: "#22C55E", duration: 0.2 }, 2.05);
+    tl.to("#ldh-state-chip", { borderColor: "#22C55E", color: "#22C55E", duration: 0.2 }, 2.05);
+
+    // NAD+ Gauge surges back to 96% Electric Cyan
+    tl.to("#nad-panel", { borderColor: "#38BDF8", duration: 0.2 }, 2.08);
+    tl.to(
+      "#nad-bar-fill",
+      { scaleX: 0.96, backgroundColor: "#38BDF8", duration: 0.5, ease: "back.out(1.4)" },
+      2.08
+    );
+    tl.to(
+      stateObj,
+      {
+        nad: 96,
+        duration: 0.5,
+        ease: "power2.out",
+        onUpdate: () => {
+          nadPctEl.textContent = Math.round(stateObj.nad) + "%";
+          nadPctEl.style.color = stateObj.nad < 35 ? "#EF4444" : "#38BDF8";
+        },
+      },
+      2.08
+    );
+
+    // Resume conveyor + rotor + NAD+ loop + twin +2 ATP bursts (t=2.10..4.0s)
+    tl.fromTo(
+      "#pyruvate-rotor",
+      { rotation: 180, svgOrigin: "435 224" },
+      { rotation: 720, svgOrigin: "435 224", duration: 1.85, ease: "none", immediateRender: false },
+      2.10
+    );
+    tl.fromTo(
+      "#belt-a-fill",
+      { x: 0 },
+      { x: 36, duration: 0.35, repeat: 4, ease: "none", immediateRender: false },
+      2.10
+    );
+    tl.fromTo(
+      "#belt-b-fill",
+      { x: 0 },
+      { x: 36, duration: 0.35, repeat: 4, ease: "none", immediateRender: false },
+      2.10
+    );
+    tl.fromTo(
+      "#nad-return-line",
+      { strokeDashoffset: 0 },
+      { strokeDashoffset: -192, duration: 1.85, ease: "none", immediateRender: false },
+      2.10
+    );
+    tl.fromTo(
+      "#pellet-3",
+      { attr: { cx: 185 } },
+      { attr: { cx: 342 }, duration: 0.9, repeat: 1, ease: "none", immediateRender: false },
+      2.10
+    );
+    tl.fromTo(
+      "#pkt-b1",
+      { attr: { x: 486 } },
+      { attr: { x: 598 }, duration: 0.6, repeat: 2, ease: "none", immediateRender: false },
+      2.10
+    );
+
+    // Twin +2 ATP rescue burst
+    tl.fromTo(
+      "#atp-tok-2",
+      { y: 50, scale: 0.5, opacity: 0 },
+      { y: -62, scale: 1.15, opacity: 1, duration: 0.42, ease: "back.out(2.0)", immediateRender: false },
+      2.35
+    );
+    tl.to("#atp-tok-2", { y: -115, opacity: 0, duration: 0.35, ease: "power2.in" }, 3.15);
+
+    tl.fromTo(
+      "#atp-tok-3",
+      { y: 55, scale: 0.5, opacity: 0 },
+      { y: -48, scale: 1.1, opacity: 1, duration: 0.42, ease: "back.out(2.0)", immediateRender: false },
+      2.65
+    );
+    tl.to("#atp-tok-3", { y: -105, opacity: 0, duration: 0.35, ease: "power2.in" }, 3.45);
+
+    // 6. Synced Subtitles synced to hook_01_andrew_hype.json WordBoundary timestamps
+    // Beat 1 container: 0.00 -> 1.98s
+    tl.fromTo("#sub-beat-1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, 0.0);
+    tl.to("#sub-beat-1", { autoAlpha: 0, duration: 0.08, immediateRender: false }, 1.92);
+
+    // Beat 2 container: 2.02 -> 4.00s
+    tl.fromTo(
+      "#sub-beat-2",
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.06, immediateRender: false },
+      2.02
+    );
+
+    const wordTimings = [
+      { id: "#w-0", start: 0.0000, peakScale: 1.08 },
+      { id: "#w-1", start: 0.0598, peakScale: 1.08 },
+      { id: "#w-2", start: 0.4107, peakScale: 1.08 },
+      { id: "#w-3", start: 0.5752, peakScale: 1.08 },
+      { id: "#w-4", start: 0.8712, peakScale: 1.16 },
+      { id: "#w-5", start: 1.2988, peakScale: 1.16 },
+      { id: "#w-6", start: 2.0554, peakScale: 1.18 },
+      { id: "#w-7", start: 2.7681, peakScale: 1.06 },
+      { id: "#w-8", start: 2.8668, peakScale: 1.18 },
+      { id: "#w-9", start: 3.3164, peakScale: 1.08 },
+      { id: "#w-10", start: 3.4370, peakScale: 1.14 },
+    ];
+
+    wordTimings.forEach((wt) => {
+      tl.fromTo(
+        wt.id,
+        { opacity: 0.85, scale: 0.96, y: 6 },
+        { opacity: 1, scale: wt.peakScale, y: 0, duration: 0.14, ease: "back.out(2.0)", immediateRender: false },
+        wt.start
+      );
+      tl.to(
+        wt.id,
+        { scale: 1, duration: 0.16, ease: "power2.out" },
+        wt.start + 0.15
+      );
+    });
+
+    // Register timeline LAST per HyperFrames contract
+    window.__timelines["ep01-scene1"] = tl;
+  </script>
+</body>
+</html>

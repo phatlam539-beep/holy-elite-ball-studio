@@ -1,0 +1,64 @@
+# --- Bucket C: Dependencies, Caches & Build Outputs ---
+node_modules/
+.venv/
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+dist/
+build/
+out/
+tmp/
+tests/tmp/
+*.tmp
+*.log
+Thumbs.db
+.DS_Store
+
+# Legacy lookdev / snapshot / QA / superseded studio outputs
+pixel-studio/
+engine/ep01_scene1/.hyperframes/
+studio-engine/lookdev_check/
+*_keyframe_qa.png
+*_contact_sheet*.png
+reels-learner/_tmp_reel/
+
+# Reproducible extracted frames & duplicate copies in Remotion public/
+engine/public/ep*/
+engine/public/sprites/
+proim/
+
+# --- Bucket B: Heavy Media & Renders (stored on Google Drive) ---
+renders/*
+!renders/brand/
+!renders/brand/**
+!renders/ep01_sfx_events.json
+!assets/brand/
+!assets/brand/**
+episodes/*/renders/
+episodes/*/assets/
+*.mp4
+*.mov
+*.mkv
+*.mp3
+*.webp
+*.wav
+!assets/sfx/*.wav
+assets/flow_raw/
+assets/flow_pixel/*
+!assets/flow_pixel/*.png
+assets/sprites_raw/
+assets/sprites_backup/
+assets/music/
+
+# --- Bucket D: Secrets & Local Config (NEVER commit) ---
+.env
+.env.*
+!.env.example
+reels-learner/.env
+reels-learner/cookies.txt
+local.config.json
+*.key
+*.pem
+*credentials*.json
+*secret*

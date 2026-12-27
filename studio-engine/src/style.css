@@ -1,0 +1,316 @@
+:root {
+  --bg: #0A0E1A;
+  --surface: #131B2E;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --gold: #FFD23F;
+  --cyan: #38BDF8;
+  --green: #22C55E;
+  --red: #EF4444;
+  --ink: #090C14;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI Black", "Arial Black", sans-serif;
+}
+
+#stage {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#gl-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+#hud-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Top Telemetry Bar: y=130..230, x=36..920 (right 160px clear) */
+#telemetry-bar {
+  position: absolute;
+  left: 36px;
+  top: 132px;
+  width: 884px;
+  height: 92px;
+  display: grid;
+  grid-template-columns: 270px 1fr 220px;
+  gap: 12px;
+}
+
+.tele-card {
+  background: rgba(19, 27, 46, 0.94);
+  border: 3px solid var(--cyan);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tele-cyan {
+  border-color: var(--cyan);
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.tele-red {
+  border-color: var(--red);
+}
+
+.tele-gold {
+  border-color: var(--gold);
+  align-items: flex-end;
+}
+
+.chevrons {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: -2px;
+}
+
+#dilation-label {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.load-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.load-segments {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  height: 24px;
+}
+
+.load-seg {
+  background: #0A0E1A;
+  border: 2px solid #334155;
+}
+
+.load-seg.on-red {
+  background: var(--red);
+  border-color: var(--ink);
+}
+
+.load-seg.on-gold {
+  background: var(--gold);
+  border-color: var(--ink);
+}
+
+.load-seg.on-green {
+  background: var(--green);
+  border-color: var(--ink);
+}
+
+.odo-label {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.odo-value {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1.05;
+}
+
+/* Chapter Banner: y=245..345, x=36..920 */
+#chapter-banner {
+  position: absolute;
+  left: 36px;
+  top: 246px;
+  width: 884px;
+  height: 94px;
+  background: var(--text);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--surface), 0 0 0 2px var(--gold);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.hazard-stripe {
+  width: 28px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--gold),
+    var(--gold) 10px,
+    var(--ink) 10px,
+    var(--ink) 20px
+  );
+  flex-shrink: 0;
+}
+
+.chapter-pill {
+  width: 48px;
+  height: 48px;
+  margin-left: 14px;
+  background: var(--ink);
+  color: var(--gold);
+  border: 3px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.chapter-copy {
+  flex: 1;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chapter-title {
+  font-size: 33px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.chapter-sub {
+  margin-top: 3px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 900;
+  color: #334155;
+  letter-spacing: 0.06em;
+}
+
+/* 3D-tracked callouts */
+#callout-svg,
+#callout-labels {
+  position: absolute;
+  inset: 0;
+}
+
+.callout-tag {
+  position: absolute;
+  padding: 6px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 3px solid var(--cyan);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  transform-origin: left center;
+}
+
+.callout-tag.tone-red {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.callout-tag.tone-green {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.callout-tag.tone-gold {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Macro-to-Micro Viewfinder Reticle [ ] */
+#viewfinder-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 380px;
+  height: 300px;
+  margin-left: -190px;
+  margin-top: -150px;
+  opacity: 0;
+}
+
+.bracket {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-color: var(--gold);
+  border-style: solid;
+  border-width: 0;
+}
+
+.bracket.tl { left: 0; top: 0; border-top-width: 5px; border-left-width: 5px; }
+.bracket.tr { right: 0; top: 0; border-top-width: 5px; border-right-width: 5px; }
+.bracket.bl { left: 0; bottom: 0; border-bottom-width: 5px; border-left-width: 5px; }
+.bracket.br { right: 0; bottom: 0; border-bottom-width: 5px; border-right-width: 5px; }
+
+#reticle-tag {
+  position: absolute;
+  left: 12px;
+  top: -28px;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 2px 8px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+#zoom-flash {
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  opacity: 0;
+}
+
+.icon-xs {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.8;
+}

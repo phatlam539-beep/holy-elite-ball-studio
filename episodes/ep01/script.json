@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "title": "Why Lactic Acid Is Actually Saving Your Muscles",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "font": "Segoe UI Black",
+  "palette": {
+    "bg": "#0A0E1A",
+    "surface": "#131B2E",
+    "text_primary": "#F8FAFC",
+    "text_muted": "#94A3B8",
+    "gold": "#FFD23F",
+    "cyan": "#38BDF8",
+    "green": "#22C55E",
+    "red": "#EF4444"
+  },
+  "scenes": [
+    {
+      "id": "scene_01_hook",
+      "act": "hook",
+      "start_sec": 0.0,
+      "duration_sec": 4.0,
+      "narration": "Your gym teacher lied. That burn isn't lactic acid at all.",
+      "on_screen_text": "\"LACTIC ACID\" ISN'T THE VILLAIN",
+      "visual_layer": {
+        "layer1_bg": "obsidian_grid_track",
+        "layer2_pixel": "sprites/ep01_runner_sprint_270x480.png",
+        "layer3_hud": "myth_alert_badge"
+      },
+      "hud_callout": "MYTH BUSTED",
+      "sfx_cue": "whoosh",
+      "highlight_terms": [
+        { "term": "lactic acid", "role": "red" },
+        { "term": "burn", "role": "gold" }
+      ]
+    },
+    {
+      "id": "scene_02_complication",
+      "act": "complication",
+      "start_sec": 4.0,
+      "duration_sec": 5.5,
+      "narration": "When you sprint, rapid ATP breakdown floods muscle cells with H+ ions, crashing your pH.",
+      "on_screen_text": "REAL CULPRIT: H+ IONS",
+      "visual_layer": {
+        "layer1_bg": "slate_xray_frame",
+        "layer2_pixel": "sprites/ep01_calf_xray_hplus_270x480.png",
+        "layer3_hud": "ph_drop_meter_red"
+      },
+      "hud_callout": "pH DROPPING - H+ SPIKE",
+      "sfx_cue": "alert",
+      "highlight_terms": [
+        { "term": "ATP", "role": "gold" },
+        { "term": "H+ ions", "role": "red" },
+        { "term": "pH", "role": "red" }
+      ]
+    },
+    {
+      "id": "scene_03_pivot",
+      "act": "pivot",
+      "start_sec": 9.5,
+      "duration_sec": 6.0,
+      "narration": "So the enzyme LDH turns pyruvate into lactate, consuming H+ and recycling NAD+ so glycolysis never stalls.",
+      "on_screen_text": "LDH: +NAD+  -H+",
+      "visual_layer": {
+        "layer1_bg": "obsidian_cell_grid",
+        "layer2_pixel": "sprites/ep01_ldh_switch_270x480.png",
+        "layer3_hud": "ldh_nad_tank_cyan"
+      },
+      "hud_callout": "LDH RECYCLES NAD+",
+      "sfx_cue": "click",
+      "highlight_terms": [
+        { "term": "LDH", "role": "cyan" },
+        { "term": "lactate", "role": "cyan" },
+        { "term": "H+", "role": "red" },
+        { "term": "NAD+", "role": "green" }
+      ]
+    },
+    {
+      "id": "scene_04_mechanism",
+      "act": "mechanism",
+      "start_sec": 15.5,
+      "duration_sec": 6.0,
+      "narration": "Then lactate shuttles out of your legs as clean fuel for your heart, liver, and mitochondria.",
+      "on_screen_text": "LACTATE -> HEART & LIVER",
+      "visual_layer": {
+        "layer1_bg": "slate_shuttle_map",
+        "layer2_pixel": "sprites/ep01_lactate_shuttle_270x480.png",
+        "layer3_hud": "atp_recharge_gauge_green"
+      },
+      "hud_callout": "CLEAN SHUTTLE FUEL",
+      "sfx_cue": "pop",
+      "highlight_terms": [
+        { "term": "lactate", "role": "cyan" },
+        { "term": "clean fuel", "role": "gold" },
+        { "term": "mitochondria", "role": "green" }
+      ]
+    },
+    {
+      "id": "scene_05_payoff",
+      "act": "payoff",
+      "start_sec": 21.5,
+      "duration_sec": 4.5,
+      "narration": "Blaming lactate for the burn is like blaming firefighters for saving you.",
+      "on_screen_text": "BLAMING THE FIREFIGHTER",
+      "visual_layer": {
+        "layer1_bg": "obsidian_grid_clean",
+        "layer2_pixel": "sprites/ep01_runner_finish_270x480.png",
+        "layer3_hud": "save_badge_gold"
+      },
+      "hud_callout": "LACTATE SAVES THE SPRINT",
+      "sfx_cue": "success",
+      "highlight_terms": [
+        { "term": "firefighters", "role": "gold" },
+        { "term": "saving you", "role": "green" }
+      ]
+    }
+  ]
+}

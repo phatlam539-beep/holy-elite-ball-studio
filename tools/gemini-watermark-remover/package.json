@@ -1,0 +1,1 @@
+{"name":"gwr-isolated","private":true,"type":"module","dependencies":{"@pilio/gemini-watermark-remover":"^1.0.48","sharp":"^0.35.6"}}

@@ -1,0 +1,71 @@
+{
+  "path": "engine/public/audio/ep01_scene1_voice.wav",
+  "sample_rate": 44100,
+  "channels": 2,
+  "duration_sec": 4.68,
+  "lufs": -15.5,
+  "voice": "en-US-AndrewNeural",
+  "text": "Your muscles aren't making 'lactic acid.' Lactate is actually saving your set.",
+  "words": [
+    {
+      "word": "Your",
+      "start": 0.1,
+      "end": 0.3024
+    },
+    {
+      "word": "muscles",
+      "start": 0.3143,
+      "end": 0.6595
+    },
+    {
+      "word": "aren't",
+      "start": 0.6714,
+      "end": 0.8976
+    },
+    {
+      "word": "making",
+      "start": 0.9095,
+      "end": 1.2191
+    },
+    {
+      "word": "lactic",
+      "start": 1.2429,
+      "end": 1.6476
+    },
+    {
+      "word": "acid",
+      "start": 1.6595,
+      "end": 2.0643
+    },
+    {
+      "word": "Lactate",
+      "start": 2.4071,
+      "end": 2.919
+    },
+    {
+      "word": "is",
+      "start": 2.931,
+      "end": 3.0381
+    },
+    {
+      "word": "actually",
+      "start": 3.05,
+      "end": 3.4786
+    },
+    {
+      "word": "saving",
+      "start": 3.4905,
+      "end": 3.8357
+    },
+    {
+      "word": "your",
+      "start": 3.8476,
+      "end": 3.9547
+    },
+    {
+      "word": "set",
+      "start": 3.9667,
+      "end": 4.3357
+    }
+  ]
+}

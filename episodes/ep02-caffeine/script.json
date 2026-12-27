@@ -1,0 +1,213 @@
+{
+  "ep": "ep02-caffeine",
+  "title": "Why Your 8 AM Coffee Crashes at 3 PM",
+  "status": "ready_v4",
+  "format_version": "2.3",
+  "native_resolution": [180, 320],
+  "cover": {
+    "bg": "ep02_v3/v3_cover_hero.png",
+    "hero": "ep02_v3/v3_cover_hero.png",
+    "is_prebuilt_hero": true,
+    "headline": "3 PM CRASH",
+    "subtitle": "BORROWED ENERGY"
+  },
+  "duration": 17.0,
+  "fps": 30,
+  "composition_id": "Ep02Caffeine",
+  "palette": {
+    "bg_ink": "#090C14",
+    "panel": "#131D33",
+    "cyan": "#00F0FF",
+    "gold": "#FFD700",
+    "amber": "#D97706",
+    "cream": "#FFF3A1",
+    "red": "#FF4D4D",
+    "white": "#E2E8F0"
+  },
+  "audio": {
+    "bg_music": "chiptune_120bpm_30s_loop.mp3",
+    "music_delay_ms": 250,
+    "music_volume_db": -13.0,
+    "music_cut_at": 14.2,
+    "music_cut_fade_ms": 150
+  },
+  "progress_tracker": {
+    "label": "DEBT",
+    "box_top": 0.156,
+    "box_bottom": 0.194,
+    "box_left": 0.056,
+    "box_right": 0.855,
+    "color": "#FFD700"
+  },
+  "sprites": [
+    { "id": "v3_desk_shot1_a", "file": "ep02_v3/v3_desk_shot1_a.png" },
+    { "id": "v3_desk_shot1_b", "file": "ep02_v3/v3_desk_shot1_b.png" },
+    { "id": "v3_desk_shot1_a_pad4", "file": "ep02_v3/v3_desk_shot1_a_pad4.png" },
+    { "id": "v3_desk_shot1_b_pad4", "file": "ep02_v3/v3_desk_shot1_b_pad4.png" },
+    { "id": "v3_desk_slump_clean", "file": "ep02_v3/v3_desk_slump_clean.png" },
+    { "id": "v3_desk_slump_clean_pad4", "file": "ep02_v3/v3_desk_slump_clean_pad4.png" },
+    { "id": "v3_forehead_xray_z0", "file": "ep02_v3/v3_forehead_xray_z0.png" },
+    { "id": "v3_forehead_xray_z1", "file": "ep02_v3/v3_forehead_xray_z1.png" },
+    { "id": "v3_forehead_xray_z2", "file": "ep02_v3/v3_forehead_xray_z2.png" },
+    { "id": "v3_forehead_xray_z3", "file": "ep02_v3/v3_forehead_xray_z3.png" },
+    { "id": "v3_synapse_macro", "file": "ep02_v3/v3_synapse_macro.png" },
+    { "id": "v3_synapse_macro_pad4", "file": "ep02_v3/v3_synapse_macro_pad4.png" },
+    { "id": "v3_synapse_macro_right", "file": "ep02_v3/v3_synapse_macro_right.png" },
+    { "id": "v3_synapse_wide", "file": "ep02_v3/v3_synapse_wide.png" },
+    { "id": "v3_synapse_wide_pad4", "file": "ep02_v3/v3_synapse_wide_pad4.png" },
+    { "id": "v3_desk_pumped", "file": "ep02_v3/v3_desk_pumped.png" },
+    { "id": "v3_desk_pumped_left_pad4", "file": "ep02_v3/v3_desk_pumped_left_pad4.png" },
+    { "id": "v3_receptor_gold", "file": "ep02_v3/v3_receptor_gold.png" },
+    { "id": "v3_receptor_open", "file": "ep02_v3/v3_receptor_open.png" },
+    { "id": "v3_receptor_dam", "file": "ep02_v3/v3_receptor_dam.png" },
+    { "id": "v3_caffeine_mol", "file": "ep02_v3/v3_caffeine_mol.png" },
+    { "id": "v3_caffeine_mol_md", "file": "ep02_v3/v3_caffeine_mol_md.png" },
+    { "id": "v3_caffeine_mol_sm", "file": "ep02_v3/v3_caffeine_mol_sm.png" },
+    { "id": "v3_caffeine_dam", "file": "ep02_v3/v3_caffeine_dam.png" },
+    { "id": "v3_caffeine_crack", "file": "ep02_v3/v3_caffeine_crack.png" },
+    { "id": "v3_caffeine_crack_white", "file": "ep02_v3/v3_caffeine_crack_white.png" },
+    { "id": "v3_adenosine_sm", "file": "ep02_v3/v3_adenosine_sm.png" },
+    { "id": "v3_adenosine_md", "file": "ep02_v3/v3_adenosine_md.png" },
+    { "id": "v3_adenosine_lg", "file": "ep02_v3/v3_adenosine_lg.png" },
+    { "id": "v3_cover_hero", "file": "ep02_v3/v3_cover_hero.png" }
+  ],
+  "allow_terms": [],
+  "beats": [
+    {
+      "id": "shot1_cold_open",
+      "section": "1_trigger",
+      "t_start": 0.0,
+      "t_end": 2.0,
+      "tracker_stage": "15:00",
+      "action": "0.0-1.3s: v3_desk_slump_clean (pad4) Frame-0 mid-impact 2px desk_thud shake + 15:00 clock + 8/8 red DEBT. 1.3-2.0s: hard rewind-cut to 8 AM cup (a->b progressive swap, cleaned rim).",
+      "chem_terms": [],
+      "labels": [
+        { "text": "COFFEE =", "color": "#FFF3A1", "start_s": 0.0, "end_s": 1.3, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.10, "box_right": 0.85 },
+        { "text": "0 ENERGY.", "color": "#FF4D4D", "start_s": 0.0, "end_s": 1.3, "box_top": 0.256, "box_bottom": 0.294, "box_left": 0.10, "box_right": 0.85 },
+        { "text": "8 AM CUP", "color": "#00F0FF", "start_s": 1.3, "end_s": 2.0, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.10, "box_right": 0.85 }
+      ]
+    },
+    {
+      "id": "shot2_xray",
+      "section": "2_xray_zoom",
+      "t_start": 2.0,
+      "t_end": 3.8,
+      "tracker_stage": "08:15",
+      "action": "4-step pre-baked forehead X-Ray push-zoom (z0->z3, scale(1), 13-14f/step). Cyan caffeine double-rings zip past in integer parallax lanes.",
+      "chem_terms": ["caffeine"],
+      "labels": [
+        { "text": "CAFFEINE", "color": "#00F0FF", "start_s": 2.0, "end_s": 3.8, "box_top": 0.356, "box_bottom": 0.394, "box_left": 0.18, "box_right": 0.82 },
+        { "text": "GOES IN", "color": "#FFF3A1", "start_s": 2.0, "end_s": 3.8, "box_top": 0.406, "box_bottom": 0.444, "box_left": 0.18, "box_right": 0.82 }
+      ]
+    },
+    {
+      "id": "shot3_mechanism",
+      "section": "3_timelapse",
+      "t_start": 3.8,
+      "t_end": 6.0,
+      "tracker_stage": "09:00",
+      "action": "Caffeine drops & hits gold receptor at 4.3s: receptor compresses DOWN 3px then springs back with white/cyan sparks. Arrow touches edge. Adenosine drops at 5.2s and bounces off caffeine.",
+      "chem_terms": [],
+      "labels": [
+        { "text": "SLEEP", "color": "#FFD700", "start_s": 3.8, "end_s": 4.4, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.18, "box_right": 0.82 },
+        { "text": "RECEPTOR", "color": "#FFD700", "start_s": 3.8, "end_s": 4.4, "box_top": 0.256, "box_bottom": 0.294, "box_left": 0.18, "box_right": 0.82 },
+        { "text": "BLOCKED!", "color": "#FF4D4D", "start_s": 4.4, "end_s": 6.0, "box_top": 0.231, "box_bottom": 0.269, "box_left": 0.18, "box_right": 0.82 }
+      ]
+    },
+    {
+      "id": "shot4_split",
+      "section": "3_timelapse",
+      "t_start": 6.0,
+      "t_end": 8.4,
+      "tracker_stage": "09:30",
+      "action": "Vertical split: Left pumped torso bob (pad4) + rising gold aura lines (no eye glint). Right synapse macro with adenosine physically bouncing upward off caffeine before stacking.",
+      "chem_terms": [],
+      "labels": [
+        { "text": "FEELS", "color": "#FFF3A1", "start_s": 6.0, "end_s": 8.4, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.056, "box_right": 0.478 },
+        { "text": "AWAKE", "color": "#FFF3A1", "start_s": 6.0, "end_s": 8.4, "box_top": 0.250, "box_bottom": 0.288, "box_left": 0.056, "box_right": 0.478 },
+        { "text": "SLEEP", "color": "#FF4D4D", "start_s": 6.0, "end_s": 8.4, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.533, "box_right": 0.858 },
+        { "text": "PILES UP", "color": "#FF4D4D", "start_s": 6.0, "end_s": 8.4, "box_top": 0.250, "box_bottom": 0.288, "box_left": 0.533, "box_right": 0.858 }
+      ]
+    },
+    {
+      "id": "shot5_escalation",
+      "section": "3_timelapse",
+      "t_start": 8.4,
+      "t_end": 10.6,
+      "tracker_stage": "11:30",
+      "action": "Wide synapse dam (pad4) with clamped 1-2px tremor (0 black border). Adenosine swells in 3 progressive waves onto 3 gold receptors; pulsing warning triangle.",
+      "chem_terms": [],
+      "labels": [
+        { "text": "SLEEP", "color": "#FFD700", "start_s": 8.4, "end_s": 10.6, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.18, "box_right": 0.82 },
+        { "text": "DEBT UP!", "color": "#FF4D4D", "start_s": 8.4, "end_s": 10.6, "box_top": 0.256, "box_bottom": 0.294, "box_left": 0.18, "box_right": 0.82 }
+      ]
+    },
+    {
+      "id": "shot6_unbinding",
+      "section": "3_timelapse",
+      "t_start": 10.6,
+      "t_end": 12.6,
+      "tracker_stage": "13:00",
+      "action": "Unobstructed unbind: caffeine cracks at 10.8s with 1-frame crisp #FFFFFF silhouette flash, shoots upward at 11.2s; gold gate snaps open.",
+      "chem_terms": [],
+      "labels": [
+        { "text": "~5 HOURS", "color": "#00F0FF", "start_s": 10.6, "end_s": 11.4, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.18, "box_right": 0.82 },
+        { "text": "UNBINDS", "color": "#00F0FF", "start_s": 10.6, "end_s": 11.4, "box_top": 0.256, "box_bottom": 0.294, "box_left": 0.18, "box_right": 0.82 },
+        { "text": "GATE OPEN", "color": "#FF4D4D", "start_s": 11.4, "end_s": 12.6, "box_top": 0.231, "box_bottom": 0.269, "box_left": 0.18, "box_right": 0.82 }
+      ]
+    },
+    {
+      "id": "shot7_flood",
+      "section": "4_resolution",
+      "t_start": 12.6,
+      "t_end": 14.6,
+      "tracker_stage": "15:00",
+      "action": "Climax avalanche over synapse_macro (pad4, ZERO rotate, clamped integer tremor, zero left-edge gap, stepped diagonal speed lines). True 2-frame #FFFFFF hit-stop flash at 14.2s (f426-f427) + music cut.",
+      "chem_terms": ["adenosine"],
+      "labels": [
+        { "text": "ADENOSINE", "color": "#FFD700", "start_s": 12.6, "end_s": 14.2, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.18, "box_right": 0.82 },
+        { "text": "FLOOD!", "color": "#FF4D4D", "start_s": 12.6, "end_s": 14.2, "box_top": 0.256, "box_bottom": 0.294, "box_left": 0.18, "box_right": 0.82 }
+      ]
+    },
+    {
+      "id": "shot8_resolution",
+      "section": "4_resolution",
+      "t_start": 14.6,
+      "t_end": 17.0,
+      "tracker_stage": "",
+      "action": "Match Frame-0 slump desk (v3_desk_slump_clean). ALL HUD hidden. 1px breathing bob + floating pixel Z/z particles + exhale_thump at 15.1s. Loops cleanly to f0.",
+      "chem_terms": [],
+      "labels": [
+        { "text": "BORROWED", "color": "#FFF3A1", "is_payoff": true, "start_s": 14.6, "end_s": 15.8, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.10, "box_right": 0.85 },
+        { "text": "ENERGY.", "color": "#FFD700", "start_s": 14.6, "end_s": 15.8, "box_top": 0.262, "box_bottom": 0.300, "box_left": 0.10, "box_right": 0.85 },
+        { "text": "PAID AT", "color": "#FFF3A1", "start_s": 15.8, "end_s": 17.0, "box_top": 0.212, "box_bottom": 0.250, "box_left": 0.10, "box_right": 0.85 },
+        { "text": "3:00 PM.", "color": "#FF4D4D", "start_s": 15.8, "end_s": 17.0, "box_top": 0.262, "box_bottom": 0.300, "box_left": 0.10, "box_right": 0.85 }
+      ]
+    }
+  ],
+  "sfx": [
+    { "t": 0.0, "file": "desk_thud.wav", "volume_db": -1.0 },
+    { "t": 1.3, "file": "split_swipe.wav", "volume_db": -3.0 },
+    { "t": 1.5, "file": "gulp_zap.wav", "volume_db": -4.0 },
+    { "t": 2.0, "file": "whoosh_xray.wav", "volume_db": -3.0 },
+    { "t": 4.3, "file": "lock_snap.wav", "volume_db": -2.0 },
+    { "t": 6.0, "file": "split_swipe.wav", "volume_db": -3.0 },
+    { "t": 8.6, "file": "warning_beep.wav", "volume_db": -6.0 },
+    { "t": 10.8, "file": "pop_high.wav", "volume_db": -4.0 },
+    { "t": 11.2, "file": "crack_heavy.wav", "volume_db": -3.0 },
+    { "t": 11.6, "file": "pop_low.wav", "volume_db": -4.0 },
+    { "t": 14.2, "file": "slam.wav", "volume_db": 0.0 },
+    { "t": 14.2, "file": "shatter_boom.wav", "volume_db": 0.0 },
+    { "t": 15.1, "file": "exhale_thump.wav", "volume_db": -2.0 }
+  ],
+  "upload": {
+    "ig_caption": "Why your 8 AM coffee triggers a 3 PM caffeine crash. Caffeine blocks adenosine receptors in your brain while tiredness keeps stacking behind the gate. Roughly 5 hours later (varies by CYP1A2 genetics, age, and meds), it unbinds and the backlog hits all at once. Send this to your friend who lives on iced coffee. #caffeinecrash #biochemistry #sleephealth #science #holyeliteball",
+    "yt_title": "Why Your 8 AM Coffee Crashes at 3 PM",
+    "yt_description": "Why morning caffeine leads to an afternoon crash: caffeine competitively blocks A1 and A2A adenosine receptors while adenosine keeps building until sleep clears it. Roughly 5 hours later (ranges ~3-7h+ by CYP1A2 metabolism), caffeine unbinds and stacked adenosine floods open receptors.\n\n#Shorts #caffeine #biochemistry #science #holyeliteball",
+    "yt_subtitles_reminder": "Upload EN + VI .srt subtitles in YouTube Studio after publishing so non-English seed traffic does not swipe away on second 1.",
+    "tiktok_caption": "Your 8 AM coffee gives 0 energy—it just hides sleepiness until 3 PM. Send this to someone on cup #3 today. #caffeinecrash #biochemistry #sleep #holyeliteball",
+    "hashtags": [],
+    "pinned_comment": "Why some people crash harder (or stay wired at midnight): Caffeine is a competitive antagonist at brain A1 and A2A adenosine receptors, blocking the drowsiness signal while extracellular adenosine keeps accumulating until sleep clears it. Average half-life in healthy adults is roughly 5 hours, though CYP1A2 genetics (including rs762551), pregnancy, smoking, and medications shift it across ~3-7+ hours. Note: Avoid late-day caffeine if it disrupts sleep, anxiety, or heart rate, and limit intake during pregnancy. Sources (PubMed PMIDs): 20164566, 18088379, 8873215, 6954898, 26358647.",
+    "cover_note": "Keep existing crisp cover_ep02_v3.png (already passed visual QA at 8.5/10)."
+  }
+}

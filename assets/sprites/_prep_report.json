@@ -1,0 +1,75 @@
+{
+  "inputs": {
+    "raw_muscle_cutaway": "C:\\elite-ball-projects\\assets\\sprites_raw\\watermark-removed-0349e7fe-bf4b-4fe1-b3cf-6f35e0d921e4.webp",
+    "raw_macro_arm": "C:\\elite-ball-projects\\assets\\sprites_raw\\f5bec7e2-29b0-419d-8901-ebb5d95b7e31-clean.webp",
+    "raw_molecules_sheet": "C:\\elite-ball-projects\\assets\\sprites_raw\\c5410623-2bd2-40f1-9a33-e5c86e412189.webp",
+    "raw_ldh_parts": "C:\\elite-ball-projects\\assets\\sprites_raw\\f6a36095-90c2-47f8-9179-40ab0537e0d1.webp"
+  },
+  "outputs": {
+    "bg_macro_arm.png": [
+      270,
+      480
+    ],
+    "bg_muscle_cutaway.png": [
+      270,
+      480
+    ],
+    "machine_glycolysis.png": [
+      76,
+      65
+    ],
+    "gear_glycolysis.png": [
+      30,
+      30
+    ],
+    "machine_ldh_base.png": [
+      84,
+      71
+    ],
+    "machine_ldh_jaw.png": [
+      36,
+      24
+    ],
+    "spr_lactate.png": [
+      23,
+      26
+    ],
+    "spr_atp.png": [
+      20,
+      20
+    ],
+    "spr_glucose.png": [
+      25,
+      26
+    ],
+    "spr_pyruvate.png": [
+      22,
+      21
+    ],
+    "spr_h_plus.png": [
+      18,
+      18
+    ],
+    "spr_nad_plus.png": [
+      16,
+      30
+    ],
+    "spr_nadh.png": [
+      20,
+      20
+    ],
+    "spr_rbc.png": [
+      18,
+      16
+    ],
+    "spr_heart.png": [
+      44,
+      56
+    ],
+    "spr_liver.png": [
+      56,
+      41
+    ]
+  },
+  "preview": "C:\\elite-ball-projects\\assets\\sprites_preview.png"
+}

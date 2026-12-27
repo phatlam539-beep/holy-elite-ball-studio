@@ -35,7 +35,7 @@ def resolve_script_path(ep_arg: str) -> Path:
 def is_v3(data: dict) -> bool:
     fv = str(data.get("format_version", "")).strip()
     nat = data.get("native_resolution")
-    if fv.startswith("3"):
+    if fv.startswith(("3", "4")):
         return True
     if isinstance(nat, list) and nat == [270, 480] and int(data.get("fps", 24)) == 24:
         return True
@@ -171,10 +171,118 @@ def check_seq_audit(seq_dir: Path, script: dict, v3_mode: bool, fails: list[str]
     return logs
 
 
+def _mp4_has_faststart(mp4_path: Path) -> bool:
+    """Verify moov atom precedes mdat atom by walking top-level MP4 boxes."""
+    size = mp4_path.stat().st_size
+    pos = 0
+    moov_at: int | None = None
+    mdat_at: int | None = None
+    with mp4_path.open("rb") as fh:
+        while pos + 8 <= size:
+            fh.seek(pos)
+            hdr = fh.read(8)
+            if len(hdr) < 8:
+                break
+            box_sz = int.from_bytes(hdr[:4], "big")
+            box_type = hdr[4:8]
+            if box_sz == 1 and pos + 16 <= size:
+                box_sz = int.from_bytes(fh.read(8), "big")
+            elif box_sz == 0:
+                box_sz = size - pos
+            if box_type == b"moov" and moov_at is None:
+                moov_at = pos
+            elif box_type == b"mdat" and mdat_at is None:
+                mdat_at = pos
+            if moov_at is not None and mdat_at is not None:
+                break
+            if box_sz < 8:
+                break
+            pos += box_sz
+    return moov_at is not None and mdat_at is not None and moov_at < mdat_at
+
+
+def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: list[str]) -> list[str]:
+    """Check encoded MP4 for faststart, A/V drift <=1f, TP <=-1.0 dBFS, black frames, and silence dips."""
+    import shutil
+    import subprocess
+
+    logs: list[str] = []
+    if not mp4_path.exists():
+        fails.append(f"mp4 not found: {mp4_path}")
+        return logs
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        warns.append("mp4 gate skipped: ffmpeg/ffprobe not found on PATH")
+        return logs
+
+    if not _mp4_has_faststart(mp4_path):
+        fails.append(f"{mp4_path.name}: missing faststart (moov atom must precede mdat)")
+    else:
+        logs.append("MP4_FASTSTART: OK (moov precedes mdat)")
+
+    pr = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(mp4_path)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    if pr.returncode != 0:
+        fails.append(f"ffprobe failed: {pr.stderr.strip()}")
+        return logs
+    streams = json.loads(pr.stdout).get("streams", [])
+    vs = next((s for s in streams if s.get("codec_type") == "video"), None)
+    aus = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    if vs and aus and vs.get("duration") and aus.get("duration"):
+        drift = abs(float(vs["duration"]) - float(aus["duration"]))
+        max_drift = (1.0 / max(1, expected_fps)) + 0.005
+        logs.append(f"MP4_AV_DRIFT: {drift * 1000:.2f} ms (limit <= {max_drift * 1000:.1f} ms)")
+        if drift > max_drift:
+            fails.append(f"{mp4_path.name}: A/V drift {drift * 1000:.1f}ms exceeds 1 frame ({max_drift * 1000:.1f}ms)")
+    elif not aus:
+        fails.append(f"{mp4_path.name}: missing audio stream")
+
+    rb = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-vf", "blackdetect=d=0.25:pix_th=0.05", "-an", "-f", "null", "-"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    blacks = [l.strip() for l in rb.stderr.splitlines() if "black_start:" in l]
+    if blacks:
+        fails.append(f"{mp4_path.name}: blackdetect flagged {len(blacks)} segment(s): {blacks[0]}")
+    else:
+        logs.append("MP4_BLACKDETECT: OK (0 spans >= 0.25s)")
+
+    rs = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-af", "silencedetect=noise=-35dB:d=0.20", "-vn", "-f", "null", "-"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    sil_hits = re.findall(r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", rs.stderr)
+    if sil_hits:
+        detail = ", ".join(f"end={e}s({d}s)" for e, d in sil_hits)
+        warns.append(f"{mp4_path.name}: silencedetect(<-35dB, >0.20s) found {len(sil_hits)} dip(s): {detail}")
+    else:
+        logs.append("MP4_SILENCEDETECT: OK (no dips < -35 dB > 0.20s)")
+
+    rebur = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    tp_hits = re.findall(r"Peak:\s*(-?[0-9.]+)\s*dBFS", rebur.stderr)
+    i_hits = re.findall(r"I:\s*(-?[0-9.]+)\s*LUFS", rebur.stderr)
+    if tp_hits:
+        tp_val = float(tp_hits[-1])
+        lufs_val = float(i_hits[-1]) if i_hits else None
+        logs.append(f"MP4_LOUDNESS: I={lufs_val} LUFS | TP={tp_val:.2f} dBFS (gate <= -1.0 dBFS)")
+        if tp_val > -1.0:
+            fails.append(f"{mp4_path.name}: True Peak {tp_val:.2f} dBFS exceeds hard gate <= -1.0 dBFS")
+        elif tp_val > -1.5:
+            warns.append(f"{mp4_path.name}: True Peak {tp_val:.2f} dBFS above v4.1 target <= -1.5 dBFS")
+        if lufs_val is not None and abs(lufs_val + 14.0) > 1.5:
+            warns.append(f"{mp4_path.name}: integrated loudness {lufs_val:.1f} LUFS drifts >1.5 LU from -14.0 target")
+    return logs
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate episode script.json (v3.0 Pixel-Cinema & legacy v2.x).")
+    parser = argparse.ArgumentParser(description="Validate episode script.json (v4.1/v3.x Pixel-Cinema & legacy v2.x).")
     parser.add_argument("--ep", required=True, help="Episode folder name under episodes/ or direct path to script.json")
     parser.add_argument("--seq-dir", default=None, help="Optional lossless PNG sequence dir for audit")
+    parser.add_argument("--mp4", default=None, help="Optional final MP4 for black/silence/drift/TP/faststart gate")
     args = parser.parse_args()
 
     script_path = resolve_script_path(args.ep)
@@ -289,8 +397,10 @@ def main() -> int:
     audit_logs: list[str] = []
     if args.seq_dir:
         audit_logs = check_seq_audit(Path(args.seq_dir), data, v3_mode, fails)
+    if args.mp4:
+        audit_logs.extend(check_mp4_gate(Path(args.mp4), int(data.get("fps", 24 if v3_mode else 30)), fails, warns))
 
-    mode_lbl = "v3.0" if v3_mode else "legacy-v2.x"
+    mode_lbl = "v4.1/v3.x" if v3_mode else "legacy-v2.x"
     print(f"=== VALIDATE ({mode_lbl}): {script_path.relative_to(ROOT)} ===")
     for line in audit_logs:
         print(line)

@@ -122,6 +122,71 @@ def build_keyframe_qa(frames_dir: Path, frame_nums: list[int], out_path: Path, n
     return 0
 
 
+def _caption_contrast_warn(im: Image.Image, fn: int) -> str | None:
+    """Warning-only check: flag bright/busy pixels inside native caption band (x:18..224, y:72..140)."""
+    w, h = im.size
+    sx0, sx1 = int(round(18 * w / 270)), int(round(224 * w / 270))
+    sy0, sy1 = int(round(72 * h / 480)), int(round(140 * h / 480))
+    crop = im.crop((sx0, sy0, sx1, sy1)).convert("RGB")
+    pixels = crop.get_flattened_data() if hasattr(crop, "get_flattened_data") else crop.getdata()
+    lums = sorted(0.2126 * (r / 255.0) + 0.7152 * (g / 255.0) + 0.0722 * (b / 255.0) for r, g, b in pixels)
+    if not lums:
+        return None
+    # Background proxy = median luminance; foreground proxy = 98th percentile luminance (bright caption glyphs)
+    bg = lums[len(lums) // 2]
+    fg = lums[min(len(lums) - 1, int(len(lums) * 0.98))]
+    hi, lo = max(fg, bg), min(fg, bg)
+    ratio = (hi + 0.05) / (lo + 0.05)
+    # Warn if bright background ray/glow floods caption zone (>0.30 median lum) OR low fg/bg contrast
+    if bg > 0.30 or ratio < 4.5:
+        return f"WARN: f{fn:03d} caption band contrast={ratio:.2f}:1 (bg_lum={bg:.2f}, fg_lum={fg:.2f}) — check glow/spikes behind text"
+    return None
+
+
+def build_safe_qa(frames_dir: Path, frame_nums: list[int], out_path: Path) -> list[str]:
+    """Save translucent IG UI overlay sheet (*_safe_qa.png) + return contrast warning strings."""
+    tw, th = 540, 960
+    cols, rows = 4, 2
+    sheet = Image.new("RGBA", (cols * tw, rows * th), (*INK_COLOR, 255))
+    draw = ImageDraw.Draw(sheet, "RGBA")
+    f_lbl = get_font(18)
+    warns: list[str] = []
+
+    for idx, fn in enumerate(frame_nums[:8]):
+        src = frames_dir / f"kf_{fn:03d}.png"
+        if not src.exists():
+            continue
+        im = Image.open(src).convert("RGB")
+        warn = _caption_contrast_warn(im, fn)
+        if warn:
+            warns.append(warn)
+            print(warn)
+        up = im.resize((tw, th), Image.Resampling.NEAREST).convert("RGBA")
+        r, c = divmod(idx, cols)
+        x0, y0 = c * tw, r * th
+        sheet.paste(up, (x0, y0))
+
+        # IG Reels excluded overlays (1080x1920 scaled /2 to 540x960)
+        red_fill = (255, 77, 109, 78)
+        draw.rectangle((x0, y0, x0 + tw, y0 + 110), fill=red_fill)             # top 0..220 px
+        draw.rectangle((x0, y0 + 750, x0 + tw, y0 + th), fill=red_fill)       # bottom 1500..1920 px
+        draw.rectangle((x0 + 465, y0 + 110, x0 + tw, y0 + 750), fill=red_fill)  # right 930..1080 px
+        draw.rectangle((x0, y0 + 110, x0 + 32, y0 + 750), fill=red_fill)      # left 0..64 px
+        # Safe caption band outline (native x:18..224, y:72..140 -> 2x: x:36..448, y:144..280)
+        draw.rectangle((x0 + 36, y0 + 144, x0 + 448, y0 + 280), outline=(63, 232, 255, 220), width=3)
+        # Impact FX ceiling line (native y=145 -> 2x: y=290)
+        draw.line((x0 + 32, y0 + 290, x0 + 465, y0 + 290), fill=(255, 208, 67, 220), width=2)
+        tag = f"S{idx + 1} f{fn:03d}" + (" !" if warn else "")
+        draw.rectangle((x0 + 8, y0 + 8, x0 + 225, y0 + 38), fill=(*INK_COLOR, 225), outline=(255, 77, 109, 255) if warn else (*CYAN, 255), width=2)
+        draw.text((x0 + 16, y0 + 13), tag, fill=(255, 208, 67, 255) if warn else (*CYAN, 255), font=f_lbl)
+
+    safe_path = out_path.with_name(f"{out_path.stem}_safe_qa.png") if "_keyframe_qa" not in out_path.stem else out_path.with_name(out_path.stem.replace("_keyframe_qa", "_safe_qa") + ".png")
+    safe_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.convert("RGB").save(safe_path, format="PNG")
+    print(f"OK  {safe_path} ({sheet.width}x{sheet.height}, {len(warns)} contrast warn(s))")
+    return warns
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["sprites", "keyframes"], required=True)
@@ -129,7 +194,7 @@ def main() -> int:
     parser.add_argument("--sprite-dir", default="assets/sprites_clean/ep02_v3")
     parser.add_argument("--frames-dir", default="tmp/kf_v3")
     parser.add_argument("--from-mp4", default=None, help="Extract frames directly from final encoded MP4")
-    parser.add_argument("--native", default="270x480", help="Native grid WxH (default v3.0: 270x480)")
+    parser.add_argument("--native", default="270x480", help="Native grid WxH (default v4.1: 270x480)")
     parser.add_argument("--frames", default="0,20,40,60,80,100,120,140")
     parser.add_argument("--out", default=None, help="Optional explicit output PNG path")
     args = parser.parse_args()
@@ -143,8 +208,14 @@ def main() -> int:
     if args.from_mp4:
         with tempfile.TemporaryDirectory(prefix="qamp4_") as td:
             extract_frames_from_mp4(Path(args.from_mp4), nums, Path(td), nw, nh)
-            return build_keyframe_qa(Path(td), nums, out_path, nw, nh)
-    return build_keyframe_qa(ROOT / args.frames_dir, nums, out_path, nw, nh)
+            rc = build_keyframe_qa(Path(td), nums, out_path, nw, nh)
+            if rc == 0:
+                build_safe_qa(Path(td), nums, out_path)
+            return rc
+    rc = build_keyframe_qa(ROOT / args.frames_dir, nums, out_path, nw, nh)
+    if rc == 0:
+        build_safe_qa(ROOT / args.frames_dir, nums, out_path)
+    return rc
 
 
 if __name__ == "__main__":

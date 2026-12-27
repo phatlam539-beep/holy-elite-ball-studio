@@ -284,16 +284,92 @@ def mix_with_flow_audio(
     return out_path
 
 
+def ensure_bed_floor(buf: np.ndarray, floor_db: float = -30.0, base_hz: float = 58.27, seed: int = 99) -> np.ndarray:
+    """Keep a subtle filtered harmonic bed under muffle beats so audio never dips below -35 dB dead air."""
+    n = buf.shape[0]
+    if n == 0:
+        return buf
+    floor_lin = 10.0 ** (floor_db / 20.0)
+    t = np.arange(n, dtype=np.float64) / SR
+    rng = np.random.default_rng(seed)
+    # Warm 116Hz/233Hz harmonics audible on phone speakers + gentle sub anchor
+    bed = (
+        0.50 * np.sin(2.0 * np.pi * base_hz * t)
+        + 0.35 * np.sin(2.0 * np.pi * base_hz * 2.0 * t)
+        + 0.25 * np.sin(2.0 * np.pi * base_hz * 4.0 * t)
+    )[:, None]
+    air = _bp(rng.standard_normal((n, 2)), 180.0, 900.0, order=2) * 0.15
+    return buf + (bed + air) * floor_lin
+
+
+def master_audio(
+    in_path: Path,
+    out_path: Path,
+    target_lufs: float = -14.0,
+    target_lra: float = 2.5,
+    tp_db: float = -1.5,
+    limiter_limit: float = 0.80,
+    mid_lift_db: float = 4.0,
+) -> Path:
+    """Master WAV/MP4 audio to v4.1 ref target (-14 LUFS, LRA 1.5-2.5 LU, TP <= -1.5 dBFS, punchy 200-2500Hz)."""
+    import json
+    import re
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Mid-band phone-speaker presence EQ + glue compression before 2-pass loudnorm + hard ceiling limiter
+    pre_chain = (
+        f"equalizer=f=900:t=q:w=0.9:g={mid_lift_db:.1f},"
+        f"acompressor=threshold=-24dB:ratio=3.5:attack=6:release=80:makeup=3:knee=4"
+    )
+    p1 = subprocess.run(
+        [
+            "ffmpeg", "-y", "-hide_banner", "-nostats", "-i", str(in_path),
+            "-af", f"{pre_chain},loudnorm=I={target_lufs:.1f}:LRA={target_lra:.1f}:TP={tp_db:.1f}:print_format=json",
+            "-vn", "-f", "null", "-",
+        ],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, re.DOTALL)
+    if p1.returncode != 0 or not m:
+        raise RuntimeError(f"loudnorm pass 1 failed: {p1.stderr.strip()[-400:]}")
+    stats = json.loads(m.group(0))
+    ln2 = (
+        f"loudnorm=I={target_lufs:.1f}:LRA={target_lra:.1f}:TP={tp_db:.1f}"
+        f":measured_I={stats['input_i']}:measured_LRA={stats['input_lra']}"
+        f":measured_TP={stats['input_tp']}:measured_thresh={stats['input_thresh']}"
+        f":offset={stats['target_offset']}:linear=true"
+    )
+    af_final = f"{pre_chain},{ln2},alimiter=limit={limiter_limit:.2f}:level=false,aresample={SR},aformat=channel_layouts=stereo"
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(in_path), "-af", af_final]
+    if out_path.suffix.lower() == ".wav":
+        cmd.extend(["-vn", "-c:a", "pcm_s16le", "-ar", str(SR), "-ac", "2", str(out_path)])
+    else:
+        cmd.extend(["-map", "0:v:0?", "-c:v", "copy", "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-ac", "2", "-movflags", "+faststart", str(out_path)])
+    p2 = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    if p2.returncode != 0:
+        raise RuntimeError(f"mastering pass 2 failed: {p2.stderr.strip()}")
+    print(f"OK  MASTER: {out_path} (target {target_lufs:.1f} LUFS / TP<={tp_db:.1f} dBFS / lim={limiter_limit:.2f})")
+    return out_path
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="v3.0 Cinematic Ambient Synth & Flow Audio Glue Engine.")
-    parser.add_argument("--preset", choices=["drone", "smoketest"], default="smoketest")
+    parser = argparse.ArgumentParser(description="v4.1 Cinematic Ambient Synth, Flow Audio Glue & Mastering Engine.")
+    parser.add_argument("--preset", choices=["drone", "smoketest", "master"], default="smoketest")
     parser.add_argument("--duration", type=float, default=6.0)
     parser.add_argument("--base-hz", type=float, default=58.27)
+    parser.add_argument("--master-in", default=None, help="Input WAV/MP4 for --preset master")
+    parser.add_argument("--target-lufs", type=float, default=-14.0)
+    parser.add_argument("--tp-db", type=float, default=-1.5)
+    parser.add_argument("--mid-lift-db", type=float, default=4.0)
     parser.add_argument("--out", "-o", default="tmp/v3_smoketest_audio.wav")
     args = parser.parse_args()
 
     out = Path(args.out)
-    if args.preset == "drone":
+    if args.preset == "master":
+        if not args.master_in:
+            parser.error("--master-in is required for --preset master")
+        master_audio(Path(args.master_in), out, target_lufs=args.target_lufs, tp_db=args.tp_db, mid_lift_db=args.mid_lift_db)
+    elif args.preset == "drone":
         out.parent.mkdir(parents=True, exist_ok=True)
         buf = generate_drone_pad(args.duration, base_hz=args.base_hz)
         sf.write(str(out), soft_limit(buf), SR, subtype="PCM_16")

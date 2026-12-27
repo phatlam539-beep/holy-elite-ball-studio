@@ -1,3 +1,5 @@
+> [LEGACY / ARCHIVED — DO NOT USE FOR NEW EPISODES; see 04_brain/STYLE.md v4.1]
+
 # Elite Ball Knowledge — Workspace Setup State (Phase 1)
 
 ## 1. Workspace & IDE Paths

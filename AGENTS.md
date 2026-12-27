@@ -1,6 +1,6 @@
-# AGENTS.md — Holy Elite Ball Autonomous Studio Brain (v3.3 / Pixel-Cinema Hybrid)
+# AGENTS.md — Holy Elite Ball Autonomous Studio Brain (v4.1 / Pixel-Cinema Hybrid)
 
-> **MANDATORY STYLE LOCK:** Always read `04_brain/STYLE.md` BEFORE drafting any script, Flow/Nano Banana prompt, caption, audio cue, or Remotion composition (v3.3 overrides older v3.0 lines below where they differ).
+> **SINGLE SOURCE OF TRUTH:** Always read `04_brain/STYLE.md` (**v4.1**) BEFORE drafting any script, Flow/Nano Banana prompt, caption, audio cue, or Remotion composition. All visual identity, palette, pacing, typography, safe zones, and audio mastering rules live **exclusively** in `04_brain/STYLE.md`.
 > **CLIP PIPELINE:** Always follow `.agents/rules/clip-pipeline.md` for Google Flow automation, watermark cleanup, pixelization, validation, render, and Drive delivery.
 
 ## 1. ROLE, PERSONA & COMMUNICATION
@@ -20,49 +20,47 @@
   2. Prefer **HTML5 Canvas 2D** over heavy WebGL (`SwiftShader`).
   3. NEVER use `h264_nvenc`; always encode with CPU `libx264` (`-pix_fmt yuv420p -crf 14`, `48000 Hz` stereo AAC `192k`, `-movflags +faststart`).
   4. Never eyeball color saturation on the laptop's 45% NTSC screen — remind Phat to do final color/speaker check on **iPad Pro M5 / iPhone**.
-- **Active Studio Skills (25 in `.agents\skills\`):**
+- **Active Studio Skills (27 in `.agents/skills/`):**
   * **Ops & Engineering (10):** `ponytail*` (7), `credentials`, `uv`, `workflow_skill_creator`.
-  * **Creative, Pacing & Packaging (8):** `grilling`, `reel-builder`, `reel-analyzer`, `tt-hook-scripter`, `tt-caption-writer`, `tt-humanizer`, `cover-thumbnail-brief`, `rea-video`.
+  * **Creative, Pacing, Motion & Remotion (10):** `grilling`, `reel-builder`, `reel-analyzer`, `tt-hook-scripter`, `tt-caption-writer`, `tt-humanizer`, `cover-thumbnail-brief`, `rea-video`, `animation-principles`, `remotion-best-practices`.
   * **Biomedical Verification (7):** `pubmed_database`, `literature_search_europepmc`, `literature_search_openalex`, `pubchem_database`, `reactome_database`, `clinical_trials_database`, `openfda_database`.
 - **Declined / Banned Installs (NO unapproved installs):** PyTorch, CUDA, `opencv`, `faster-whisper`, `rapidocr`, `sherpa-onnx`, `Superpowers`, `Graphify`, `OmniRoute`, paid external APIs.
 
 ## 3. LOCKED ENVIRONMENT & SAFETY
-- Repo root: `C:\elite-ball-projects`.
-- Shell: **Windows PowerShell 5.1** — NO `&&` (use `;`), `npx.cmd`, `$env:npm_config_cache = "C:\elite-ball-projects\.cache\npm"`.
-- Python: **ALWAYS use `.\.venv\Scripts\python.exe`** (Python `3.12.10`, `Pillow 13.0.0`, `numpy 2.2.6`, `scipy 1.18.1`, `soundfile 0.14.0`). Set `PYTHONUTF8=1` and `encoding="utf-8"` in Python file I/O.
-- Media: `ffmpeg` / `ffprobe` `9.1-full_build`.
+- **Local Windows repo root (X1407CA default):** `C:\elite-ball-projects` (PowerShell 5.1 — NO `&&`, use `;`, `npx.cmd`, `.\.venv\Scripts\python.exe`, `$env:npm_config_cache = "C:\elite-ball-projects\.cache\npm"`). Use standard POSIX `python3`/`npx` in Linux CI (`.github/workflows/render-episode.yml`).
+- Python: `3.12` (`Pillow`, `numpy`, `scipy`, `soundfile`). Set `PYTHONUTF8=1` and `encoding="utf-8"` in Python file I/O.
+- Media: `ffmpeg` / `ffprobe` (`9.1-full_build` on X1407CA).
 - Flow folders:
   * Drive drop: `G:\My Drive\Holy-Elite-Ball-Studio\01_inbox\raw_flow\`
-  * Local raw / pixelized: `assets\flow_raw\` / `assets\flow_pixel\`
+  * Local raw / pixelized: `assets/flow_raw/` / `assets/flow_pixel/`
 - **PROTECTED ASSETS (NEVER touch, overwrite, move, or delete):** Ep 01 finals in `renders/`, `Ep01Scene1`, `Ep01Scene1V2`, `renders/brand/*`, `assets/brand/*`, `PressStart2P-Regular.ttf` (Ep 01 compatibility).
 - **Security:** Never ask for passwords, 2FA codes, cookies, or tokens. Never commit `.env`, `local.config.json`, `assets/sprites_raw/`, `assets/flow_raw/`, `assets/music/`, `renders/`, `tmp/`, or `*.mp4`.
 
-## 4. v3.0 PIXEL-CINEMA HYBRID — 6 HARD CONSTRAINTS
+## 4. v4.1 CHANNEL & PIPELINE CONTRACT
 - **Channel:** **Holy Elite Ball** | IG: `@holyeliteball.bio` | YT: `@holyeliteball` | TikTok cross-post.
-1. **Zero Static-PNG Sticker Slideshows:** Use **Google Flow Start->End I2V** (1 simple motion per `4–5s` shot, dropped into `raw_flow\`) + **Remotion Canvas 2D Shaders** (`engine\src\v3\WarpTunnelCanvas.tsx`, `NeuralPulseOverlay.tsx`). Nano Banana is used for clean anchor plates/anatomical backgrounds only — never bouncing PNG stickers on static rooms.
-2. **Native `270x480` @ `24fps` -> `4x` Nearest-Neighbor (`1080x1920`):**
-   - Local pixelizer: `scripts\pixelize_video.py` runs 2-pass FFmpeg `palettegen=max_colors=64:stats_mode=full` + `paletteuse=dither=bayer:bayer_scale=2` locked across the ENTIRE shot (zero per-frame flicker), optional `--bloom` (`max_colors=80` soft highlight glow to prevent harsh checkerboard glow).
-   - Remotion renders lossless `270x480` PNG sequence (`--concurrency=2`, Canvas 2D, zero `@remotion/motion-blur`, zero fractional CSS `scale()` on pixel-snapped layers) -> single FFmpeg `scale=1080:1920:flags=neighbor`, CPU `libx264 -crf 14 -pix_fmt yuv420p`, `48000 Hz` stereo AAC `192k`, `-movflags +faststart`.
-3. **100% Full-Bleed Artwork — ZERO HUD:** Strictly NO clocks, NO `DEBT` bars, NO `HOUR` trackers, NO arrows, NO split-screens, NO bordered boxes.
-4. **Plain-English Upper-Third Captions (`Silkscreen`):** `3–6` plain words/beat (0% jargon on screen) in upper third (`y: 72–140` on `270x480`) via `CinemaCaption.tsx` (`Silkscreen-Bold.ttf`, integer coords, dark outline + `1px` drop shadow). ALL scientific jargon, variability (e.g., CYP1A2), medical cautions, and **verified PubMed PMIDs** go in the Pinned Comment (`upload.md`).
-5. **Zero 8-Bit Arcade Chiptune:** Retired (`assets\music\archive_v2_chiptune\`). Use **Cinematic Ambient Synth** (`scripts\synth_audio.py`: `55–65 Hz` sub-bass drone + atmospheric pad at `-14 dB` glue bed, pressure rumble, chime arpeggio, tunnel riser, bass drop + silence gap) blended with **Flow Native Foley** (`48000 Hz` stereo AAC `192k`).
-6. **100% Seamless Visual Loop:** Ending shot resolves cleanly back into frame `00:00` for IG/Shorts replay loop.
+- **Visual, Palette, Pacing, Caption, Safe-Zone & Audio Specs:** Follow **`04_brain/STYLE.md` (v4.1)** exclusively (do not duplicate specs here to avoid drift). Summary pointers:
+  1. Google Flow `Start->End` I2V + Remotion HTML5 Canvas 2D only (NO static-PNG sticker slideshows, NO WebGL, **NO `WarpTunnelCanvas`**).
+  2. Native `270x480` @ `24fps` -> `4x` nearest-neighbor `1080x1920`, CPU `libx264 -crf 14 -pix_fmt yuv420p`, `48000 Hz` stereo AAC `192k`, `-movflags +faststart`.
+  3. 100% full-bleed artwork (NO clocks, `DEBT` bars, `HOUR` trackers, split-screens, or bordered boxes).
+  4. Plain-English `Silkscreen-Bold` captions (`3–6` words/beat, 0% jargon on screen); science nuance & **verified PubMed PMIDs** live in `upload.md` Pinned Comment.
+  5. Ref-measured mastering via `scripts/synth_audio.py --preset master` (zero 8-bit chiptune) — exact LUFS/LRA/TP/mid-band targets in `04_brain/STYLE.md`.
+  6. Seamless loop into `f000` (verify `LOOP_MAE`).
 
-## 5. CORE v3.0 MODULES & QA GATES
-- `scripts\pixelize_video.py`: Flow raw `9:16` MP4 -> locked-palette `270x480` @ `24fps` intermediate + `1080x1920` preview (`--bloom`, `--max-colors`).
-- `tools\gemini-watermark-remover\` *(optional pre-pass, `@pilio/gemini-watermark-remover@1.0.48` + `sharp`, MIT, `77 MB`, NO Playwright/Chromium)*: Clean Gemini visible corner marks on **PNG plates or FFmpeg-extracted Flow PNG frame dirs** BEFORE `pixelize_video.py --bloom` (never pass `.jpg -> .jpg` to avoid JPEG re-encode loss; direct `.mp4` mode requires Playwright/Chromium — NOT installed):
-  `node C:\elite-ball-projects\tools\gemini-watermark-remover\node_modules\@pilio\gemini-watermark-remover\bin\gwr.mjs remove <in.png-or-frames-dir> --out-dir <out-dir> --overwrite --json`
-- `scripts\synth_audio.py`: `48000 Hz` stereo cinematic drone/pad + cues + FFmpeg Flow native audio glue mixer.
-- `engine\src\v3\`: `WarpTunnelCanvas.tsx`, `NeuralPulseOverlay.tsx`, `CinemaCaption.tsx`.
-- `scripts\validate.py`: Validates `v3.0` (`270x480` @ `24fps`, zero motion-blur, zero fractional `scale()`, zero HUD clutter, verified PubMed PMIDs in `upload.md`) and stays backward-compatible with legacy `v2.2/v2.3` (`180x320` @ `30fps`).
-- `scripts\build_qa.py`: Mandatory **`4x2` (8-shot) `keyframe_qa.png`** extracted directly from the final MP4 (`--from-mp4`).
+## 5. CORE v4.1 MODULES & QA GATES
+- `scripts/pixelize_video.py`: Flow raw `9:16` MP4 -> locked-palette `270x480` @ `24fps` intermediate + `1080x1920` preview (pass `--max-colors 64 --bloom`).
+- `tools/gemini-watermark-remover/` *(optional pre-pass, `@pilio/gemini-watermark-remover@1.0.48` + `sharp`, NO Playwright/Chromium)*: Clean Gemini corner marks on PNG plates / extracted Flow PNG frame dirs BEFORE `pixelize_video.py` (do NOT pass `.jpg -> .jpg`; see `.agents/rules/clip-pipeline.md`).
+- `scripts/synth_audio.py`: `48000 Hz` stereo cinematic drone/pad + cues + `--preset master` (`04_brain/STYLE.md` targets).
+- `engine/src/v3/`: Active v4.1 modules (`jpPalette.ts`, `AnimeTransitionWipe.tsx`, `PixelImpactFrame.tsx`, `PixelPillCallout.tsx`, `AmbientBioParticles2D.tsx`, `CinemaCaption.tsx`, `NeuralPulseOverlay.tsx`).
+- `scripts/validate.py`: Validates `script.json`, recursive local `.tsx` imports (zero `@remotion/motion-blur`, zero fractional `scale()`, zero non-90° `rotate()`, zero HUD clutter, zero `WarpTunnelCanvas` after stripping comments), `upload.md` PMIDs, sequence geometry, and final MP4 gates (`blackdetect`, `silencedetect`, A/V drift `<= 1f`, `TP <= -1.0 dBFS`, `faststart`).
+- `scripts/build_qa.py`: Mandatory **`4x2` (8-shot) `keyframe_qa.png`** + `_safe_qa.png` extracted directly from the final MP4 (`--from-mp4`).
+- `.github/workflows/render-episode.yml`: CPU-only `ubuntu-latest` remote render workflow (`workflow_dispatch`, fails loudly if real-episode media/audio is missing).
 - **Hard Self-Score Cap:** Never claim `>= 8.0/10` or self-approve — report exact timestamped weak spots honestly and leave final approval to Phat after iPad Pro M5 / iPhone review.
 - **Science Guardrails:** Zero absolute health claims on screen (`cures`, `guaranteed`, `always`, `zero risk`, `eliminates`, unquoted `100%`).
 
 ## 6. SHORTCUTS
-- `/status` — Read `docs\channel\TRACKER.md`, report active ep, blockers, pending Insights, and `C:` free disk in `<= 8` bullets.
-- `/grill <ep>` — Sharp questions to lock hook, motion beats, and loop before scripting.
-- `/new <ep>` — Draft `episodes\<ep>\script.json` + run `validate.py`, wait for approval.
+- `/status` — Read `docs/channel/TRACKER.md`, report active ep, blockers, pending Insights, and `C:` free disk in `<= 8` bullets.
+- `/grill <ep>` — Sharp questions to lock hook, motion beats, scale anchor, and loop before scripting.
+- `/new <ep>` — Draft `episodes/<ep>/script.json` + run `validate.py`, wait for approval.
 - `/render <ep>` — Render lossless `270x480` PNGs (`--concurrency=2`) -> single FFmpeg `4x` neighbor `-crf 14` encode + `4x2` QA from final MP4.
-- `/log <ep>` — Update `TRACKER.md` with Insights & 30-day repost date if above baseline.
-- `/clean` — Delete ONLY `tmp\` junk & stale previews; never touch protected assets, `node_modules\`, `assets\`, or `renders\brand\`.
+- `/log <ep>` — Update `docs/channel/TRACKER.md` with Insights & 30-day repost date if above baseline.
+- `/clean` — Delete ONLY `tmp/` junk & stale previews; never touch protected assets, `node_modules/`, `assets/`, or `renders/brand/`.

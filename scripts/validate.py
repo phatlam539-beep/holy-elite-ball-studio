@@ -90,26 +90,88 @@ def validate_colors(obj: object, path: str, fails: list[str]) -> None:
             validate_colors(item, f"{path}[{i}]", fails)
 
 
+WARP_TUNNEL_RE = re.compile(r"\bWarpTunnelCanvas\b")
+_JS_TOKEN_RE = re.compile(
+    r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`|/\*[\s\S]*?\*/|//[^\n]*)'
+)
+_LOCAL_IMPORT_RE = re.compile(
+    r"""(?:^|[;\n])\s*(?:import|export)\s+(?:[^;"']*\bfrom\s+)?["'](\.[^"']+)["']""",
+    re.MULTILINE,
+)
+
+
+def _strip_js_comments(src: str) -> str:
+    """Strip // and /* */ comments while preserving string/template literals."""
+    def _repl(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        if tok.startswith("/*") or tok.startswith("//"):
+            return "\n" * tok.count("\n")
+        return tok
+    return _JS_TOKEN_RE.sub(_repl, src)
+
+
+def _resolve_local_import(cur_file: Path, spec: str, src_root: Path) -> Path | None:
+    base = (cur_file.parent / spec).resolve()
+    try:
+        base.relative_to(src_root)
+    except ValueError:
+        return None
+    candidates = [
+        base,
+        base.with_suffix(".tsx"),
+        base.with_suffix(".ts"),
+        base / "index.tsx",
+        base / "index.ts",
+    ]
+    for cand in candidates:
+        if cand.is_file() and cand.suffix in (".ts", ".tsx"):
+            return cand
+    return None
+
+
+def _collect_local_tsx_tree(entry: Path, src_root: Path) -> list[Path]:
+    visited: set[Path] = set()
+    ordered: list[Path] = []
+    stack = [entry.resolve()]
+    while stack:
+        cur = stack.pop()
+        if cur in visited or not cur.is_file():
+            continue
+        visited.add(cur)
+        ordered.append(cur)
+        cleaned = _strip_js_comments(cur.read_text(encoding="utf-8", errors="replace"))
+        for m in _LOCAL_IMPORT_RE.finditer(cleaned):
+            nxt = _resolve_local_import(cur, m.group(1), src_root)
+            if nxt is not None and nxt not in visited:
+                stack.append(nxt)
+    return ordered
+
+
 def check_tsx_hygiene(comp_id: str | None, v3_mode: bool, fails: list[str]) -> None:
     if not comp_id:
         return
-    candidates = [ROOT / "engine" / "src" / "v3" / f"{comp_id}.tsx", ROOT / "engine" / "src" / f"{comp_id}.tsx"]
+    src_root = (ROOT / "engine" / "src").resolve()
+    candidates = [src_root / "v3" / f"{comp_id}.tsx", src_root / f"{comp_id}.tsx"]
     tsx_path = next((p for p in candidates if p.exists()), None)
     if tsx_path is None:
         return
-    src = tsx_path.read_text(encoding="utf-8", errors="replace")
-    if "@remotion/motion-blur" in src:
-        fails.append(f"{tsx_path.name}: forbidden import '@remotion/motion-blur'")
-    for m in re.finditer(r"rotate\(\s*(-?\d+(?:\.\d+)?)deg\s*\)", src):
-        deg = float(m.group(1))
-        if abs(deg % 90.0) > 1e-6:
-            fails.append(f"{tsx_path.name}: forbidden non-90° rotate({m.group(1)}deg)")
-    if re.search(r"rotate\(\s*\$\{", src):
-        fails.append(f"{tsx_path.name}: forbidden dynamic rotate(${{...}})")
-    if re.search(r"scale\(\s*(?!1(?:\.0+)?\s*\))", src):
-        fails.append(f"{tsx_path.name}: forbidden fractional/non-1:1 scale(...) on pixel layer")
-    if v3_mode and HUD_CLUTTER_RE.search(src):
-        fails.append(f"{tsx_path.name}: v3.0 forbids HUD clutter (clock/DEBT/HOUR/badge/arrow overlays)")
+    for p in _collect_local_tsx_tree(tsx_path, src_root):
+        rel = p.relative_to(src_root).as_posix()
+        src = _strip_js_comments(p.read_text(encoding="utf-8", errors="replace"))
+        if "@remotion/motion-blur" in src:
+            fails.append(f"{rel}: forbidden import '@remotion/motion-blur'")
+        for m in re.finditer(r"rotate\(\s*(-?\d+(?:\.\d+)?)deg\s*\)", src):
+            deg = float(m.group(1))
+            if abs(deg % 90.0) > 1e-6:
+                fails.append(f"{rel}: forbidden non-90° rotate({m.group(1)}deg)")
+        if re.search(r"rotate\(\s*\$\{", src):
+            fails.append(f"{rel}: forbidden dynamic rotate(${{...}})")
+        if re.search(r"scale\(\s*(?!1(?:\.0+)?\s*\))", src):
+            fails.append(f"{rel}: forbidden fractional/non-1:1 scale(...) on pixel layer")
+        if v3_mode and HUD_CLUTTER_RE.search(src):
+            fails.append(f"{rel}: v3.0/v4.1 forbids HUD clutter (clock/DEBT/HOUR/badge/arrow overlays)")
+        if v3_mode and WARP_TUNNEL_RE.search(src):
+            fails.append(f"{rel}: forbidden retired component 'WarpTunnelCanvas' (banned in v4.1)")
 
 
 def check_seq_audit(seq_dir: Path, script: dict, v3_mode: bool, fails: list[str]) -> list[str]:

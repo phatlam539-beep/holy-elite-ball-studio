@@ -1,3 +1,5 @@
+> [LEGACY / ARCHIVED — DO NOT USE FOR NEW EPISODES; see 04_brain/STYLE.md v4.1]
+
 # Elite Ball Knowledge — Pre-Export Critique Checklist
 
 Run this mandatory checklist before any final MP4 render or iPad Pro M5 Remotion export:

@@ -1,3 +1,5 @@
+> [LEGACY / ARCHIVED — DO NOT USE FOR NEW EPISODES; see 04_brain/STYLE.md v4.1]
+
 # CONTEXT_MEMORY.md — Channel History, Data & Repo Map
 
 ## Ep 01 Baseline (`Lactate Myth`, 24s — Dec 2026)

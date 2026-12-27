@@ -1,3 +1,5 @@
+> [LEGACY / ARCHIVED — DO NOT USE FOR NEW EPISODES; see 04_brain/STYLE.md v4.1]
+
 # Holy Elite Ball — Winning Format Playbook (v2.2)
 
 Channel: **Holy Elite Ball** (English 16-bit Science & Fitness Shorts/Reels)  

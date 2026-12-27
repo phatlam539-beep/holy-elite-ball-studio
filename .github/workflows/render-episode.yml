@@ -117,8 +117,13 @@ jobs:
           fi
 
           if [ ! -f "${RAW_WAV}" ]; then
-            echo "WARN: No episode WAV/Flow foley found (gitignored media). Generating ${DUR}s synth_audio.py fallback bed."
-            python3 scripts/synth_audio.py --preset smoketest --duration "${DUR}" --out "${RAW_WAV}"
+            if [ "${EP}" = "smoketest" ]; then
+              echo "Smoke-test mode: generating ${DUR}s synth_audio.py fallback bed."
+              python3 scripts/synth_audio.py --preset smoketest --duration "${DUR}" --out "${RAW_WAV}"
+            else
+              echo "ERROR: Missing audio for real episode '${EP}'. Expected tmp/${EP}_audio.wav or assets/flow_raw/ + matching scripts/build_*_audio.py (gitignored media is not available on runner). Refusing silent smoketest fallback."
+              exit 1
+            fi
           fi
 
           if [ "${RUN_AUDIO_MASTER}" = "true" ]; then
@@ -130,10 +135,61 @@ jobs:
 
       - name: Check Remotion public assets for episode
         run: |
-          if [ -f "episodes/${EP}/script.json" ]; then
-            echo "Checking engine/public/ for ${EP} Flow frame folders (note: engine/public/ep*/ is gitignored):"
-            ls -la engine/public/ || true
+          if [ "${EP}" = "smoketest" ]; then
+            echo "Smoke-test mode: fonts only required."
+            ls -la engine/public/
+            exit 0
           fi
+          python3 - <<'PY'
+          import os, re, sys
+          from pathlib import Path
+
+          ep = os.environ["EP"]
+          comp_id = os.environ["COMP_ID"]
+          ep_prefix = ep.split("-")[0]
+          src_root = Path("engine/src").resolve()
+          pub_root = Path("engine/public").resolve()
+
+          entry = next((p for p in (src_root / "v3" / f"{comp_id}.tsx", src_root / f"{comp_id}.tsx") if p.exists()), None)
+          if entry is None:
+              print(f"ERROR: Composition source not found for comp_id='{comp_id}' under engine/src/.", file=sys.stderr)
+              sys.exit(1)
+
+          import_re = re.compile(r"""(?:^|[;\n])\s*(?:import|export)\s+(?:[^;"']*\bfrom\s+)?["'](\.[^"']+)["']""", re.MULTILINE)
+          static_re = re.compile(r"""staticFile\(\s*["'`]([^"'`/$]+)[/$]""")
+          visited, stack, prefixes = set(), [entry.resolve()], set()
+          while stack:
+              cur = stack.pop()
+              if cur in visited or not cur.is_file():
+                  continue
+              visited.add(cur)
+              txt = cur.read_text(encoding="utf-8", errors="replace")
+              for m in static_re.finditer(txt):
+                  seg = m.group(1).strip()
+                  if seg and seg != "fonts":
+                      prefixes.add(seg)
+              for m in import_re.finditer(txt):
+                  base = (cur.parent / m.group(1)).resolve()
+                  try:
+                      base.relative_to(src_root)
+                  except ValueError:
+                      continue
+                  for cand in (base, base.with_suffix(".tsx"), base.with_suffix(".ts"), base / "index.tsx", base / "index.ts"):
+                      if cand.is_file() and cand.suffix in (".ts", ".tsx") and cand not in visited:
+                          stack.append(cand)
+
+          if not prefixes:
+              candidates = [pub_root / ep] + sorted(p for p in pub_root.glob(f"{ep_prefix}*") if p.is_dir())
+              if not any(d.is_dir() and any(d.rglob("*")) for d in candidates):
+                  print(f"ERROR: Missing Remotion public assets for real episode '{ep}' under engine/public/ (gitignored media is not available on runner).", file=sys.stderr)
+                  sys.exit(1)
+          else:
+              missing = [seg for seg in sorted(prefixes) if not ((pub_root / seg).is_dir() and any(p.is_file() for p in (pub_root / seg).rglob("*")))]
+              if missing:
+                  print(f"ERROR: Missing non-empty Remotion public asset dir(s) for '{ep}' ({comp_id}): {', '.join(f'engine/public/{m}/' for m in missing)}. Refusing to render with broken media.", file=sys.stderr)
+                  sys.exit(1)
+          print(f"OK: Found required engine/public assets for '{ep}': {sorted(prefixes) if prefixes else ep}")
+          PY
 
       - name: Install engine deps, typecheck, and render 270x480 PNG sequence
         working-directory: engine

@@ -40,4 +40,4 @@
 ## 4. Science & Packaging Fixes
 - If `pubmed_database` lacks `scripts/pubmed_api.py` or `uv`, verify every PMID directly against `pubmed.ncbi.nlm.nih.gov` via `search_web` (do NOT curl/wget NCBI E-utilities). Record plain **non-URL** PMIDs in `upload.md` Pinned Comment with separated YT `TITLE:` and `DESCRIPTION:`.
 - If `image-generator` returns `HTTP 503`, fall back to verified local plates (e.g., `ep03_shot5_brain_eye_plate_v2.png` + `4x` supersampled edits); quantize dark-outfit Jay plates with `FASTOCTREE` (`64c`), not `MAXCOVERAGE` (avoids camo blotching).
-- Deliver QA + honest report (`< 8.0/10`) to `02_outbox_qa\`, final MP4 + `4:5` cover (`1080x1350`) + `upload.md` to `03_finals\`, update both `TRACKER.md` files, and delete heavy `tmp/<ep>*` dumps afterward.
+- Deliver QA + honest report (`< 8.0/10`) to `02_outbox_qa\`, final MP4 + `4:5` cover (exact **`1080x1350`**, NOT `4x 270x337 = 1080x1348`) + `upload.md` to `03_finals\`, update both `TRACKER.md` files, and delete heavy `tmp/<ep>*` dumps afterward.

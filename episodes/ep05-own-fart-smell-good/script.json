@@ -1,0 +1,98 @@
+{
+  "ep": "ep05-own-fart-smell-good",
+  "title": "Why Your Own Farts Don't Smell Bad to You",
+  "format_version": "4.1",
+  "composition_id": "Ep05OwnFartSmellGood",
+  "native_resolution": [270, 480],
+  "fps": 24,
+  "duration": 15.0,
+  "audio": {
+    "bg_music": "synth_audio_58.27hz_drone_pad",
+    "drone_level_db": -16.0,
+    "target_lufs": -14.0,
+    "target_tp_db": -1.5,
+    "mid_lift_db": 0.0,
+    "sub_trim_db": 3.0,
+    "phone_hook_ms": 80,
+    "flow_clips": 4
+  },
+  "beats": [
+    {
+      "id": "shot1_toot",
+      "t_start": 0.0,
+      "t_end": 1.4,
+      "caption": "WHY YOUR OWN FARTS",
+      "source": "ep05_shot1_jay_own_scent_bliss.mp4"
+    },
+    {
+      "id": "shot1_bliss",
+      "t_start": 1.4,
+      "t_end": 2.8,
+      "caption": "SMELL KINDA GOOD",
+      "source": "ep05_shot1_jay_own_scent_bliss.mp4"
+    },
+    {
+      "id": "shot2_odorless",
+      "t_start": 2.8,
+      "t_end": 4.4,
+      "caption": "99% HAS ZERO SMELL.",
+      "source": "ep05_shot2_99_vs_1_percent_gas.mp4"
+    },
+    {
+      "id": "shot2_sulfur",
+      "t_start": 4.4,
+      "t_end": 6.0,
+      "caption": "ONLY 1% IS STINKY.",
+      "source": "ep05_shot2_99_vs_1_percent_gas.mp4"
+    },
+    {
+      "id": "shot3_brain",
+      "t_start": 6.0,
+      "t_end": 7.7,
+      "caption": "YOUR BRAIN KNOWS",
+      "source": "ep05_shot3_brain_familiar_filter.mp4"
+    },
+    {
+      "id": "shot3_scent",
+      "t_start": 7.7,
+      "t_end": 9.4,
+      "caption": "YOUR OWN SCENT.",
+      "source": "ep05_shot3_brain_familiar_filter.mp4"
+    },
+    {
+      "id": "shot4_friend",
+      "t_start": 9.4,
+      "t_end": 11.4,
+      "caption": "FRIEND'S FART?",
+      "source": "ep05_shot4_friend_fart_anime_shock.mp4"
+    },
+    {
+      "id": "shot4_shock",
+      "t_start": 11.4,
+      "t_end": 13.5,
+      "caption": "INSTANT DANGER ALARM!",
+      "source": "ep05_shot4_friend_fart_anime_shock.mp4"
+    },
+    {
+      "id": "shot5_loop_a",
+      "t_start": 13.5,
+      "t_end": 14.5,
+      "caption": "SAME GAS. DIFFERENT BRAIN.",
+      "source": "ep05_shot1_frame0.png"
+    },
+    {
+      "id": "shot5_loop_b",
+      "t_start": 14.5,
+      "t_end": 15.0,
+      "caption": "",
+      "source": "ep05_shot1_frame0.png"
+    }
+  ],
+  "upload": {
+    "ig_caption": "Why your own farts never seem as bad as your friend's. Roughly 99% of human flatus is odorless gas, while less than 1% sulfur compounds create the smell. Your brain adapts quickly to your own familiar gut-gas profile so it feels less offensive, whereas an unfamiliar blend trips disgust and pathogen-avoidance circuits. Send this to the friend who locks the car windows. #bodyscience #guthealth #biology #brainfacts #holyeliteball",
+    "tiktok_caption": "Less than 1% of a fart actually smells, yet your brain still dials down your own baseline. Send this to the car-window locker. #bodyscience #guthealth #biology #holyeliteball",
+    "yt_title": "Why Your Own Farts Don't Smell Bad to You",
+    "yt_description": "Why your own farts feel weirdly tolerable while someone else's clears the room: roughly 99% of human flatus is odorless gas (nitrogen, oxygen, carbon dioxide, hydrogen, and methane), and less than 1% (sulfur compounds like hydrogen sulfide) creates almost all the smell. Repeated exposure drives olfactory habituation, nudging your familiar baseline toward neutrality. An unfamiliar sulfur mix from someone else flags disgust and pathogen-avoidance circuits instead.\n\n#Shorts #bodyscience #guthealth #biology #brainfacts #holyeliteball",
+    "pinned_comment": "Roughly 99% of human flatus is odorless gas (N2, O2, CO2, H2, CH4) and <1% is trace sulfur compounds (H2S, methanethiol, dimethyl sulfide). Repeated exposure causes olfactory habituation — higher brain circuits adapt faster than nose receptors and nudge familiar smells toward neutrality (not literal perfume), while someone else's unfamiliar mix trips amygdala and anterior insula disgust/pathogen-avoidance circuits. Sources (PubMed PMIDs): 9771412, 40874065, 5578321, 28408237, 24782728, 9108115, 14642287, 21199843."
+  }
+}

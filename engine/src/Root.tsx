@@ -9,6 +9,7 @@ import { V3SmokeTest } from "./v3/V3SmokeTest";
 import { Ep03StandUpDizzy } from "./v3/Ep03StandUpDizzy";
 import { Ep04ToiletSyncope } from "./v3/Ep04ToiletSyncope";
 import { Ep04PoophoriaAnime } from "./v3/Ep04PoophoriaAnime";
+import { Ep05OwnFartSmellGood } from "./v3/Ep05OwnFartSmellGood";
 
 const FPS = 30;
 const SCENE1_FRAMES = Math.ceil(timing.duration_sec * FPS);
@@ -69,6 +70,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="Ep04PoophoriaAnime"
         component={Ep04PoophoriaAnime}
+        durationInFrames={360}
+        fps={24}
+        width={270}
+        height={480}
+      />
+      <Composition
+        id="Ep05OwnFartSmellGood"
+        component={Ep05OwnFartSmellGood}
         durationInFrames={360}
         fps={24}
         width={270}

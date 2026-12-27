@@ -1,0 +1,101 @@
+{
+  "ep": "ep04-poophoria-anime",
+  "title": "Why a Big Poop Feels So Good (Vagus Nerve)",
+  "format_version": "3.3",
+  "composition_id": "Ep04PoophoriaAnime",
+  "native_resolution": [270, 480],
+  "fps": 24,
+  "duration": 15.0,
+  "audio": {
+    "bg_music": "synth_audio_58.27hz_drone_pad",
+    "drone_level_db": -16.0,
+    "phone_hook_ms": 50,
+    "flow_clips": 4
+  },
+  "beats": [
+    {
+      "id": "shot1_strain",
+      "t_start": 0.0,
+      "t_end": 1.4,
+      "caption": "WHY A BIG POOP",
+      "source": "ep04v4_shot1_jay_strain_to_heaven_270x480.mp4"
+    },
+    {
+      "id": "shot1_heaven",
+      "t_start": 1.4,
+      "t_end": 2.8,
+      "caption": "FEELS LIKE HEAVEN",
+      "source": "ep04v4_shot1_jay_strain_to_heaven_270x480.mp4"
+    },
+    {
+      "id": "shot2_gut",
+      "t_start": 2.8,
+      "t_end": 4.4,
+      "caption": "YOUR GUT PRESSES",
+      "source": "ep04v4_shot2_colon_vagus_switch_270x480.mp4"
+    },
+    {
+      "id": "shot2_nerve",
+      "t_start": 4.4,
+      "t_end": 6.0,
+      "caption": "ONE GIANT NERVE",
+      "source": "ep04v4_shot2_colon_vagus_switch_270x480.mp4"
+    },
+    {
+      "id": "shot3_brain",
+      "t_start": 6.0,
+      "t_end": 7.6,
+      "caption": "IT SIGNALS YOUR BRAIN",
+      "source": "ep04v4_shot3_brain_heart_melt_270x480.mp4"
+    },
+    {
+      "id": "shot3_melt",
+      "t_start": 7.6,
+      "t_end": 9.4,
+      "caption": "HEART SLOWS. BODY MELTS.",
+      "source": "ep04v4_shot3_brain_heart_melt_270x480.mp4"
+    },
+    {
+      "id": "shot4_relief",
+      "t_start": 9.4,
+      "t_end": 11.5,
+      "caption": "PURE INSTANT RELIEF",
+      "source": "ep04v4_shot4_jay_bliss_to_shock_270x480.mp4"
+    },
+    {
+      "id": "shot4_push_hard",
+      "t_start": 11.5,
+      "t_end": 12.4,
+      "caption": "PUSH TOO HARD?",
+      "source": "ep04v4_shot4_jay_bliss_to_shock_270x480.mp4"
+    },
+    {
+      "id": "shot4_pass_out",
+      "t_start": 12.4,
+      "t_end": 13.5,
+      "caption": "YOU CAN PASS OUT.",
+      "source": "ep04v4_shot4_jay_bliss_to_shock_270x480.mp4"
+    },
+    {
+      "id": "shot5_loop_a",
+      "t_start": 13.5,
+      "t_end": 14.5,
+      "caption": "BREATHE OUT. DON'T STRAIN.",
+      "source": "ep04v4_shot1_frame0.png"
+    },
+    {
+      "id": "shot5_loop_b",
+      "t_start": 14.5,
+      "t_end": 15.0,
+      "caption": "",
+      "source": "ep04v4_shot1_frame0.png"
+    }
+  ],
+  "upload": {
+    "ig_caption": "Why a big poop feels weirdly euphoric. Passing a large stool stimulates your vagus nerve, briefly slowing your heart rate and dropping blood pressure for a sudden wave of calm. Strain too hard while holding your breath, and that same reflex can make you dizzy. Send this to the friend who camps on the toilet for 30 minutes. #bodyscience #guthealth #biology #healthfacts #holyeliteball",
+    "tiktok_caption": "That post-poop euphoria has a real nerve behind it. Send this to a 30-minute bathroom camper. #bodyscience #guthealth #biology #holyeliteball",
+    "yt_title": "Why a Big Poop Feels So Good (Vagus Nerve)",
+    "yt_description": "Why passing a large stool can trigger sudden euphoria, chills, or even dizziness: rectal stretching activates the vagus nerve, briefly slowing heart rate and dropping blood pressure in a parasympathetic wave often nicknamed poo-phoria. Holding your breath and straining hard adds chest pressure that can tip that reflex into lightheadedness. Breathe out gently instead of straining, and check with a doctor if you ever faint on the toilet.\n\n#Shorts #bodyscience #guthealth #biology #holyeliteball",
+    "pinned_comment": "Doctors casually nickname this \"poo-phoria\". When a large stool stretches the rectum, mechanoreceptors fire along parasympathetic pathways linked to the vagus nerve, triggering a brief wave of calm: heart rate slows slightly, blood pressure dips, and abdominal tension drops all at once. The catch: if you hold your breath and bear down hard (the Valsalva maneuver), chest pressure spikes, venous return drops, and an exaggerated reflex can cause lightheadedness or defecation syncope. Exhale softly instead of straining, and see a doctor if you ever faint or strain regularly. Sources (PubMed PMIDs): 30969554, 25428850, 27010234, 26662857, 30725933, 29562304, 20032564, 22188510, 3778072, 29262088."
+  }
+}

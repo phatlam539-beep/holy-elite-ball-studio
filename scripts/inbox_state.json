@@ -1,11 +1,13 @@
 {
-  "updated_at": "2026-12-26T06:45:51.724813+00:00",
+  "updated_at": "2026-12-27T17:14:28.431044+00:00",
   "processed": [
     "ep02-caffeine_v3_brief.json",
     "ep02-caffeine_v4_final_cut.json",
     "ep03-stand-up-dizzy_v3_brief.json",
+    "ep04-poophoria-anime_jay_v4_0_brief.json",
     "ep04-toilet-syncope_jay_v3_2_brief.json",
     "ep04-toilet-syncope_jay_v3_3_brief.json",
-    "ep04-toilet-syncope_v3_1_brief.json"
+    "ep04-toilet-syncope_v3_1_brief.json",
+    "ep05-own-fart-smell-good_jay_v4_1_brief.json"
   ]
 }

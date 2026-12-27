@@ -42,3 +42,12 @@ Keep **all captions and critical focal elements** out of platform UI overlays:
   - Cliff / black-out moment: brief silence gap (`150–300 ms`) or muffled underwater filter drop.
   - Relief / realization: exhale wash + warm maj9/chime release blended over tamed Flow native foley (`48000 Hz` stereo).
 - Always remind Phat to run final color & speaker verification on **iPad Pro M5 / iPhone** (never trust X1407CA 45% NTSC laptop screen).
+
+## PART C: LEARNED CORRECTIONS
+- Frame-0 hook caption stays at full `baseSize` (`13px` on `270x480`) — apply 3-frame squash-stretch pop-in (`0.80 -> 1.15 -> 1.0` integer `fontSize`) only to beats after `f000`.
+- Anchor inline organ leader lines strictly at label right edge (`lx + len*6.4 + 4`), never `lx`, so colored lines never strike through text.
+- Keep Flow captions inside `x: 14–228, y: 65–145` (native) and clear of glowing bulb halos / shock-spike crowns / ECG peaks.
+- Enforce panic/shock end frames free of leftover bliss sparkles, with dimmed practical light and dark stepped outer vignette for sudden contrast cuts.
+- Quantize matte dark-outfit Jay portraits with `FASTOCTREE` (`64c`), not `MAXCOVERAGE`, to preserve dark outfits/hoodies and crisp silver chains.
+- Measure final MP4 `0.0–1.6s` mid-band (`200–2500 Hz`) with `alimiter=limit=0.88:level=false` so phone-speaker hooks punch without clipping (`PEAK < -0.5 dBFS`).
+- Reject `Veo` frames with late grey smoke (`>= 5.0s`) or mid-clip dark triangle flashes (`~2.5s`) via tight trims and `2f` white flash cuts; never keep `WarpTunnelCanvas` or static PNG paste seams.

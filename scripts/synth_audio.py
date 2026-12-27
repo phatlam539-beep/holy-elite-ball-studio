@@ -309,17 +309,20 @@ def master_audio(
     target_lra: float = 2.5,
     tp_db: float = -1.5,
     limiter_limit: float = 0.80,
-    mid_lift_db: float = 4.0,
+    mid_lift_db: float = 7.5,
+    sub_trim_db: float = -6.0,
 ) -> Path:
     """Master WAV/MP4 audio to v4.1 ref target (-14 LUFS, LRA 1.5-2.5 LU, TP <= -1.5 dBFS, punchy 200-2500Hz)."""
     import json
     import re
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    # Mid-band phone-speaker presence EQ + glue compression before 2-pass loudnorm + hard ceiling limiter
+    # Trim excessive sub-120Hz bloat so loudnorm reserves headroom for phone-audible 200-2500Hz transients
     pre_chain = (
-        f"equalizer=f=900:t=q:w=0.9:g={mid_lift_db:.1f},"
-        f"acompressor=threshold=-24dB:ratio=3.5:attack=6:release=80:makeup=3:knee=4"
+        f"highpass=f=45:poles=2,"
+        f"equalizer=f=90:t=q:w=0.7:g={sub_trim_db:.1f},"
+        f"equalizer=f=850:t=q:w=0.55:g={mid_lift_db:.1f},"
+        f"acompressor=threshold=-22dB:ratio=3.2:attack=6:release=90:makeup=2:knee=4"
     )
     p1 = subprocess.run(
         [
@@ -360,7 +363,7 @@ def main() -> int:
     parser.add_argument("--master-in", default=None, help="Input WAV/MP4 for --preset master")
     parser.add_argument("--target-lufs", type=float, default=-14.0)
     parser.add_argument("--tp-db", type=float, default=-1.5)
-    parser.add_argument("--mid-lift-db", type=float, default=4.0)
+    parser.add_argument("--mid-lift-db", type=float, default=7.5)
     parser.add_argument("--out", "-o", default="tmp/v3_smoketest_audio.wav")
     args = parser.parse_args()
 

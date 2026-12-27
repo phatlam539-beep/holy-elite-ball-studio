@@ -1,0 +1,244 @@
+name: Render Episode (CPU-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ep:
+        description: "Episode slug (e.g. ep04-poophoria-anime, ep05-own-fart-smell-good, or smoketest)"
+        required: true
+        type: string
+      comp_id:
+        description: "Remotion composition ID (e.g. Ep04PoophoriaAnime or V3SmokeTest)"
+        required: true
+        type: string
+      crf:
+        description: "libx264 CRF quality (14 default, 16 if >30 MB)"
+        required: false
+        type: choice
+        default: "14"
+        options:
+          - "14"
+          - "16"
+      run_audio_master:
+        description: "Run synth_audio.py --preset master (-14 LUFS, TP <= -1.5 dBFS)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ inputs.ep }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EP: ${{ inputs.ep }}
+      COMP_ID: ${{ inputs.comp_id }}
+      CRF: ${{ inputs.crf }}
+      RUN_AUDIO_MASTER: ${{ inputs.run_audio_master }}
+      PYTHONUTF8: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip wheels (numpy, scipy, soundfile, Pillow)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-py312-heb-audio-v1
+
+      - name: Install lightweight Python audio/image deps
+        run: python3 -m pip install --upgrade pip && python3 -m pip install numpy scipy soundfile Pillow
+
+      - name: Setup Node 20 (with npm cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+
+      - name: Install FFmpeg & headless Chromium runtime libs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnspr4 libnss3 libgbm1 libasound2t64 libxkbcommon0 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxcomposite1 libxdamage1 libxfixes3 libxrandr2
+          ffmpeg -version | head -n 1
+
+      - name: Python syntax check & validate episode script
+        run: |
+          python3 -m py_compile scripts/synth_audio.py scripts/validate.py scripts/build_qa.py
+          if [ -f "episodes/${EP}/script.json" ]; then
+            python3 scripts/validate.py --ep "${EP}"
+          else
+            echo "NOTICE: episodes/${EP}/script.json not found — skipping script validation (smoke-test mode)."
+          fi
+
+      - name: Prepare audio (and optional v4.1 mastering)
+        run: |
+          mkdir -p tmp
+          DUR=$(python3 -c '
+          import json, os, pathlib
+          p = pathlib.Path("episodes") / os.environ["EP"] / "script.json"
+          print(json.loads(p.read_text(encoding="utf-8"))["duration"] if p.exists() else 6.0)
+          ')
+          EP_PREFIX=$(echo "${EP}" | cut -d'-' -f1)
+          RAW_WAV="tmp/${EP}_audio_raw.wav"
+          FINAL_WAV="tmp/${EP}_audio_final.wav"
+
+          if [ -f "tmp/${EP}_audio.wav" ]; then
+            cp "tmp/${EP}_audio.wav" "${RAW_WAV}"
+            echo "Using existing tmp/${EP}_audio.wav"
+          else
+            BUILD_SCRIPT=""
+            for cand in "scripts/build_${EP}_audio.py" "scripts/build_${EP_PREFIX}v4_audio.py" "scripts/build_${EP_PREFIX}_audio.py"; do
+              if [ -f "${cand}" ]; then
+                BUILD_SCRIPT="${cand}"
+                break
+              fi
+            done
+            if [ -n "${BUILD_SCRIPT}" ] && [ -d "assets/flow_raw" ] && [ -n "$(ls -A assets/flow_raw 2>/dev/null)" ]; then
+              echo "Running ${BUILD_SCRIPT}..."
+              python3 "${BUILD_SCRIPT}"
+              FOUND_WAV=$(find tmp -maxdepth 3 -name "*final_mix*.wav" -o -name "*${EP_PREFIX}*mix*.wav" | head -n 1)
+              if [ -n "${FOUND_WAV}" ]; then
+                cp "${FOUND_WAV}" "${RAW_WAV}"
+              fi
+            fi
+          fi
+
+          if [ ! -f "${RAW_WAV}" ]; then
+            echo "WARN: No episode WAV/Flow foley found (gitignored media). Generating ${DUR}s synth_audio.py fallback bed."
+            python3 scripts/synth_audio.py --preset smoketest --duration "${DUR}" --out "${RAW_WAV}"
+          fi
+
+          if [ "${RUN_AUDIO_MASTER}" = "true" ]; then
+            echo "Mastering audio via synth_audio.py --preset master (-14.0 LUFS, TP <= -1.5 dBFS)..."
+            python3 scripts/synth_audio.py --preset master --master-in "${RAW_WAV}" --target-lufs -14.0 --tp-db -1.5 --out "${FINAL_WAV}"
+          else
+            cp "${RAW_WAV}" "${FINAL_WAV}"
+          fi
+
+      - name: Check Remotion public assets for episode
+        run: |
+          if [ -f "episodes/${EP}/script.json" ]; then
+            echo "Checking engine/public/ for ${EP} Flow frame folders (note: engine/public/ep*/ is gitignored):"
+            ls -la engine/public/ || true
+          fi
+
+      - name: Install engine deps, typecheck, and render 270x480 PNG sequence
+        working-directory: engine
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+          mkdir -p "../tmp/${EP}_seq"
+          npx remotion render src/index.ts "${COMP_ID}" "../tmp/${EP}_seq" --sequence --image-format=png --concurrency=2
+
+      - name: Encode 1080x1920 MP4 (CPU libx264, 4x nearest-neighbor)
+        run: |
+          SEQ_DIR="tmp/${EP}_seq"
+          FIRST_PNG=$(find "${SEQ_DIR}" -maxdepth 1 -name "*.png" | sort | head -n 1)
+          if [ -z "${FIRST_PNG}" ]; then
+            echo "ERROR: No PNG frames rendered in ${SEQ_DIR}"
+            exit 1
+          fi
+          read -r SEQ_PAT START_NUM <<< "$(python3 -c '
+          import pathlib, re, sys
+          name = pathlib.Path(sys.argv[1]).name
+          m = re.match(r"^(.*?)(\d+)\.png$", name)
+          if not m:
+              raise SystemExit(f"Unexpected PNG filename: {name}")
+          prefix, digits = m.groups()
+          print(f"{prefix}%0{len(digits)}d.png {int(digits)}")
+          ' "${FIRST_PNG}")"
+          echo "Encoding ${SEQ_DIR}/${SEQ_PAT} starting at frame ${START_NUM} (CRF ${CRF})..."
+          ffmpeg -y -hide_banner -loglevel error \
+            -framerate 24 -start_number "${START_NUM}" -i "${SEQ_DIR}/${SEQ_PAT}" \
+            -i "tmp/${EP}_audio_final.wav" \
+            -vf "scale=1080:1920:flags=neighbor,format=yuv420p" \
+            -c:v libx264 -preset medium -crf "${CRF}" -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart \
+            "tmp/${EP}_final.mp4"
+
+      - name: Validate final MP4, build 4x2 + safe QA sheets, and log audio metrics
+        run: |
+          FINAL_MP4="tmp/${EP}_final.mp4"
+          SEQ_DIR="tmp/${EP}_seq"
+          METRICS_TXT="tmp/${EP}_audio_metrics.txt"
+          FRAME_COUNT=$(find "${SEQ_DIR}" -maxdepth 1 -name "*.png" | wc -l)
+          FRAMES=$(python3 -c "
+          n = max(1, int('${FRAME_COUNT}'))
+          idxs = [min(n - 1, round(i * (n - 1) / 7)) for i in range(8)]
+          print(','.join(str(x) for x in idxs))
+          ")
+
+          if [ -f "episodes/${EP}/script.json" ]; then
+            python3 scripts/validate.py --ep "${EP}" --seq-dir "${SEQ_DIR}" --mp4 "${FINAL_MP4}" | tee "${METRICS_TXT}"
+          else
+            echo "=== SMOKE TEST MODE (${COMP_ID}, ${FRAME_COUNT} frames) ===" | tee "${METRICS_TXT}"
+          fi
+
+          python3 scripts/build_qa.py \
+            --mode keyframes \
+            --ep "${EP}" \
+            --from-mp4 "${FINAL_MP4}" \
+            --native 270x480 \
+            --frames "${FRAMES}" \
+            --out "tmp/${EP}_keyframe_qa.png" | tee -a "${METRICS_TXT}"
+
+          python3 - <<'PY' | tee -a "${METRICS_TXT}"
+          import os, re, subprocess, tempfile
+          from pathlib import Path
+          import numpy as np, soundfile as sf
+          from scipy.signal import butter, sosfilt
+
+          mp4 = Path(f"tmp/{os.environ['EP']}_final.mp4")
+          print(f"\n=== FINAL MP4 MEASUREMENTS: {mp4.name} ({mp4.stat().st_size:,} bytes) ===")
+          pr = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels,bit_rate", "-of", "compact", str(mp4)],
+              capture_output=True, text=True, check=False,
+          )
+          print(pr.stdout.strip())
+          eb = subprocess.run(
+              ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"],
+              capture_output=True, text=True, check=False,
+          ).stderr
+          i_lufs = re.findall(r"I:\s*(-?[0-9.]+)\s*LUFS", eb)
+          lra = re.findall(r"LRA:\s*([0-9.]+)\s*LU", eb)
+          tp = re.findall(r"Peak:\s*(-?[0-9.]+)\s*dBFS", eb)
+          print(f"EBUR128: I={i_lufs[-1] if i_lufs else 'N/A'} LUFS | LRA={lra[-1] if lra else 'N/A'} LU | TP={tp[-1] if tp else 'N/A'} dBFS")
+
+          with tempfile.TemporaryDirectory() as td:
+              wav = Path(td) / "a.wav"
+              subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4), "-vn", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(wav)], check=True)
+              data, sr = sf.read(str(wav), always_2d=True)
+              mono = np.mean(data, axis=1)
+              sos = butter(4, [200.0 / (sr * 0.5), 2500.0 / (sr * 0.5)], btype="band", output="sos")
+              mid = sosfilt(sos, mono)
+              def db(x): return 20.0 * np.log10(max(float(x), 1e-12))
+              h = mid[: int(1.6 * sr)]
+              print(f"MIDBAND_200_2500HZ: 0-1.6s RMS={db(np.sqrt(np.mean(h**2))):.2f} dBFS (Peak {db(np.max(np.abs(h))):.2f}) | FULL RMS={db(np.sqrt(np.mean(mid**2))):.2f} dBFS (Peak {db(np.max(np.abs(mid))):.2f})")
+          PY
+
+      - name: Upload render MP4, QA sheets & audio metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ inputs.ep }}-${{ inputs.comp_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            tmp/${{ inputs.ep }}_final.mp4
+            tmp/${{ inputs.ep }}_keyframe_qa.png
+            tmp/${{ inputs.ep }}_safe_qa.png
+            tmp/${{ inputs.ep }}_audio_metrics.txt

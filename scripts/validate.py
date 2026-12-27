@@ -263,10 +263,57 @@ def _mp4_has_faststart(mp4_path: Path) -> bool:
     return moov_at is not None and mdat_at is not None and moov_at < mdat_at
 
 
+def _parse_ep_num(ep_slug: str) -> int | None:
+    m = re.match(r"^ep0*(\d+)\b", str(ep_slug).strip(), re.IGNORECASE)
+    return int(m.group(1)) if m else None
+
+
+def _parse_ver_tuple(fv: str) -> tuple[int, int] | None:
+    m = re.match(r"^\s*v?(\d+)(?:\.(\d+))?", str(fv).strip(), re.IGNORECASE)
+    if not m:
+        return None
+    return (int(m.group(1)), int(m.group(2) or 0))
+
+
+def check_cover_dims(script_path: Path, ep_slug: str, explicit_cover: str | None, fails: list[str]) -> list[str]:
+    from PIL import Image
+
+    logs: list[str] = []
+    candidates: list[Path] = []
+    if explicit_cover:
+        candidates.append(Path(explicit_cover))
+    ep_dir = script_path.parent
+    for pat in ("cover.png", f"cover_{ep_slug}.png"):
+        p = ep_dir / pat
+        if p.exists():
+            candidates.append(p)
+    for p in sorted(ep_dir.glob("cover_*.png")):
+        if p not in candidates:
+            candidates.append(p)
+    renders_dir = ROOT / "renders"
+    if renders_dir.is_dir():
+        for p in sorted(renders_dir.glob(f"cover_{ep_slug}*.png")):
+            if "brand" not in p.parts and p not in candidates:
+                candidates.append(p)
+
+    for cp in candidates:
+        if not cp.exists():
+            fails.append(f"cover not found: {cp}")
+            continue
+        with Image.open(cp) as im:
+            w, h = im.size
+        if (w, h) != (1080, 1350):
+            fails.append(f"cover {cp.name}: expected exact 1080x1350 (4:5), got {w}x{h}")
+        else:
+            logs.append(f"COVER_DIMS: {cp.name} OK (1080x1350)")
+    return logs
+
+
 def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: list[str]) -> list[str]:
-    """Check encoded MP4 for faststart, A/V drift <=1f, TP <=-1.0 dBFS, black frames, and silence dips."""
+    """Check encoded MP4 for faststart, A/V drift <=1f, black frames, silence dips, LUFS, TP, and mid-band RMS."""
     import shutil
     import subprocess
+    import tempfile
 
     logs: list[str] = []
     if not mp4_path.exists():
@@ -311,15 +358,15 @@ def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: l
         logs.append("MP4_BLACKDETECT: OK (0 spans >= 0.25s)")
 
     rs = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-af", "silencedetect=noise=-35dB:d=0.20", "-vn", "-f", "null", "-"],
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-af", "silencedetect=noise=-35dB:d=0.25", "-vn", "-f", "null", "-"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
     )
     sil_hits = re.findall(r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", rs.stderr)
     if sil_hits:
         detail = ", ".join(f"end={e}s({d}s)" for e, d in sil_hits)
-        warns.append(f"{mp4_path.name}: silencedetect(<-35dB, >0.20s) found {len(sil_hits)} dip(s): {detail}")
+        fails.append(f"{mp4_path.name}: silencedetect(<-35dB, >0.25s) FAIL — {len(sil_hits)} dip(s): {detail}")
     else:
-        logs.append("MP4_SILENCEDETECT: OK (no dips < -35 dB > 0.20s)")
+        logs.append("MP4_SILENCEDETECT: PASS (0 dips < -35 dB > 0.25s)")
 
     rebur = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"],
@@ -330,21 +377,50 @@ def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: l
     if tp_hits:
         tp_val = float(tp_hits[-1])
         lufs_val = float(i_hits[-1]) if i_hits else None
-        logs.append(f"MP4_LOUDNESS: I={lufs_val} LUFS | TP={tp_val:.2f} dBFS (gate <= -1.0 dBFS)")
-        if tp_val > -1.0:
-            fails.append(f"{mp4_path.name}: True Peak {tp_val:.2f} dBFS exceeds hard gate <= -1.0 dBFS")
-        elif tp_val > -1.5:
-            warns.append(f"{mp4_path.name}: True Peak {tp_val:.2f} dBFS above v4.1 target <= -1.5 dBFS")
-        if lufs_val is not None and abs(lufs_val + 14.0) > 1.5:
-            warns.append(f"{mp4_path.name}: integrated loudness {lufs_val:.1f} LUFS drifts >1.5 LU from -14.0 target")
+        tp_ok = tp_val <= -1.5
+        lufs_ok = lufs_val is not None and abs(lufs_val + 14.0) <= 1.0
+        logs.append(
+            f"MP4_LOUDNESS: I={lufs_val} LUFS ({'PASS' if lufs_ok else 'FAIL'}, target -14.0±1.0) | "
+            f"TP={tp_val:.2f} dBFS ({'PASS' if tp_ok else 'FAIL'}, gate <= -1.5 dBFS)"
+        )
+        if not tp_ok:
+            fails.append(f"{mp4_path.name}: True Peak {tp_val:.2f} dBFS exceeds strict v4.1 gate <= -1.5 dBFS")
+        if lufs_val is not None and not lufs_ok:
+            fails.append(f"{mp4_path.name}: integrated loudness {lufs_val:.1f} LUFS outside -14.0±1.0 LUFS")
+
+    # Phone-speaker mid-band (200-2500 Hz) RMS check: -23.5 .. -19.5 dBFS
+    try:
+        import numpy as np
+        import soundfile as sf
+        from scipy.signal import butter, sosfilt
+
+        with tempfile.TemporaryDirectory() as td:
+            wav = Path(td) / "a.wav"
+            subprocess.run(
+                ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path), "-vn", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(wav)],
+                check=True,
+            )
+            data, sr = sf.read(str(wav), always_2d=True)
+            mono = np.mean(data, axis=1)
+            sos = butter(4, [200.0 / (sr * 0.5), 2500.0 / (sr * 0.5)], btype="band", output="sos")
+            mid = sosfilt(sos, mono)
+            rms = float(np.sqrt(np.mean(mid ** 2)))
+            mid_db = 20.0 * float(np.log10(max(rms, 1e-12)))
+            mid_ok = -23.5 <= mid_db <= -19.5
+            logs.append(f"MP4_MIDBAND_200_2500HZ: {mid_db:.2f} dBFS ({'PASS' if mid_ok else 'FAIL'}, target -23.5..-19.5 dBFS)")
+            if not mid_ok:
+                fails.append(f"{mp4_path.name}: 200-2500 Hz mid-band RMS {mid_db:.2f} dBFS outside -23.5..-19.5 dBFS")
+    except ImportError:
+        warns.append("mid-band RMS check skipped: numpy/scipy/soundfile not installed")
     return logs
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate episode script.json (v4.1/v3.x Pixel-Cinema & legacy v2.x).")
+    parser = argparse.ArgumentParser(description="Validate episode script.json (v4.1 Pixel-Cinema & legacy v2.x/v3.x).")
     parser.add_argument("--ep", required=True, help="Episode folder name under episodes/ or direct path to script.json")
     parser.add_argument("--seq-dir", default=None, help="Optional lossless PNG sequence dir for audit")
-    parser.add_argument("--mp4", default=None, help="Optional final MP4 for black/silence/drift/TP/faststart gate")
+    parser.add_argument("--mp4", default=None, help="Optional final MP4 for strict v4.1 audio/video gates")
+    parser.add_argument("--cover", default=None, help="Optional explicit 4:5 cover PNG path (must be exact 1080x1350)")
     args = parser.parse_args()
 
     script_path = resolve_script_path(args.ep)
@@ -361,6 +437,14 @@ def main() -> int:
     fails: list[str] = []
     warns: list[str] = []
     v3_mode = is_v3(data)
+    ep_slug = str(data.get("ep", script_path.parent.name))
+    ep_num = _parse_ep_num(ep_slug)
+    is_ep05_plus = ep_num is not None and ep_num >= 5
+
+    # v4.1 format_version gate (strict error on ep05+, skip on legacy ep01-ep04)
+    ver = _parse_ver_tuple(str(data.get("format_version", "")))
+    if is_ep05_plus and (ver is None or ver < (4, 1)):
+        fails.append(f"{ep_slug}: format_version must be >= '4.1' for ep05+ (got '{data.get('format_version', '')}')")
 
     req_keys = ("ep", "title", "duration", "fps", "beats", "upload") if v3_mode else ("ep", "title", "duration", "fps", "beats", "sfx", "upload")
     for req_key in req_keys:
@@ -378,14 +462,14 @@ def main() -> int:
     if v3_mode:
         nat = data.get("native_resolution", [270, 480])
         if nat != [270, 480]:
-            fails.append(f"v3.0 requires native_resolution=[270, 480] (got {nat})")
+            fails.append(f"v3/v4.1 requires native_resolution=[270, 480] (got {nat})")
         if int(data.get("fps", 0)) != 24:
-            fails.append(f"v3.0 requires fps=24 (got {data.get('fps')})")
+            fails.append(f"v3/v4.1 requires fps=24 (got {data.get('fps')})")
         if data.get("progress_tracker"):
-            fails.append("v3.0 forbids HUD/progress_tracker overlays (100% full-bleed artwork)")
+            fails.append("v3/v4.1 forbids HUD/progress_tracker overlays (100% full-bleed artwork)")
         bg_music = str(data.get("audio", {}).get("bg_music", "")).lower()
         if "chiptune" in bg_music:
-            fails.append(f"v3.0 forbids chiptune music ('{bg_music}') — use Cinematic Ambient Synth")
+            fails.append(f"v3/v4.1 forbids chiptune music ('{bg_music}') — use Cinematic Ambient Synth")
     else:
         tracker = data.get("progress_tracker")
         if isinstance(tracker, dict):
@@ -412,7 +496,7 @@ def main() -> int:
 
             if v3_mode:
                 if beat.get("tracker_stage"):
-                    fails.append(f"{loc}: v3.0 forbids tracker_stage / HUD badges")
+                    fails.append(f"{loc}: v3/v4.1 forbids tracker_stage / HUD badges")
                 cap = str(beat.get("caption", "")).strip()
                 if cap:
                     wc = len([w for w in cap.split() if w])
@@ -442,28 +526,36 @@ def main() -> int:
                     check_box(lbl, lloc, fails, warns)
                     check_absolute_words(text, allow_terms, bool(lbl.get("is_myth_quote", False)), lloc, warns)
 
-    # Validate Pinned Comment for unverified PMID placeholders
+    # Validate Pinned Comment for unverified PMID placeholders & ep05+ scale_anchor
     pinned = str(data.get("upload", {}).get("pinned_comment", ""))
     placeholder_re = re.compile(r"(\[PMID[^\]]*\]|PMID\s*[:=]?\s*(TBD|TODO|XXXX+|PLACEHOLDER|\?+))", re.IGNORECASE)
     if placeholder_re.search(pinned):
         fails.append("upload.pinned_comment: contains unverified PMID placeholder")
     upload_md_path = script_path.parent / "upload.md"
-    if upload_md_path.exists():
-        up_txt = upload_md_path.read_text(encoding="utf-8", errors="replace")
+    up_txt = upload_md_path.read_text(encoding="utf-8", errors="replace") if upload_md_path.exists() else ""
+    if up_txt:
         if placeholder_re.search(up_txt):
             fails.append(f"{upload_md_path.name}: contains unverified PMID placeholder")
         if v3_mode and not re.search(r"\b\d{7,8}\b", up_txt):
             warns.append(f"{upload_md_path.name}: no PubMed PMIDs found (add verified PMIDs in Pinned Comment)")
 
+    if is_ep05_plus:
+        has_anchor = bool(str(data.get("scale_anchor", "")).strip()) or bool(
+            re.search(r"(scale[_\s-]*anchor|≈)", up_txt, re.IGNORECASE)
+        )
+        if not has_anchor:
+            fails.append(f"{ep_slug}: ep05+ requires a Saves 'scale_anchor' in script.json or upload.md")
+
     check_tsx_hygiene(data.get("composition_id"), v3_mode, fails)
     audit_logs: list[str] = []
+    audit_logs.extend(check_cover_dims(script_path, ep_slug, args.cover, fails))
     if args.seq_dir:
-        audit_logs = check_seq_audit(Path(args.seq_dir), data, v3_mode, fails)
+        audit_logs.extend(check_seq_audit(Path(args.seq_dir), data, v3_mode, fails))
     if args.mp4:
         audit_logs.extend(check_mp4_gate(Path(args.mp4), int(data.get("fps", 24 if v3_mode else 30)), fails, warns))
 
     mode_lbl = "v4.1/v3.x" if v3_mode else "legacy-v2.x"
-    print(f"=== VALIDATE ({mode_lbl}): {script_path.relative_to(ROOT)} ===")
+    print(f"=== VALIDATE ({mode_lbl}): {script_path.relative_to(ROOT) if script_path.is_relative_to(ROOT) else script_path} ===")
     for line in audit_logs:
         print(line)
     for w in warns:

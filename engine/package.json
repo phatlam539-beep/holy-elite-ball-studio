@@ -9,9 +9,6 @@
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",
-    "@remotion/motion-blur": "^4.0.551",
-    "@remotion/noise": "^4.0.551",
-    "gsap": "^3.12.7",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

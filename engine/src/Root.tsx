@@ -10,6 +10,7 @@ import { Ep03StandUpDizzy } from "./v3/Ep03StandUpDizzy";
 import { Ep04ToiletSyncope } from "./v3/Ep04ToiletSyncope";
 import { Ep04PoophoriaAnime } from "./v3/Ep04PoophoriaAnime";
 import { Ep05OwnFartSmellGood } from "./v3/Ep05OwnFartSmellGood";
+import { V4KitSmokeTest } from "./v3/V4KitSmokeTest";
 
 const FPS = 30;
 const SCENE1_FRAMES = Math.ceil(timing.duration_sec * FPS);
@@ -47,6 +48,14 @@ export const RemotionRoot: React.FC = () => {
         id="V3SmokeTest"
         component={V3SmokeTest}
         durationInFrames={144}
+        fps={24}
+        width={270}
+        height={480}
+      />
+      <Composition
+        id="V4KitSmokeTest"
+        component={V4KitSmokeTest}
+        durationInFrames={72}
         fps={24}
         width={270}
         height={480}

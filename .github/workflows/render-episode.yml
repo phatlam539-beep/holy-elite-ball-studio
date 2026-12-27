@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       ep:
-        description: "Episode slug (e.g. ep04-poophoria-anime, ep05-own-fart-smell-good, or smoketest)"
+        description: "Episode slug (e.g. ep05-own-fart-smell-good, or smoketest)"
         required: true
         type: string
       comp_id:
-        description: "Remotion composition ID (e.g. Ep04PoophoriaAnime or V3SmokeTest)"
+        description: "Remotion composition ID (e.g. V4KitSmokeTest, V3SmokeTest, or Ep05OwnFart)"
         required: true
         type: string
       crf:
@@ -24,6 +24,11 @@ on:
         required: false
         type: boolean
         default: false
+      media_bundle_url:
+        description: "Optional HTTPS zip URL containing engine/public/<ep>/ and/or tmp/<ep>_audio.wav"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -41,19 +46,20 @@ jobs:
       COMP_ID: ${{ inputs.comp_id }}
       CRF: ${{ inputs.crf }}
       RUN_AUDIO_MASTER: ${{ inputs.run_audio_master }}
+      MEDIA_BUNDLE_URL: ${{ inputs.media_bundle_url }}
       PYTHONUTF8: "1"
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Cache pip wheels (numpy, scipy, soundfile, Pillow)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-py312-heb-audio-v1
@@ -62,7 +68,7 @@ jobs:
         run: python3 -m pip install --upgrade pip && python3 -m pip install numpy scipy soundfile Pillow
 
       - name: Setup Node 20 (with npm cache)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: npm
@@ -71,12 +77,75 @@ jobs:
       - name: Install FFmpeg & headless Chromium runtime libs
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg libnspr4 libnss3 libgbm1 libasound2t64 libxkbcommon0 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxcomposite1 libxdamage1 libxfixes3 libxrandr2
+          sudo apt-get install -y -qq ffmpeg unzip libnspr4 libnss3 libgbm1 libasound2t64 libxkbcommon0 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxcomposite1 libxdamage1 libxfixes3 libxrandr2
           ffmpeg -version | head -n 1
+
+      - name: Optional cloud media bundle ingest (URL or rclone Drive)
+        if: inputs.ep != 'smoketest'
+        env:
+          RCLONE_CONF_B64: ${{ secrets.RCLONE_CONF_B64 }}
+        run: |
+          mkdir -p tmp engine/public
+          BUNDLE_ZIP="tmp/${EP}_bundle.zip"
+          PULLED="false"
+
+          if [ -n "${MEDIA_BUNDLE_URL}" ]; then
+            echo "Downloading media bundle from provided HTTPS URL..."
+            curl -fsSL --proto '=https' --max-time 180 -o "${BUNDLE_ZIP}" "${MEDIA_BUNDLE_URL}"
+            PULLED="zip"
+          elif [ -n "${RCLONE_CONF_B64}" ]; then
+            echo "RCLONE_CONF_B64 detected — pulling episode media via rclone..."
+            sudo apt-get install -y -qq rclone
+            RCLONE_CFG="$(mktemp)"
+            chmod 600 "${RCLONE_CFG}"
+            trap 'rm -f "${RCLONE_CFG}"' EXIT
+            printf '%s' "${RCLONE_CONF_B64}" | base64 -d > "${RCLONE_CFG}"
+            if rclone --config "${RCLONE_CFG}" lsf "gdrive:Holy-Elite-Ball-Studio/01_inbox/bundles/${EP}.zip" >/dev/null 2>&1; then
+              rclone --config "${RCLONE_CFG}" copyto "gdrive:Holy-Elite-Ball-Studio/01_inbox/bundles/${EP}.zip" "${BUNDLE_ZIP}"
+              PULLED="zip"
+            elif rclone --config "${RCLONE_CFG}" lsd "gdrive:Holy-Elite-Ball-Studio/engine/public/${EP}" >/dev/null 2>&1; then
+              mkdir -p "engine/public/${EP}"
+              rclone --config "${RCLONE_CFG}" copy "gdrive:Holy-Elite-Ball-Studio/engine/public/${EP}" "engine/public/${EP}"
+              PULLED="dir"
+            else
+              echo "NOTICE: No bundle found on Drive at 01_inbox/bundles/${EP}.zip or engine/public/${EP}/."
+            fi
+          else
+            echo "NOTICE: Neither media_bundle_url nor secrets.RCLONE_CONF_B64 provided."
+          fi
+
+          if [ "${PULLED}" = "zip" ]; then
+            python3 - <<'PY'
+          import os, sys, zipfile
+          from pathlib import Path
+
+          ep = os.environ["EP"]
+          zpath = Path(f"tmp/{ep}_bundle.zip")
+          root = Path(".").resolve()
+          with zipfile.ZipFile(zpath, "r") as zf:
+              for info in zf.infolist():
+                  name = info.filename.replace("\\", "/")
+                  if name.startswith("/") or ".." in Path(name).parts:
+                      raise SystemExit(f"ERROR: Unsafe zip path rejected: {info.filename}")
+              names = [i.filename.replace("\\", "/") for i in zf.infolist() if not i.is_dir()]
+              has_root_prefix = any(n.startswith(("engine/", "assets/", "tmp/")) for n in names)
+              dest_root = root if has_root_prefix else (root / "engine" / "public" / ep)
+              dest_root.mkdir(parents=True, exist_ok=True)
+              for info in zf.infolist():
+                  if info.is_dir():
+                      continue
+                  target = (dest_root / info.filename.replace("\\", "/")).resolve()
+                  target.relative_to(dest_root.resolve())
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(zf.read(info))
+          print(f"OK: Extracted {len(names)} file(s) from {zpath.name} into {dest_root}")
+          PY
+            rm -f "${BUNDLE_ZIP}"
+          fi
 
       - name: Python syntax check & validate episode script
         run: |
-          python3 -m py_compile scripts/synth_audio.py scripts/validate.py scripts/build_qa.py
+          python3 -m py_compile scripts/synth_audio.py scripts/build_episode_audio.py scripts/validate.py scripts/build_qa.py scripts/make_cover.py scripts/scaffold_ep.py scripts/log_metrics.py
           if [ -f "episodes/${EP}/script.json" ]; then
             python3 scripts/validate.py --ep "${EP}"
           else
@@ -89,7 +158,7 @@ jobs:
           DUR=$(python3 -c '
           import json, os, pathlib
           p = pathlib.Path("episodes") / os.environ["EP"] / "script.json"
-          print(json.loads(p.read_text(encoding="utf-8"))["duration"] if p.exists() else 6.0)
+          print(json.loads(p.read_text(encoding="utf-8"))["duration"] if p.exists() else 3.0 if os.environ["COMP_ID"] == "V4KitSmokeTest" else 6.0)
           ')
           EP_PREFIX=$(echo "${EP}" | cut -d'-' -f1)
           RAW_WAV="tmp/${EP}_audio_raw.wav"
@@ -98,7 +167,7 @@ jobs:
           if [ -f "tmp/${EP}_audio.wav" ]; then
             cp "tmp/${EP}_audio.wav" "${RAW_WAV}"
             echo "Using existing tmp/${EP}_audio.wav"
-          else
+          elif [ "${EP}" != "smoketest" ] && [ -f "episodes/${EP}/script.json" ]; then
             BUILD_SCRIPT=""
             for cand in "scripts/build_${EP}_audio.py" "scripts/build_${EP_PREFIX}v4_audio.py" "scripts/build_${EP_PREFIX}_audio.py"; do
               if [ -f "${cand}" ]; then
@@ -113,22 +182,27 @@ jobs:
               if [ -n "${FOUND_WAV}" ]; then
                 cp "${FOUND_WAV}" "${RAW_WAV}"
               fi
+            elif [ -d "assets/flow_raw" ] && [ -n "$(ls -A assets/flow_raw 2>/dev/null)" ]; then
+              echo "Running config-driven scripts/build_episode_audio.py..."
+              python3 scripts/build_episode_audio.py --ep "${EP}" --skip-master --out "${RAW_WAV}"
             fi
           fi
 
           if [ ! -f "${RAW_WAV}" ]; then
             if [ "${EP}" = "smoketest" ]; then
-              echo "Smoke-test mode: generating ${DUR}s synth_audio.py fallback bed."
+              echo "Smoke-test mode: generating ${DUR}s synth_audio.py bed."
               python3 scripts/synth_audio.py --preset smoketest --duration "${DUR}" --out "${RAW_WAV}"
             else
-              echo "ERROR: Missing audio for real episode '${EP}'. Expected tmp/${EP}_audio.wav or assets/flow_raw/ + matching scripts/build_*_audio.py (gitignored media is not available on runner). Refusing silent smoketest fallback."
+              echo "ERROR: Missing audio for real episode '${EP}'."
+              echo "Fix 1: Include tmp/${EP}_audio.wav or assets/flow_raw/ in media_bundle_url."
+              echo "Fix 2: Configure secrets.RCLONE_CONF_B64 with Drive bundle 01_inbox/bundles/${EP}.zip."
               exit 1
             fi
           fi
 
           if [ "${RUN_AUDIO_MASTER}" = "true" ]; then
-            echo "Mastering audio via synth_audio.py --preset master (-14.0 LUFS, TP <= -1.5 dBFS)..."
-            python3 scripts/synth_audio.py --preset master --master-in "${RAW_WAV}" --target-lufs -14.0 --tp-db -1.5 --out "${FINAL_WAV}"
+            echo "Mastering audio via synth_audio.py --preset master (-14.0 LUFS, TP <= -1.5 dBFS, mid-lift 5.0 dB)..."
+            python3 scripts/synth_audio.py --preset master --master-in "${RAW_WAV}" --target-lufs -14.0 --tp-db -1.5 --mid-lift-db 5.0 --out "${FINAL_WAV}"
           else
             cp "${RAW_WAV}" "${FINAL_WAV}"
           fi
@@ -155,15 +229,20 @@ jobs:
               print(f"ERROR: Composition source not found for comp_id='{comp_id}' under engine/src/.", file=sys.stderr)
               sys.exit(1)
 
+          token_re = re.compile(r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`|/\*[\s\S]*?\*/|//[^\n]*)')
           import_re = re.compile(r"""(?:^|[;\n])\s*(?:import|export)\s+(?:[^;"']*\bfrom\s+)?["'](\.[^"']+)["']""", re.MULTILINE)
           static_re = re.compile(r"""staticFile\(\s*["'`]([^"'`/$]+)[/$]""")
+
+          def strip_comments(s: str) -> str:
+              return token_re.sub(lambda m: "\n" * m.group(0).count("\n") if m.group(0).startswith(("/*", "//")) else m.group(0), s)
+
           visited, stack, prefixes = set(), [entry.resolve()], set()
           while stack:
               cur = stack.pop()
               if cur in visited or not cur.is_file():
                   continue
               visited.add(cur)
-              txt = cur.read_text(encoding="utf-8", errors="replace")
+              txt = strip_comments(cur.read_text(encoding="utf-8", errors="replace"))
               for m in static_re.finditer(txt):
                   seg = m.group(1).strip()
                   if seg and seg != "fonts":
@@ -181,12 +260,18 @@ jobs:
           if not prefixes:
               candidates = [pub_root / ep] + sorted(p for p in pub_root.glob(f"{ep_prefix}*") if p.is_dir())
               if not any(d.is_dir() and any(d.rglob("*")) for d in candidates):
-                  print(f"ERROR: Missing Remotion public assets for real episode '{ep}' under engine/public/ (gitignored media is not available on runner).", file=sys.stderr)
+                  print(f"ERROR: Missing Remotion public assets for real episode '{ep}' ({comp_id}).", file=sys.stderr)
+                  print(f"1) Upload zip to Drive: Holy-Elite-Ball-Studio/01_inbox/bundles/{ep}.zip with secret RCLONE_CONF_B64", file=sys.stderr)
+                  print(f"2) Or pass workflow input media_bundle_url pointing to an HTTPS zip containing engine/public/{ep}/", file=sys.stderr)
+                  print(f"3) Or render locally on X1407CA where gitignored engine/public/{ep}/ already exists.", file=sys.stderr)
                   sys.exit(1)
           else:
               missing = [seg for seg in sorted(prefixes) if not ((pub_root / seg).is_dir() and any(p.is_file() for p in (pub_root / seg).rglob("*")))]
               if missing:
-                  print(f"ERROR: Missing non-empty Remotion public asset dir(s) for '{ep}' ({comp_id}): {', '.join(f'engine/public/{m}/' for m in missing)}. Refusing to render with broken media.", file=sys.stderr)
+                  print(f"ERROR: Missing Remotion public asset dir(s) for '{ep}' ({comp_id}): {', '.join(f'engine/public/{m}/' for m in missing)}", file=sys.stderr)
+                  print(f"1) Upload zip to Drive: Holy-Elite-Ball-Studio/01_inbox/bundles/{ep}.zip with secret RCLONE_CONF_B64", file=sys.stderr)
+                  print("2) Or pass workflow input media_bundle_url pointing to an HTTPS zip of those asset folders.", file=sys.stderr)
+                  print("3) Or render locally on X1407CA where gitignored engine/public/ assets already exist.", file=sys.stderr)
                   sys.exit(1)
           print(f"OK: Found required engine/public assets for '{ep}': {sorted(prefixes) if prefixes else ep}")
           PY
@@ -232,8 +317,9 @@ jobs:
           SEQ_DIR="tmp/${EP}_seq"
           METRICS_TXT="tmp/${EP}_audio_metrics.txt"
           FRAME_COUNT=$(find "${SEQ_DIR}" -maxdepth 1 -name "*.png" | wc -l)
-          FRAMES=$(python3 -c "
-          n = max(1, int('${FRAME_COUNT}'))
+          FRAMES=$(FRAME_COUNT="${FRAME_COUNT}" python3 -c "
+          import os
+          n = max(1, int(os.environ['FRAME_COUNT']))
           idxs = [min(n - 1, round(i * (n - 1) / 7)) for i in range(8)]
           print(','.join(str(x) for x in idxs))
           ")
@@ -288,7 +374,7 @@ jobs:
 
       - name: Upload render MP4, QA sheets & audio metrics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: render-${{ inputs.ep }}-${{ inputs.comp_id }}
           retention-days: 7

@@ -187,10 +187,10 @@ def compose_ep05_midi(out_midi: Path) -> Path:
     mb.note(9, SNARE, 2.73, 0.10, 112)
 
     # ==================================================================
-    # 3. 2.79 - 4.42s (Petal burst cut): Crash + bouncy 156 BPM Cells-at-Work x OP groove
+    # 3. 2.79 - 4.42s (Petal burst cut — hit transient -1f early at 2.75s!): Crash + bouncy 156 BPM OP groove
     # ==================================================================
-    mb.note(9, CRASH, 2.79, 0.80, 112)
-    mb.note(11, NOTE["A5"], 2.79, 0.08, 114)
+    mb.note(9, CRASH, 2.75, 0.85, 114)
+    mb.note(11, NOTE["A5"], 2.75, 0.08, 116)
     bass_seq = ["G2", "G2", "A2", "A2", "F#2", "F#2", "B2", "A2"]
     koto_seq = ["D5", "E5", "G5", "A5", "F#5", "E5", "D5", "B4"]
     t_cur, si = 2.79, 0
@@ -227,12 +227,12 @@ def compose_ep05_midi(out_midi: Path) -> Path:
         si += 1
 
     # ==================================================================
-    # 5. 6.00 - 9.42s (Shutter flash -> ふわ〜): Hyoshigi snap + half-time piano/koto + airy shakuhachi
+    # 5. 6.00 - 9.42s (Shutter flash — hit -1f early at 5.96s!): Hyoshigi snap + half-time piano/koto + shakuhachi
     # ==================================================================
-    mb.program(3, 48, 5.98)  # String Ensemble 1
-    mb.program(8, 77, 5.98)  # Shakuhachi
-    mb.note(11, NOTE["A5"], 6.00, 0.08, 116)
-    mb.note(9, CRASH, 6.00, 0.90, 88)
+    mb.program(3, 48, 5.94)  # String Ensemble 1
+    mb.program(8, 77, 5.94)  # Shakuhachi
+    mb.note(11, NOTE["A5"], 5.96, 0.08, 118)
+    mb.note(9, CRASH, 5.96, 0.90, 90)
     mb.note(8, NOTE["D5"], 6.18, 1.50, 74)
     mb.note(8, NOTE["A4"], 7.80, 1.45, 72)
 
@@ -276,18 +276,18 @@ def compose_ep05_midi(out_midi: Path) -> Path:
             mb.pitchwheel(6, 0, ts + 0.18)
 
     # ==================================================================
-    # 7. 10.58 - 13.50s (ガーン!! SAWANO DROP): Distortion Guitar + Brass + Tubular Bell + Taiko + Frantic Drums!
+    # 7. 10.58 - 13.50s (ガーン!! SAWANO DROP — hit -1f early at 10.54s!): Distortion Guitar + Brass + Tubular Bell + Taiko!
     # ==================================================================
-    mb.program(3, 48, 10.56)  # String Ensemble 1
-    mb.program(8, 14, 10.56)  # Tubular Bells (iconic bronze temple bell GAAN!!)
-    mb.note(8, NOTE["D4"], 10.58, 1.85, 126)
-    mb.note(8, NOTE["A4"], 10.58, 1.60, 114)
-    mb.note(10, NOTE["D3"], 10.58, 0.65, 127)
-    mb.note(9, CRASH, 10.58, 1.25, 124)
+    mb.program(3, 48, 10.52)  # String Ensemble 1
+    mb.program(8, 14, 10.52)  # Tubular Bells (iconic bronze temple bell GAAN!!)
+    mb.note(8, NOTE["D4"], 10.54, 1.88, 126)
+    mb.note(8, NOTE["A4"], 10.54, 1.62, 114)
+    mb.note(10, NOTE["D3"], 10.54, 0.68, 127)
+    mb.note(9, CRASH, 10.54, 1.28, 124)
 
-    # Heavy Sawano Minor / Hirajoshi progression: Dm -> Bb -> Eb -> A7b9
+    # Heavy Sawano Minor / Hirajoshi progression: Dm -> Bb -> Eb -> A7b9 (starting -1f at 10.54s)
     drop_chords = [
-        (10.58, "D2", ["D3", "A3", "D4"], ["D4", "F4", "A4", "D5"], 0.72),
+        (10.54, "D2", ["D3", "A3", "D4"], ["D4", "F4", "A4", "D5"], 0.76),
         (11.34, "Bb2", ["Bb2", "F3", "Bb3"], ["Bb3", "D4", "F4", "Bb4"], 0.72),
         (12.10, "Eb2", ["Eb3", "Bb3", "Eb4"], ["Eb4", "G4", "Bb4", "Eb5"], 0.70),
         (12.82, "A2", ["A2", "E3", "A3"], ["A3", "C#4", "E4", "Bb4"], 0.64),
@@ -424,13 +424,13 @@ def build_jp_foley_layer() -> np.ndarray:
     sa._place(fx, synth_hyoshigi(False, pan=0.20, seed=110), 0.52, gain=0.65)
     sa._place(fx, cue_sniff(0.18, 1.0, seed=21), 1.15, gain=0.62)
     sa._place(fx, synth_furin(1.15), 1.52, gain=0.65)
-    sa._place(fx, synth_hyoshigi(False, pan=0.14, seed=260), 2.79, gain=0.70)
+    sa._place(fx, synth_hyoshigi(False, pan=0.14, seed=260), 2.75, gain=0.72)
     sa._place(fx, cue_bubble_pops(1.45, seed=32), 2.86, gain=0.58)
-    sa._place(fx, synth_hyoshigi(False, pan=-0.12, seed=500), 6.00, gain=0.72)
+    sa._place(fx, synth_hyoshigi(False, pan=-0.12, seed=500), 5.96, gain=0.74)
     sa._place(fx, synth_furin(1.15), 6.22, gain=0.60)
     sa._place(fx, synth_furin(1.15), 7.88, gain=0.62)
-    sa._place(fx, synth_tsuzumi(0.28, pan=-0.10, seed=600), 9.42, gain=0.88)
-    sa._place(fx, cue_sawano_riser_noise(1.04, seed=610), 9.44, gain=0.70)
+    sa._place(fx, synth_tsuzumi(0.28, pan=-0.10, seed=600), 9.40, gain=0.90)
+    sa._place(fx, cue_sawano_riser_noise(1.02, seed=610), 9.42, gain=0.70)
     sa._place(fx, cue_sniff(0.18, 1.22, seed=66), 10.26, gain=0.62)
     for idx, ts in enumerate((11.15, 11.73, 12.31, 12.89)):
         sa._place(fx, synth_hyoshigi(False, pan=0.22 if idx % 2 == 0 else -0.22, seed=760 + idx), ts, gain=0.58)
@@ -507,8 +507,8 @@ def main() -> int:
     music[int(6.00 * SR) : int(9.40 * SR)] *= 0.84
     music[int(10.58 * SR) : int(13.50 * SR)] *= 1.16
 
-    # Tight 2f (0.08s) breath suck right before 10.58s Sawano Drop
-    i0, i1 = int(10.50 * SR), int(10.58 * SR)
+    # Tight 2f (0.08s) breath suck right before -1f (10.54s) Sawano Drop
+    i0, i1 = int(10.46 * SR), int(10.54 * SR)
     music[i0:i1] *= 0.20
 
     # Blend crisp Japanese foley + subtle warm D2 (73.42Hz) o-daiko sub anchor (lands midband at -21.3..-21.6 dBFS)

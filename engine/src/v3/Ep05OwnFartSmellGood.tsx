@@ -356,12 +356,11 @@ const FlowSeq: React.FC<{
 
   if (impactTriggerFrame !== undefined) {
     const dt = f - impactTriggerFrame;
+    // dcbb197 preset: 3f damped integer shake (3px -> 1px) + +12px -> 0px punch-in crop bounce
     const shakeSeq: Array<[number, number, number]> = [
       [-3, 2, 12],
-      [3, -2, 8],
-      [-2, 1, 5],
-      [1, -1, 2],
-      [-1, 0, 0],
+      [2, -1, 6],
+      [-1, 0, 2],
     ];
     if (dt >= 0 && dt < shakeSeq.length) {
       const [sx, sy, grow] = shakeSeq[dt];
@@ -842,7 +841,7 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
 
       {/* ==================== SHOT 3 (6.00 - 9.42s, 82f): Brain safe filter (habituation) ==================== */}
       <Sequence from={s3Start} durationInFrames={s3Frames}>
-        <FlowSeq folder="shot3" count={s3Frames} settleYFrames={[2, -2, 1]} />
+        <FlowSeq folder="shot3" count={s3Frames} settleYFrames={[2, -1]} />
         <AmbientBioParticles2D
           count={24}
           minY={152}
@@ -852,8 +851,8 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
           opacity={0.32}
         />
       </Sequence>
-      {/* Transition 2: Crisp 2f cream-white/gold anime shutter cut + vertical speed-lines (zero black horizontal bars) */}
-      <Sequence from={s3Start} durationInFrames={2}>
+      {/* Transition 2 (dcbb197): 1f #FFF9E6 flash + vertical speed-lines + 2f 2px vertical settle (zero horizontal bars) */}
+      <Sequence from={s3Start} durationInFrames={1}>
         <AnimeShutterCut />
       </Sequence>
       {/* Extended all the way to cut frame s4Start (zero 0.2s blink-off gap) */}

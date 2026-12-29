@@ -29,6 +29,9 @@ engine/public/sprites/
 proim/
 
 # --- Bucket B: Heavy Media & Renders (stored on Google Drive) ---
+tools/fluidsynth/
+tools/audio/soundfonts/*.sf2
+tools/audio/soundfonts/*.sf3
 renders/*
 !renders/brand/
 !renders/brand/**

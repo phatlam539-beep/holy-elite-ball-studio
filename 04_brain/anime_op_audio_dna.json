@@ -1,0 +1,172 @@
+{
+  "source_mode": "measured_yt_dlp_excerpts",
+  "reference_url": "http://www.youtube.com/watch?v=Bi7WveYKHvU",
+  "excerpts_analyzed": 3,
+  "copyright_hygiene": "Only numeric acoustic statistics saved; all temporary reference audio excerpts immediately deleted.",
+  "aggregate": {
+    "bpm_median": 187.5,
+    "bpm_mean": 160.37,
+    "onset_density_per_s": 4.72,
+    "lufs_mean": -9.17,
+    "lra_lu_mean": 3.1,
+    "crest_factor_db_mean": 11.31,
+    "avg_max_drop_jump_db": 3.91,
+    "avg_p90_drop_jump_db": 1.47,
+    "spectral_rel_db": {
+      "sub_20_80hz": -8.35,
+      "low_80_250hz": -5.52,
+      "mid_250_2500hz": -3.31,
+      "presence_2500_6000hz": -11.79,
+      "air_6000_14000hz": -19.38
+    },
+    "spectral_share_pct": {
+      "sub_20_80hz": 17.0,
+      "low_80_250hz": 28.73,
+      "mid_250_2500hz": 46.88,
+      "presence_2500_6000hz": 7.09,
+      "air_6000_14000hz": 1.16
+    },
+    "scale_fit_mean": {
+      "major_odo_fit": 0.816,
+      "minor_epic_fit": 0.816,
+      "yo_pentatonic_fit": 0.686
+    }
+  },
+  "excerpts": [
+    {
+      "file": "ex_1.wav",
+      "duration_s": 45.0,
+      "bpm_est": 187.5,
+      "onset_density_per_s": 4.84,
+      "lufs": -13.3,
+      "lra_lu": 4.0,
+      "true_peak_dbfs": -3.6,
+      "crest_factor_db": 12.57,
+      "max_drop_jump_db": 2.37,
+      "p90_drop_jump_db": 1.42,
+      "spectral_rel_db": {
+        "sub_20_80hz": -10.19,
+        "low_80_250hz": -5.55,
+        "mid_250_2500hz": -2.9,
+        "presence_2500_6000hz": -9.61,
+        "air_6000_14000hz": -19.36
+      },
+      "spectral_share_pct": {
+        "sub_20_80hz": 9.58,
+        "low_80_250hz": 27.86,
+        "mid_250_2500hz": 51.31,
+        "presence_2500_6000hz": 10.94,
+        "air_6000_14000hz": 1.16
+      },
+      "scale_fit": {
+        "major_odo_fit": 0.782,
+        "minor_epic_fit": 0.782,
+        "yo_pentatonic_fit": 0.651
+      },
+      "chroma_12": {
+        "C": 0.0611,
+        "C#": 0.2047,
+        "D": 0.0285,
+        "Eb": 0.0449,
+        "E": 0.0657,
+        "F": 0.0458,
+        "F#": 0.1494,
+        "G": 0.0363,
+        "Ab": 0.0743,
+        "A": 0.0465,
+        "Bb": 0.1773,
+        "B": 0.0656
+      }
+    },
+    {
+      "file": "ex_2.wav",
+      "duration_s": 45.0,
+      "bpm_est": 106.1,
+      "onset_density_per_s": 4.27,
+      "lufs": -7.6,
+      "lra_lu": 2.8,
+      "true_peak_dbfs": 0.3,
+      "crest_factor_db": 11.06,
+      "max_drop_jump_db": 6.99,
+      "p90_drop_jump_db": 1.56,
+      "spectral_rel_db": {
+        "sub_20_80hz": -5.11,
+        "low_80_250hz": -6.69,
+        "mid_250_2500hz": -3.79,
+        "presence_2500_6000hz": -12.75,
+        "air_6000_14000hz": -18.71
+      },
+      "spectral_share_pct": {
+        "sub_20_80hz": 30.82,
+        "low_80_250hz": 21.43,
+        "mid_250_2500hz": 41.81,
+        "presence_2500_6000hz": 5.31,
+        "air_6000_14000hz": 1.35
+      },
+      "scale_fit": {
+        "major_odo_fit": 0.847,
+        "minor_epic_fit": 0.847,
+        "yo_pentatonic_fit": 0.731
+      },
+      "chroma_12": {
+        "C": 0.0304,
+        "C#": 0.2881,
+        "D": 0.0113,
+        "Eb": 0.0167,
+        "E": 0.059,
+        "F": 0.0276,
+        "F#": 0.2016,
+        "G": 0.0235,
+        "Ab": 0.0559,
+        "A": 0.0603,
+        "Bb": 0.1032,
+        "B": 0.1224
+      }
+    },
+    {
+      "file": "ex_3.wav",
+      "duration_s": 45.0,
+      "bpm_est": 187.5,
+      "onset_density_per_s": 5.04,
+      "lufs": -6.6,
+      "lra_lu": 2.5,
+      "true_peak_dbfs": 0.2,
+      "crest_factor_db": 10.31,
+      "max_drop_jump_db": 2.36,
+      "p90_drop_jump_db": 1.44,
+      "spectral_rel_db": {
+        "sub_20_80hz": -9.74,
+        "low_80_250hz": -4.33,
+        "mid_250_2500hz": -3.23,
+        "presence_2500_6000hz": -13.0,
+        "air_6000_14000hz": -20.08
+      },
+      "spectral_share_pct": {
+        "sub_20_80hz": 10.61,
+        "low_80_250hz": 36.9,
+        "mid_250_2500hz": 47.52,
+        "presence_2500_6000hz": 5.01,
+        "air_6000_14000hz": 0.98
+      },
+      "scale_fit": {
+        "major_odo_fit": 0.819,
+        "minor_epic_fit": 0.819,
+        "yo_pentatonic_fit": 0.675
+      },
+      "chroma_12": {
+        "C": 0.0491,
+        "C#": 0.1984,
+        "D": 0.0202,
+        "Eb": 0.0574,
+        "E": 0.0932,
+        "F": 0.0427,
+        "F#": 0.1822,
+        "G": 0.0353,
+        "Ab": 0.0877,
+        "A": 0.0335,
+        "Bb": 0.149,
+        "B": 0.0513
+      }
+    }
+  ]
+}

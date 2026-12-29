@@ -1,10 +1,17 @@
 {
-  "schema_version": "4.1",
+  "schema_version": "4.2",
   "fps": 24,
   "native_resolution": [270, 480],
+  "runtime_targets_v42": {
+    "min_s": 20.0,
+    "target_range_s": [21.0, 24.0],
+    "max_s": 26.0,
+    "fps": 24,
+    "target_frames": [504, 576]
+  },
   "render_constraints": {
     "engine": "HTML5 Canvas 2D only (ZERO WebGL, ZERO CSS blur, ZERO fractional scale/rotate, ZERO copied art/melodies)",
-    "copyright_hygiene": "All 13 temporary reference videos and transcript files were immediately deleted from tmp/ref_edit/ after numeric extraction."
+    "copyright_hygiene": "All 13 temporary reference videos and transcript files were immediately deleted from tmp/ref_edit/ after numeric extraction. All CC0 SFX are documented in assets/sfx/anime_cc0/LICENSE_CC0.md."
   },
   "corpus_summary": {
     "video_clips_analyzed": 13,
@@ -25,6 +32,27 @@
       "explainer_target_shot_frames": [60, 98]
     }
   },
+  "backdrop_archetypes": {
+    "sunburstPop": { "polarity": "brightBg", "mood": "reveal, hype, punchline, hook burst" },
+    "shoujoSparkle": { "polarity": "brightBg", "mood": "bliss, reward, aha moment, cute reaction" },
+    "screentoneHalftone": { "polarity": "brightBg", "mood": "clean manga reaction, myth-bust contrast" },
+    "speedStripes": { "polarity": "brightBg", "mood": "energy surge, rush, ATP/blood flow" },
+    "shockLightning": { "polarity": "darkBg", "mood": "comedic dread, twist, sudden danger" },
+    "bioCutaway": { "polarity": "darkBg", "mood": "jewel-toned organ/molecule cutaway with drifting particles" }
+  },
+  "camera_presets": {
+    "wide": { "label": "Full establishing shot", "offset_px": [0, 0] },
+    "medium": { "label": "Standard waist-up anime framing", "crop_grow_px": 14 },
+    "mcu": { "label": "Tighter upper-chest/face framing", "crop_grow_px": 26 },
+    "ecu": { "label": "Extreme close-up reaction punch", "crop_grow_px": 42 },
+    "offCenterL": { "label": "Subject shifted left to give giant Katakana SFX right lane", "offset_px": [-18, 0] },
+    "offCenterR": { "label": "Subject shifted right to give giant Katakana SFX left lane", "offset_px": [18, 0] },
+    "panLR": { "label": "Stepped integer whip/pan left-to-right", "pan_px": [-14, 14] },
+    "panRL": { "label": "Stepped integer whip/pan right-to-left", "pan_px": [14, -14] },
+    "tiltUp": { "label": "Heroic stepped integer tilt upward", "tilt_px": [12, -12] },
+    "tiltDown": { "label": "Dramatic stepped integer tilt downward", "tilt_px": [-12, 12] },
+    "zoomPunch": { "label": "Damped 3f integer crop bounce + shake on impact", "crop_grow_px": 12 }
+  },
   "presets": {
     "impact_cut": {
       "description": "Full-bleed stark cream/indigo manga impact frame + radial shuchusen speed-lines behind captions + damped integer shake & crop punch-in.",
@@ -36,7 +64,8 @@
       "shake_px_270x480": [[-3, 2], [3, -2], [-2, 1], [1, -1], [-1, 0]],
       "punch_in_crop_grow_px": [12, 8, 5, 2, 0],
       "audio_offset_frames": -1,
-      "z_order": "artwork(0) -> impact_fx_fullbleed(16) -> caption_8dir_outline(26)",
+      "sfx_key": "don",
+      "z_order": "backdrop(0) -> artwork(4) -> impact_fx_fullbleed(16) -> manga_sfx(24) -> caption_8dir_outline(26)",
       "palette": {
         "flash": "#FFF9E6",
         "invert_bg": "#12102B",
@@ -52,6 +81,7 @@
       "settle_y_px_270x480": [2, -2, 1],
       "caption_delay_frames": 2,
       "audio_offset_frames": 0,
+      "sfx_key": "slash",
       "palette": {
         "frame0": "#FFF9E6",
         "frame1": "#FFD043",
@@ -66,6 +96,7 @@
       "post_cut_frames": 2,
       "caption_delay_after_cut_frames": 2,
       "audio_offset_frames": -1,
+      "sfx_key": "whoosh",
       "direction": "right_to_left_into_subject",
       "edge_style": "stepped_pixel_wave_4px_bands"
     },
@@ -77,6 +108,7 @@
       "particle_count": 44,
       "caption_delay_after_cut_frames": 4,
       "audio_offset_frames": -1,
+      "sfx_key": "sparkle",
       "palette": {
         "peak": "#FFF9E6",
         "petals": ["#FF78B7", "#FFB7DA"],
@@ -86,12 +118,13 @@
     "shock_hold": {
       "description": "Nichijou / Cells-at-Work comedic freeze-reaction timing: snappy 1-2f impact entry -> crisp deadpan hold -> subtle micro-bob on twos (12fps).",
       "entry_snap_frames": 2,
-      "recommended_hold_frames_15s_reel": [18, 30],
+      "recommended_hold_frames_22s_reel": [20, 36],
       "reference_full_comedy_hold_frames": [15, 49],
       "emote_bob_cadence_frames": 5,
       "calm_dialogue_step_frames": 2,
       "burst_and_wipe_step_frames": 1,
-      "audio_offset_frames": 0
+      "audio_offset_frames": 0,
+      "sfx_key": "gaan"
     },
     "match_cut_loop": {
       "description": "Fast 6-frame 4x4 Bayer cross-dither directly from final pose to Shot 1 Frame 0 (ZERO black iris void), holding clean f000 for final 8-10f.",
@@ -100,8 +133,24 @@
       "block_px": 2,
       "caption_clear_before_end_frames": 10,
       "target_loop_mae_max": 2.0,
-      "audio_offset_frames": 0
+      "audio_offset_frames": 0,
+      "sfx_key": "hyoshigi"
     }
+  },
+  "sfx_cue_map": {
+    "don":      { "wav": "assets/sfx/anime_cc0/don_impact.wav",    "layer_wav": "assets/sfx/anime_cc0/don_punch.wav",     "offset_frames": -1, "gain_db": -1.0, "jp": "ドン!!",  "size": "titan", "jitter": 2 },
+    "punch":    { "wav": "assets/sfx/anime_cc0/don_punch.wav",     "offset_frames": 0,  "gain_db": -1.5, "jp": "バン!!",  "size": "lg",    "jitter": 2 },
+    "gaan":     { "wav": "assets/sfx/anime_cc0/gaan_gong.wav",     "layer_wav": "assets/sfx/anime_cc0/don_impact.wav",    "offset_frames": -1, "gain_db": -0.5, "jp": "ガーン!!", "size": "titan", "jitter": 2 },
+    "kiran":    { "wav": "assets/sfx/anime_cc0/kiran_bell.wav",    "layer_wav": "assets/sfx/anime_cc0/magic_sparkle.wav", "offset_frames": 0,  "gain_db": -3.0, "jp": "キラッ",  "size": "lg",    "jitter": 0 },
+    "jan":      { "wav": "assets/sfx/anime_cc0/reveal_bell.wav",   "offset_frames": 0,  "gain_db": -2.0, "jp": "ジャーン", "size": "lg",    "jitter": 1 },
+    "hyoshigi": { "wav": "assets/sfx/anime_cc0/hyoshigi_wood.wav", "layer_wav": "assets/sfx/anime_cc0/hyoshigi_slam.wav", "offset_frames": 0,  "gain_db": -2.5, "jp": "カッ!",   "size": "md",    "jitter": 1 },
+    "whoosh":   { "wav": "assets/sfx/anime_cc0/whoosh_swish.wav",  "offset_frames": -1, "gain_db": -2.0, "jp": "シュッ",  "size": "lg",    "jitter": 0 },
+    "slash":    { "wav": "assets/sfx/anime_cc0/whoosh_slash.wav",  "offset_frames": -1, "gain_db": -2.0, "jp": "スパッ!", "size": "lg",    "jitter": 1 },
+    "sparkle":  { "wav": "assets/sfx/anime_cc0/magic_sparkle.wav", "offset_frames": 0,  "gain_db": -3.0, "jp": "キラン",  "size": "lg",    "jitter": 0 },
+    "plop":     { "wav": "assets/sfx/anime_cc0/plop_airy.wav",     "offset_frames": 0,  "gain_db": -2.5, "jp": "ぷっ",    "size": "md",    "jitter": 0 },
+    "pop":      { "wav": "assets/sfx/anime_cc0/cracker_pop.wav",   "offset_frames": 0,  "gain_db": -2.0, "jp": "ポン!!",  "size": "lg",    "jitter": 1 },
+    "shatter":  { "wav": "assets/sfx/anime_cc0/glass_shock.wav",   "offset_frames": 0,  "gain_db": -2.0, "jp": "パリン!", "size": "lg",    "jitter": 2 },
+    "sting":    { "wav": "assets/sfx/anime_cc0/metal_sting.wav",   "offset_frames": 0,  "gain_db": -2.0, "jp": "ビビッ!", "size": "lg",    "jitter": 1 }
   },
   "manga_sfx_archetypes": {
     "source_ref": "pUGXEnYegdw (transcript/chapters only)",
@@ -115,6 +164,14 @@
       {"jp": "ジャーン", "romaji": "JAN", "use": "Dramatic reveal"},
       {"jp": "ドドド", "romaji": "DODODO", "use": "Rapid movement / chase"}
     ]
+  },
+  "audio_polish_v42": {
+    "disable_fluidsynth_internal_fx": true,
+    "debox_eq": { "hp_hz": 42, "box_cut_hz": 260, "box_cut_db": -2.5, "warmth_hz": 110, "warmth_db": 1.2, "presence_hz": 3200, "presence_db": 1.8, "air_hz": 8500, "air_db": 1.2 },
+    "convolution_ir": { "type": "studio_plate_hall", "rt60_s": 0.92, "wet_mix": 0.24, "tail_lp_hz": 4800 },
+    "stereo_widen": { "extrastereo_m": 1.28 },
+    "analog_glue_tanh_drive": 1.12,
+    "master_targets": { "lufs": -14.0, "tp_dbfs_max": -1.5, "midband_200_2500_range_dbfs": [-23.5, -19.5], "max_silence_dip_s": 0.2 }
   },
   "lospec_swatches": {
     "pollen8": [

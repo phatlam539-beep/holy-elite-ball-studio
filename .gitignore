@@ -47,6 +47,7 @@ episodes/*/assets/
 *.webp
 *.wav
 !assets/sfx/*.wav
+!assets/sfx/anime_cc0/*.wav
 assets/flow_raw/
 assets/flow_pixel/*
 !assets/flow_pixel/*.png

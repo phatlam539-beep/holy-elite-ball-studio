@@ -74,10 +74,10 @@ jobs:
           cache: npm
           cache-dependency-path: engine/package-lock.json
 
-      - name: Install FFmpeg & headless Chromium runtime libs
+      - name: Install FFmpeg, JP fonts & headless Chromium runtime libs
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg unzip libnspr4 libnss3 libgbm1 libasound2t64 libxkbcommon0 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxcomposite1 libxdamage1 libxfixes3 libxrandr2
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk unzip libnspr4 libnss3 libgbm1 libasound2t64 libxkbcommon0 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxcomposite1 libxdamage1 libxfixes3 libxrandr2
           ffmpeg -version | head -n 1
 
       - name: Optional cloud media bundle ingest (URL or rclone Drive)
@@ -145,20 +145,27 @@ jobs:
 
       - name: Python syntax check & validate episode script
         run: |
-          python3 -m py_compile scripts/synth_audio.py scripts/build_episode_audio.py scripts/validate.py scripts/build_qa.py scripts/make_cover.py scripts/scaffold_ep.py scripts/log_metrics.py
+          python3 -m py_compile scripts/synth_audio.py scripts/midi_synth.py scripts/anime_sfx.py scripts/build_episode_audio.py scripts/validate.py scripts/build_qa.py scripts/make_cover.py scripts/scaffold_ep.py scripts/log_metrics.py
           if [ -f "episodes/${EP}/script.json" ]; then
             python3 scripts/validate.py --ep "${EP}"
           else
             echo "NOTICE: episodes/${EP}/script.json not found — skipping script validation (smoke-test mode)."
           fi
 
-      - name: Prepare audio (and optional v4.1 mastering)
+      - name: Prepare audio (and optional v4.2 mastering)
         run: |
           mkdir -p tmp
           DUR=$(python3 -c '
           import json, os, pathlib
           p = pathlib.Path("episodes") / os.environ["EP"] / "script.json"
-          print(json.loads(p.read_text(encoding="utf-8"))["duration"] if p.exists() else 3.0 if os.environ["COMP_ID"] == "V4KitSmokeTest" else 6.0)
+          if p.exists():
+              print(json.loads(p.read_text(encoding="utf-8"))["duration"])
+          elif os.environ["COMP_ID"] == "V42AnimeSmokeTest":
+              print(4.0)
+          elif os.environ["COMP_ID"] == "V4KitSmokeTest":
+              print(3.0)
+          else:
+              print(6.0)
           ')
           EP_PREFIX=$(echo "${EP}" | cut -d'-' -f1)
           RAW_WAV="tmp/${EP}_audio_raw.wav"

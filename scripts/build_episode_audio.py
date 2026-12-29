@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Config-driven v4.1 episode audio builder.
+"""Config-driven v4.2 episode audio builder.
 
 Reads episodes/<ep>/script.json audio cues, generates a 48000 Hz stereo bed via
-synth_audio.py with ensure_bed_floor() + chord-swap (+3..+5 dB) transitions +
-optional trimmed Flow native foley, then masters through:
+synth_audio.py (or optional polished FluidSynth MIDI stem via midi_synth.py),
+layers real CC0 anime SFX synced to 04_brain/anime_edit_dna.json (`anime_sfx`),
+adds optional trimmed Flow native foley, then masters through:
   synth_audio.py --preset master --target-lufs -14.0 --tp-db -1.5 --mid-lift-db 5.0
 
 Supports --dry-run (pure stdlib) to validate the audio plan without numpy/ffmpeg.
@@ -28,7 +29,6 @@ VALID_CUES = {"pressure_rumble", "chime_arpeggio", "tunnel_riser", "bass_drop", 
 
 
 def _atempo_chain(speed: float) -> str:
-    """Build chained FFmpeg atempo filters so any positive speed stays within [0.5, 2.0]."""
     s = max(0.25, min(4.0, float(speed)))
     parts: list[str] = []
     while s > 2.0:
@@ -47,22 +47,23 @@ def _db_to_lin(db: float) -> float:
 
 def _build_plan(script: dict) -> dict:
     dur = float(script["duration"])
+    fps = int(script.get("fps", 24))
     audio = script.get("audio", {})
     base_hz = float(audio.get("base_hz", 58.27))
     drone_db = float(audio.get("drone_level_db", -16.0))
-    bed_floor_db = float(audio.get("bed_floor_db", -30.0))
+    bed_floor_db = float(audio.get("bed_floor_db", -28.0))
     cues = list(audio.get("cues", []))
+    anime_sfx = list(audio.get("anime_sfx", []))
     chord_swaps = list(audio.get("chord_swaps", []))
     silence_gaps = list(audio.get("silence_gaps", []))
     flow_foley = list(audio.get("flow_foley", []))
+    midi_score = audio.get("midi_score")
 
-    # Sensible default hook punch if script uses legacy phone_hook_ms without explicit cues
     if not cues:
         hook_s = float(audio.get("phone_hook_ms", 50)) / 1000.0
         cues.append({"type": "hook_punch", "t": hook_s, "gain_db": -1.5})
 
     for cs in chord_swaps:
-        # Clamp normal transition chord swaps strictly to v4.1 +3..+5 dB rule
         boost = max(3.0, min(5.0, float(cs.get("boost_db", 4.0))))
         cues.append({
             "type": "chord_swap",
@@ -75,17 +76,20 @@ def _build_plan(script: dict) -> dict:
     return {
         "ep": script.get("ep", "unknown"),
         "duration": dur,
+        "fps": fps,
         "base_hz": base_hz,
         "drone_db": drone_db,
         "bed_floor_db": bed_floor_db,
+        "mid_lift_db": float(audio.get("mid_lift_db", 5.0)),
+        "midi_score": midi_score,
         "cues": cues,
+        "anime_sfx": anime_sfx,
         "silence_gaps": silence_gaps,
         "flow_foley": flow_foley,
     }
 
 
 def _synth_hook_punch(np, dur_s: float = 0.24):
-    """Phone-speaker audible Frame-0 punch (300-1800 Hz transient + tight thump)."""
     n = int(round(dur_s * SR))
     t = np.arange(n, dtype=np.float64) / SR
     body = np.sin(2.0 * math.pi * np.cumsum((68.0 + 180.0 * np.exp(-t * 28.0)) / SR)) * np.exp(-t * 14.0) * 0.72
@@ -95,7 +99,6 @@ def _synth_hook_punch(np, dur_s: float = 0.24):
 
 
 def _synth_chord_swap(np, base_hz: float, ratio: float, dur_s: float, boost_db: float):
-    """Warm harmonic chord swap marked with +3..+5 dB instead of jarring volume jumps."""
     n = int(round(max(0.4, dur_s) * SR))
     t = np.arange(n, dtype=np.float64) / SR
     f0 = base_hz * 2.0 * ratio
@@ -107,7 +110,6 @@ def _synth_chord_swap(np, base_hz: float, ratio: float, dur_s: float, boost_db: 
         l_ch += w * np.sin(2.0 * math.pi * f * t + idx * 0.3)
         r_ch += w * np.sin(2.0 * math.pi * (f * 1.002) * t + idx * 0.5)
     env = np.minimum(1.0, t / 0.08) * np.exp(-t * (1.8 / max(0.5, dur_s)))
-    # Normalize gentle chord base then apply +3..+5 dB emphasis relative to -16 dB drone
     scale = _db_to_lin(-16.0 + boost_db)
     return np.column_stack([l_ch * env * scale, r_ch * env * scale])
 
@@ -158,10 +160,29 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
     import soundfile as sf
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import anime_sfx as asfx
     import synth_audio as sa
 
     dur = plan["duration"]
+    n_target = int(round(dur * SR))
     buf = sa.generate_drone_pad(dur, base_hz=plan["base_hz"], warmth=0.68) * _db_to_lin(plan["drone_db"])
+
+    # Optional polished FluidSynth MIDI score bed (v4.2)
+    midi_spec = plan.get("midi_score")
+    if midi_spec:
+        midi_p = Path(midi_spec["file"]) if isinstance(midi_spec, dict) else Path(midi_spec)
+        if not midi_p.is_absolute():
+            midi_p = ROOT / midi_p
+        if midi_p.is_file():
+            import midi_synth as ms
+            with tempfile.TemporaryDirectory(prefix="midbed_") as mtd:
+                mwav = Path(mtd) / "score.wav"
+                ms.render_midi_to_wav(midi_p, mwav, sr=SR, polish=True)
+                md, msr = sf.read(str(mwav), always_2d=True)
+                if msr == SR:
+                    gain = _db_to_lin(float(midi_spec.get("gain_db", -2.0)) if isinstance(midi_spec, dict) else -2.0)
+                    cp = min(n_target, md.shape[0])
+                    buf[:cp] += (md[:cp, :2] if md.shape[1] >= 2 else np.repeat(md[:cp, :1], 2, axis=1)) * gain
 
     for cue in plan["cues"]:
         ctype = str(cue.get("type", "")).strip()
@@ -183,8 +204,25 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
         elif ctype == "chord_swap":
             sa._place(buf, _synth_chord_swap(np, plan["base_hz"], cue["ratio"], cue["dur"], cue["boost_db"]), t0, gain=1.0)
 
+    # DNA-synced real CC0 anime SFX (v4.2) with procedural fallback
+    sfx_sources: list[str] = []
+    for item in plan["anime_sfx"]:
+        key = str(item.get("sfx") or item.get("type") or "").strip()
+        if not key:
+            continue
+        src_tag = asfx.place_anime_sfx(
+            buf,
+            key=key,
+            t_cut_s=float(item.get("t", 0.0)),
+            fps=plan["fps"],
+            gain_db=item.get("gain_db"),
+            pan=float(item.get("pan", 0.0)),
+        )
+        sfx_sources.append(f"{key}({src_tag})")
+    if sfx_sources:
+        print(f"OK  ANIME_SFX: {len(sfx_sources)} cues placed -> {', '.join(sfx_sources[:8])}{'...' if len(sfx_sources) > 8 else ''}")
+
     for gap in plan["silence_gaps"]:
-        # Enforce v4.1 <= 0.20s max intentional silence dip
         gap_len = min(0.20, max(0.04, float(gap.get("dur", 0.14))))
         sa.apply_silence_gap(buf, float(gap["end_s"]), gap_len_s=gap_len)
 
@@ -214,7 +252,7 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
             "--master-in", str(raw_mix),
             "--target-lufs", "-14.0",
             "--tp-db", "-1.5",
-            "--mid-lift-db", "5.0",
+            "--mid-lift-db", f"{plan['mid_lift_db']:.1f}",
             "--out", str(out_wav),
         ]
         res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
@@ -225,7 +263,7 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Config-driven v4.1 episode audio builder.")
+    parser = argparse.ArgumentParser(description="Config-driven v4.2 episode audio builder.")
     parser.add_argument("--ep", required=True, help="Episode slug under episodes/<slug>/")
     parser.add_argument("--script", default=None, help="Optional explicit path to script.json")
     parser.add_argument("--out", default=None, help="Output WAV path (default: tmp/<ep>_audio.wav)")
@@ -247,7 +285,7 @@ def main() -> int:
             "mode": "dry_run",
             "script": str(script_path),
             "out": str(out_wav),
-            "master_cmd": "synth_audio.py --preset master --target-lufs -14.0 --tp-db -1.5 --mid-lift-db 5.0",
+            "master_cmd": f"synth_audio.py --preset master --target-lufs -14.0 --tp-db -1.5 --mid-lift-db {plan['mid_lift_db']:.1f}",
             "plan": plan,
         }, indent=2))
         return 0

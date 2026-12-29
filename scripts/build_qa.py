@@ -123,7 +123,7 @@ def build_keyframe_qa(frames_dir: Path, frame_nums: list[int], out_path: Path, n
 
 
 def _caption_contrast_warn(im: Image.Image, fn: int) -> str | None:
-    """Warning-only check: flag bright/busy pixels inside native caption band (x:18..224, y:72..140)."""
+    """Polarity-aware check: verify >=4.5:1 contrast inside caption band for BOTH dark & bright anime backdrops."""
     w, h = im.size
     sx0, sx1 = int(round(18 * w / 270)), int(round(224 * w / 270))
     sy0, sy1 = int(round(72 * h / 480)), int(round(140 * h / 480))
@@ -132,14 +132,17 @@ def _caption_contrast_warn(im: Image.Image, fn: int) -> str | None:
     lums = sorted(0.2126 * (r / 255.0) + 0.7152 * (g / 255.0) + 0.0722 * (b / 255.0) for r, g, b in pixels)
     if not lums:
         return None
-    # Background proxy = median luminance; foreground proxy = 98th percentile luminance (bright caption glyphs)
+    # Background proxy = median luminance; check dark ink (p2) on brightBg OR bright glyph (p98) on darkBg
     bg = lums[len(lums) // 2]
-    fg = lums[min(len(lums) - 1, int(len(lums) * 0.98))]
-    hi, lo = max(fg, bg), min(fg, bg)
-    ratio = (hi + 0.05) / (lo + 0.05)
-    # Warn if bright background ray/glow floods caption zone (>0.30 median lum) OR low fg/bg contrast
-    if bg > 0.30 or ratio < 4.5:
-        return f"WARN: f{fn:03d} caption band contrast={ratio:.2f}:1 (bg_lum={bg:.2f}, fg_lum={fg:.2f}) — check glow/spikes behind text"
+    fg_dark = lums[int(len(lums) * 0.02)]
+    fg_bright = lums[min(len(lums) - 1, int(len(lums) * 0.98))]
+    r_dark = (max(fg_dark, bg) + 0.05) / (min(fg_dark, bg) + 0.05)
+    r_bright = (max(fg_bright, bg) + 0.05) / (min(fg_bright, bg) + 0.05)
+    ratio = r_dark if bg > 0.42 else r_bright
+    fg_used = fg_dark if bg > 0.42 else fg_bright
+    if ratio < 4.5:
+        mode = "brightBg" if bg > 0.42 else "darkBg"
+        return f"WARN: f{fn:03d} caption band [{mode}] contrast={ratio:.2f}:1 (bg_lum={bg:.2f}, fg_lum={fg_used:.2f}) — check polarity/scrim"
     return None
 
 

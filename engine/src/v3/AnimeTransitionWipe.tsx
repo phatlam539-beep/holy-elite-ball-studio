@@ -2,12 +2,12 @@ import React, { useEffect, useRef } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { JP_PALETTE } from "./jpPalette";
 
-export type AnimeWipeMode = "mangaDiagonal" | "shutterFlash";
+export type AnimeWipeMode = "mangaDiagonal" | "shutterFlash" | "petalBurst" | "whipRibbon";
 
 export interface AnimeTransitionWipeProps {
-  /** Transition style: stepped diagonal manga-panel wipe or quick shutter flash. */
+  /** Transition style: stepped diagonal manga-panel wipe, shutter flash, petal burst, or whip ribbon. */
   mode?: AnimeWipeMode;
-  /** Total wipe duration in frames (recommended 6-10f diagonal, 2-4f shutter). */
+  /** Total wipe duration in frames (recommended 4-8f diagonal/ribbon, 2-4f shutter, 5f petalBurst). */
   durationFrames?: number;
   /** Main fill color (defaults to deep Japanese indigo #12102B). */
   color?: string;
@@ -19,7 +19,7 @@ export interface AnimeTransitionWipeProps {
 
 /**
  * Pure Canvas 2D anime transition wipe (NO WebGL, integer pixel-snapped, zero blur).
- * Pairs cleanly with or replaces Bayer iris loops on high-energy cuts.
+ * Upgraded in v4.2 with petalBurst & whipRibbon presets synced to 04_brain/anime_edit_dna.json.
  */
 export const AnimeTransitionWipe: React.FC<AnimeTransitionWipeProps> = ({
   mode = "mangaDiagonal",
@@ -45,26 +45,75 @@ export const AnimeTransitionWipe: React.FC<AnimeTransitionWipeProps> = ({
     if (frame < 0 || frame >= dur) return;
     const u = frame / (dur - 1);
 
-    if (mode === "shutterFlash") {
-      // Snappy 2-3f shutter bars snapping closed -> flash -> open
-      if (u < 0.45) {
-        const coverH = Math.round((height / 2) * (u / 0.45));
-        ctx.fillStyle = color;
-        ctx.fillRect(0, 0, width, coverH);
-        ctx.fillRect(0, height - coverH, width, coverH);
-        ctx.fillStyle = accentColor;
-        ctx.fillRect(0, Math.max(0, coverH - 2), width, 2);
-        ctx.fillRect(0, Math.min(height - 2, height - coverH), width, 2);
-      } else if (u < 0.65) {
-        ctx.fillStyle = JP_PALETTE.flashWhite;
-        ctx.fillRect(0, 0, width, height);
-      } else {
-        const openT = (u - 0.65) / 0.35;
-        const barH = Math.round((height / 2) * (1 - openT));
-        ctx.fillStyle = color;
-        ctx.fillRect(0, 0, width, barH);
-        ctx.fillRect(0, height - barH, width, barH);
+    if (mode === "petalBurst") {
+      const cx = width / 2;
+      const cy = height / 2;
+      const veilAlpha = u < 0.5 ? 0.22 + u * 1.32 : Math.max(0.12, (1 - u) * 1.5);
+      ctx.fillStyle = Math.abs(u - 0.5) < 0.16 ? JP_PALETTE.flashWhite : u < 0.5 ? accentColor : JP_PALETTE.festivalGold;
+      ctx.globalAlpha = Math.min(0.88, veilAlpha);
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalAlpha = 1;
+
+      for (let i = 0; i < 40; i++) {
+        const seed = (i * 73 + 19) % 997;
+        const ang = ((seed % 360) * Math.PI) / 180;
+        const baseR = 12 + (seed % 64);
+        const speed = 38 + (i % 5) * 18;
+        const r = baseR + frame * speed * (u <= 0.5 ? 0.58 : 0.94);
+        const px = Math.round(cx + Math.cos(ang) * r);
+        const py = Math.round(cy + Math.sin(ang) * r * 1.3 - frame * 22);
+        if (px < -10 || px > width + 10 || py < -10 || py > height + 10) continue;
+        if (i % 3 === 0) {
+          const sz = Math.abs(u - 0.5) < 0.18 ? 4 : 3;
+          ctx.fillStyle = JP_PALETTE.festivalGold;
+          ctx.fillRect(px - sz, py, sz * 2 + 1, 2);
+          ctx.fillRect(px, py - sz, 2, sz * 2 + 1);
+          ctx.fillStyle = JP_PALETTE.flashWhite;
+          ctx.fillRect(px, py, 2, 2);
+        } else {
+          ctx.fillStyle = i % 2 === 0 ? accentColor : JP_PALETTE.sakuraSoft;
+          ctx.fillRect(px, py, 5, 3);
+          ctx.fillRect(px + 2, py - 2, 4, 3);
+        }
       }
+      return;
+    }
+
+    if (mode === "whipRibbon") {
+      // Persona-5 style stepped right-to-left graphic wave wipe (ZERO dark void frame)
+      const headX = Math.round(width * (0.95 - u * 1.45));
+      const bandW = 148;
+      for (let y = 0; y < height; y += 4) {
+        const wave = Math.round(Math.sin(y * 0.055 + frame * 1.8) * 14);
+        const x0 = headX + wave;
+        ctx.fillStyle = JP_PALETTE.ink;
+        ctx.fillRect(x0 - 3, y, bandW + 6, 4);
+        ctx.fillStyle = color;
+        ctx.fillRect(x0, y, bandW, 4);
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(x0 + 12, y, Math.max(8, bandW - 28), 4);
+        if ((y >> 2) % 3 === 0) {
+          ctx.fillStyle = JP_PALETTE.flashWhite;
+          ctx.fillRect(x0 + Math.round(bandW * 0.42), y, 14, 4);
+        }
+      }
+      return;
+    }
+
+    if (mode === "shutterFlash") {
+      // Crisp warm cream/gold shutter flash + full-height vertical anime speedlines (NO black bars)
+      ctx.fillStyle = frame === 0 ? JP_PALETTE.flashWhite : JP_PALETTE.festivalGold;
+      ctx.globalAlpha = u < 0.5 ? 0.82 : 0.34;
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalAlpha = u < 0.5 ? 0.95 : 0.55;
+      for (let i = 0; i < 28; i++) {
+        const x = Math.round(((i * 19 + frame * 11) % (width - 4)) + 2);
+        const y0 = (i * 47 + frame * 30) % 120;
+        const len = 140 + (i % 5) * 60;
+        ctx.fillStyle = i % 3 === 0 ? JP_PALETTE.festivalGold : i % 3 === 1 ? JP_PALETTE.flashWhite : accentColor;
+        ctx.fillRect(x, y0, i % 4 === 0 ? 2 : 1, Math.min(height - y0, len));
+      }
+      ctx.globalAlpha = 1;
       return;
     }
 
@@ -119,7 +168,7 @@ export const AnimeTransitionWipe: React.FC<AnimeTransitionWipeProps> = ({
         height,
         pointerEvents: "none",
         imageRendering: "pixelated",
-        zIndex: 28,
+        zIndex: 18,
       }}
     />
   );

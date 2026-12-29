@@ -440,10 +440,13 @@ def main() -> int:
     ep_slug = str(data.get("ep", script_path.parent.name))
     ep_num = _parse_ep_num(ep_slug)
     is_ep05_plus = ep_num is not None and ep_num >= 5
+    is_ep06_plus = ep_num is not None and ep_num >= 6
 
-    # v4.1 format_version gate (strict error on ep05+, skip on legacy ep01-ep04)
+    # v4.1/v4.2 format_version gates (ep05+: >=4.1, ep06+: >=4.2; legacy ep01-ep04 untouched)
     ver = _parse_ver_tuple(str(data.get("format_version", "")))
-    if is_ep05_plus and (ver is None or ver < (4, 1)):
+    if is_ep06_plus and (ver is None or ver < (4, 2)):
+        fails.append(f"{ep_slug}: format_version must be >= '4.2' for ep06+ (got '{data.get('format_version', '')}')")
+    elif is_ep05_plus and (ver is None or ver < (4, 1)):
         fails.append(f"{ep_slug}: format_version must be >= '4.1' for ep05+ (got '{data.get('format_version', '')}')")
 
     req_keys = ("ep", "title", "duration", "fps", "beats", "upload") if v3_mode else ("ep", "title", "duration", "fps", "beats", "sfx", "upload")
@@ -455,6 +458,8 @@ def main() -> int:
     if not isinstance(duration, (int, float)) or duration <= 0:
         fails.append(f"Invalid duration: {duration}")
         duration = 0.0
+    elif is_ep06_plus and not (20.0 <= float(duration) <= 26.0):
+        fails.append(f"{ep_slug}: v4.2 ep06+ runtime must be 20.0–26.0s (target 21–24s; got {duration}s)")
 
     validate_colors(data, "root", fails)
     allow_terms = set(data.get("allow_terms", []))
@@ -546,6 +551,35 @@ def main() -> int:
         if not has_anchor:
             fails.append(f"{ep_slug}: ep05+ requires a Saves 'scale_anchor' in script.json or upload.md")
 
+    # v4.2 anime visual variety gate (strictly ep06+ only — ep04/ep05 unaffected)
+    if is_ep06_plus:
+        backdrops = {
+            str(b.get("backdrop", "")).strip()
+            for b in (beats if isinstance(beats, list) else [])
+            if str(b.get("backdrop", "")).strip()
+        }
+        if len(backdrops) < 3:
+            # Also check composition TSX for AnimeBackdrop2D / backdrop moods when scaffolded
+            comp_id = data.get("composition_id")
+            tsx_moods: set[str] = set()
+            if comp_id:
+                cand = ROOT / "engine" / "src" / "v3" / f"{comp_id}.tsx"
+                if cand.is_file():
+                    tsx_txt = cand.read_text(encoding="utf-8", errors="replace")
+                    tsx_moods = set(
+                        re.findall(
+                            r"\b(sunburstPop|shoujoSparkle|screentoneHalftone|speedStripes|shockLightning|bioCutaway)\b",
+                            tsx_txt,
+                        )
+                    )
+            if len(backdrops | tsx_moods) < 3:
+                fails.append(
+                    f"{ep_slug}: v4.2 ep06+ requires >= 3 distinct anime backdrop moods (found {sorted(backdrops | tsx_moods)})"
+                )
+        cameras = [str(b.get("camera", "")).strip() for b in (beats if isinstance(beats, list) else []) if str(b.get("camera", "")).strip()]
+        if not cameras:
+            warns.append(f"{ep_slug}: v4.2 recommends declaring 'camera' framing presets on beats (e.g. offCenterL, mcu, panLR, zoomPunch)")
+
     check_tsx_hygiene(data.get("composition_id"), v3_mode, fails)
     audit_logs: list[str] = []
     audit_logs.extend(check_cover_dims(script_path, ep_slug, args.cover, fails))
@@ -554,7 +588,7 @@ def main() -> int:
     if args.mp4:
         audit_logs.extend(check_mp4_gate(Path(args.mp4), int(data.get("fps", 24 if v3_mode else 30)), fails, warns))
 
-    mode_lbl = "v4.1/v3.x" if v3_mode else "legacy-v2.x"
+    mode_lbl = "v4.2" if is_ep06_plus else ("v4.1/v3.x" if v3_mode else "legacy-v2.x")
     print(f"=== VALIDATE ({mode_lbl}): {script_path.relative_to(ROOT) if script_path.is_relative_to(ROOT) else script_path} ===")
     for line in audit_logs:
         print(line)

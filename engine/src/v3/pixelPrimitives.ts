@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { continueRender, delayRender, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { JP_PALETTE, SAFE_ZONES } from "./jpPalette";
+import { MangaSfxSize, MangaSfxStamp } from "./MangaSfxStamp";
 
 /** Shared 4x4 Bayer ordered dithering matrix (integer pixel-snapped). */
 export const BAYER4: readonly (readonly number[])[] = [
@@ -205,7 +206,7 @@ export const PixelEmote: React.FC<PixelEmoteProps> = ({ id, x, y, px = 2 }) => {
 
   return React.createElement(
     "div",
-    { style: { position: "absolute", left: cx, top: cy, pointerEvents: "none", zIndex: 24 } },
+    { style: { position: "absolute", left: cx, top: cy, pointerEvents: "none", zIndex: 25 } },
     outlines,
     pixels
   );
@@ -220,7 +221,7 @@ export interface KatakanaStampProps {
   fontSize?: number;
 }
 
-/** Katakana SFX stamp clamped strictly inside v4.1 safe accent zones (x: 18..224, y: 65..145). */
+/** Legacy Katakana SFX stamp clamped strictly inside v4.1 safe accent zones (kept for Ep 04/05 compat). */
 export const KatakanaStamp: React.FC<KatakanaStampProps> = ({
   text,
   x,
@@ -243,7 +244,7 @@ export const KatakanaStamp: React.FC<KatakanaStampProps> = ({
         position: "absolute",
         left: cx,
         top: cy,
-        fontFamily: "'Meiryo', 'Yu Gothic', 'MS Gothic', sans-serif",
+        fontFamily: "'Noto Sans CJK JP', 'Meiryo', 'Yu Gothic', 'MS Gothic', sans-serif",
         fontWeight: 900,
         fontSize: fs,
         lineHeight: 1,
@@ -289,34 +290,42 @@ export interface AnimeCaptionProps {
   y?: number;
   baseSize?: number;
   skipPopOnFrame0?: boolean;
+  /** v4.2 adaptive polarity: "darkBg" (white + dark outline) or "brightBg" (ink on cream comic ribbon). */
+  polarity?: "darkBg" | "brightBg";
+  /** Optional subtle borderless gradient scrim behind darkBg captions. */
+  scrim?: boolean;
   emote?: EmoteId;
   emotePos?: [number, number];
   sfxStamp?: string;
   sfxColor?: string;
   sfxPos?: [number, number];
   sfxOpacity?: number;
+  /** Optional v4.2 size upgrade ("sm"|"md"|"lg"|"titan") using MangaSfxStamp instead of legacy 10px. */
+  sfxSize?: MangaSfxSize;
 }
 
 const OUTLINE_OFFSETS: readonly (readonly [number, number])[] = [
-  [-1, 0],
-  [1, 0],
-  [0, -1],
-  [0, 1],
-  [1, 2],
+  [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [1, 2],
+];
+const BRIGHT_OUTLINE: readonly (readonly [number, number])[] = [
+  [-1, 0], [1, 0], [0, -1], [0, 1],
 ];
 
-/** Plain-English Silkscreen-Bold caption with integer squash-stretch pop-in (v4.1 safe zone). */
+/** Plain-English Silkscreen-Bold caption with integer squash-stretch pop-in & v4.2 polarity. */
 export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
   lines,
   y = 72,
   baseSize = 13,
   skipPopOnFrame0 = false,
+  polarity = "darkBg",
+  scrim = false,
   emote,
   emotePos,
   sfxStamp,
   sfxColor = JP_PALETTE.festivalGold,
   sfxPos,
-  sfxOpacity = 0.88,
+  sfxOpacity = 0.92,
+  sfxSize,
 }) => {
   const f = useCurrentFrame();
   const [loaded, setLoaded] = useState(false);
@@ -336,11 +345,13 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
 
   if (!loaded) return null;
 
+  const isBright = polarity === "brightBg";
   const fs = getSquashStretchFontSize(f, baseSize, skipPopOnFrame0);
   const dy = getSquashStretchDy(f, skipPopOnFrame0);
   const clampedY = Math.round(Math.max(SAFE_ZONES.captionYMin, Math.min(118, y + dy)));
+  const offsets = isBright ? BRIGHT_OUTLINE : OUTLINE_OFFSETS;
 
-  const renderLines = (forceInk: boolean) =>
+  const renderLines = (forceOutline: boolean) =>
     React.createElement(
       "div",
       {
@@ -360,7 +371,14 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
           segs.map((seg, si) =>
             React.createElement(
               "span",
-              { key: si, style: { color: forceInk ? JP_PALETTE.ink : seg.color ?? JP_PALETTE.crispWhite } },
+              {
+                key: si,
+                style: {
+                  color: forceOutline
+                    ? isBright ? JP_PALETTE.flashWhite : JP_PALETTE.ink
+                    : seg.color ?? (isBright ? JP_PALETTE.ink : JP_PALETTE.crispWhite),
+                },
+              },
               seg.text
             )
           )
@@ -368,19 +386,10 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
       )
     );
 
-  const captionBox = React.createElement(
+  const boxInner = React.createElement(
     "div",
-    {
-      style: {
-        position: "absolute",
-        left: SAFE_ZONES.captionXMin,
-        top: clampedY,
-        width: SAFE_ZONES.captionXMax - SAFE_ZONES.captionXMin,
-        pointerEvents: "none",
-        zIndex: 22,
-      },
-    },
-    OUTLINE_OFFSETS.map(([ox, oy], idx) =>
+    { style: { position: "relative", width: "100%" } },
+    offsets.map(([ox, oy], idx) =>
       React.createElement(
         "div",
         {
@@ -394,20 +403,69 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
     React.createElement("div", { style: { position: "relative", width: "100%" } }, renderLines(false))
   );
 
+  const captionBox = React.createElement(
+    "div",
+    {
+      style: {
+        position: "absolute",
+        left: SAFE_ZONES.captionXMin,
+        top: clampedY,
+        width: SAFE_ZONES.captionXMax - SAFE_ZONES.captionXMin,
+        padding: isBright ? "3px 4px" : 0,
+        backgroundColor: isBright ? "rgba(255, 249, 230, 0.94)" : "transparent",
+        border: isBright ? `2px solid ${JP_PALETTE.ink}` : "none",
+        boxShadow: isBright ? `2px 2px 0 ${JP_PALETTE.ink}` : "none",
+        boxSizing: "border-box",
+        pointerEvents: "none",
+        zIndex: 26,
+      },
+    },
+    boxInner
+  );
+
+  const scrimEl =
+    scrim && !isBright
+      ? React.createElement("div", {
+          style: {
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: 270,
+            height: 148,
+            background: "linear-gradient(to bottom, rgba(18,16,43,0.82) 0%, rgba(18,16,43,0.72) 68%, rgba(18,16,43,0) 100%)",
+            pointerEvents: "none",
+            zIndex: 14,
+          },
+        })
+      : null;
+
+  const sfxEl =
+    sfxStamp && sfxPos
+      ? sfxSize
+        ? React.createElement(MangaSfxStamp, {
+            text: sfxStamp,
+            x: sfxPos[0],
+            y: sfxPos[1],
+            size: sfxSize,
+            color: sfxColor,
+            opacity: sfxOpacity,
+          })
+        : React.createElement(KatakanaStamp, {
+            text: sfxStamp,
+            x: sfxPos[0],
+            y: sfxPos[1],
+            color: sfxColor,
+            opacity: sfxOpacity,
+          })
+      : null;
+
   return React.createElement(
     React.Fragment,
     null,
+    scrimEl,
     captionBox,
     emote && emotePos ? React.createElement(PixelEmote, { id: emote, x: emotePos[0], y: emotePos[1], px: 2 }) : null,
-    sfxStamp && sfxPos
-      ? React.createElement(KatakanaStamp, {
-          text: sfxStamp,
-          x: sfxPos[0],
-          y: sfxPos[1],
-          color: sfxColor,
-          opacity: sfxOpacity,
-        })
-      : null
+    sfxEl
   );
 };
 
@@ -433,6 +491,86 @@ export const FlowSeq: React.FC<FlowSeqProps> = ({ basePath, folder, count, punch
   });
 };
 
+export interface BayerCrossDitherLoopProps {
+  durationFrames: number;
+  fromSrc: string;
+  toSrc: string;
+  ditherFrames?: number;
+}
+
+/** Fast 6f 4x4 Bayer cross-dither directly from final pose to exact f000 loop image (zero black void). */
+export const BayerCrossDitherLoop: React.FC<BayerCrossDitherLoopProps> = ({
+  fromSrc,
+  toSrc,
+  ditherFrames = 6,
+}) => {
+  const frame = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [fromImg, setFromImg] = useState<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const h = delayRender("Load final frame for BayerCrossDitherLoop");
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      setFromImg(img);
+      continueRender(h);
+    };
+    img.onerror = () => continueRender(h);
+    img.src = staticFile(fromSrc);
+  }, [fromSrc]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, width, height);
+    if (!fromImg || frame >= ditherFrames) return;
+    ctx.drawImage(fromImg, 0, 0, width, height);
+    const progress = (frame + 1) / (ditherFrames + 1);
+    const blk = 2;
+    for (let y = 0; y < height; y += blk) {
+      const bRow = BAYER4[(y >> 1) & 3];
+      for (let x = 0; x < width; x += blk) {
+        if (progress >= (bRow[(x >> 1) & 3] + 0.5) / 16) {
+          ctx.clearRect(x, y, blk, blk);
+        }
+      }
+    }
+  }, [frame, fromImg, width, height, ditherFrames]);
+
+  return React.createElement(
+    "div",
+    {
+      style: {
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width,
+        height,
+        overflow: "hidden",
+        backgroundColor: JP_PALETTE.indigoDeep,
+      },
+    },
+    React.createElement(Img, {
+      src: staticFile(toSrc),
+      style: { position: "absolute", left: 0, top: 0, width, height, imageRendering: "pixelated" },
+    }),
+    frame < ditherFrames
+      ? React.createElement("canvas", {
+          ref: canvasRef,
+          width,
+          height,
+          style: { position: "absolute", left: 0, top: 0, width, height, imageRendering: "pixelated" },
+        })
+      : null
+  );
+};
+
 export interface BayerIrisLoopProps {
   durationFrames: number;
   fromSrc: string;
@@ -442,7 +580,7 @@ export interface BayerIrisLoopProps {
   closeFrames?: number;
 }
 
-/** Seamless 4x4 Bayer iris closing from last shot onto exact Frame-0 loop image. */
+/** Legacy 4x4 Bayer iris closing from last shot onto exact Frame-0 loop image. */
 export const BayerIrisLoop: React.FC<BayerIrisLoopProps> = ({
   durationFrames,
   fromSrc,

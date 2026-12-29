@@ -1,11 +1,21 @@
 import React from "react";
 import { AbsoluteFill, Img, Sequence, staticFile } from "remotion";
 import { AmbientBioParticles2D } from "./AmbientBioParticles2D";
+import { AnimeBackdrop2D, AnimeBackdropMood } from "./AnimeBackdrop2D";
+import { AnimeCamera2D, AnimeCameraPreset } from "./AnimeCamera2D";
 import { AnimeTransitionWipe, AnimeWipeMode } from "./AnimeTransitionWipe";
 import { JP_PALETTE } from "./jpPalette";
+import { MangaSfxSize, MangaSfxStamp } from "./MangaSfxStamp";
 import { ImpactVariant, PixelImpactFrame } from "./PixelImpactFrame";
 import { PixelPillCallout } from "./PixelPillCallout";
-import { AnimeCaption, BayerIrisLoop, CaptionSegment, EmoteId, FlowSeq } from "./pixelPrimitives";
+import {
+  AnimeCaption,
+  BayerCrossDitherLoop,
+  BayerIrisLoop,
+  CaptionSegment,
+  EmoteId,
+  FlowSeq,
+} from "./pixelPrimitives";
 
 export interface ShotWipeSpec {
   mode?: AnimeWipeMode;
@@ -23,6 +33,37 @@ export interface ShotImpactSpec {
   captionScrim?: boolean;
 }
 
+export interface ShotBackdropSpec {
+  mood: AnimeBackdropMood;
+  colorA?: string;
+  colorB?: string;
+  accent?: string;
+  centerX?: number;
+  centerY?: number;
+  seed?: number;
+}
+
+export interface ShotCameraSpec {
+  preset: AnimeCameraPreset;
+  punchAt?: number;
+  shakePx?: number;
+}
+
+export interface EpisodeMangaSfxSpec {
+  startFrame: number;
+  durationFrames: number;
+  text: string;
+  x: number;
+  y: number;
+  size?: MangaSfxSize;
+  color?: string;
+  rimColor?: string;
+  stepX?: number;
+  stepY?: number;
+  jitter?: 0 | 1 | 2;
+  slamIn?: boolean;
+}
+
 export interface EpisodeShotSpec {
   id: string;
   startFrame: number;
@@ -33,7 +74,13 @@ export interface EpisodeShotSpec {
   frameCount?: number;
   /** Optional static 270x480 PNG under engine/public/ instead of an image sequence. */
   staticSrc?: string;
+  /** Optional custom React node (used by smoke tests or procedural Canvas 2D anime plates). */
+  customNode?: React.ReactNode;
   punchFromFrame?: number;
+  /** v4.2 dynamic emotional anime backdrop behind artwork. */
+  backdrop?: ShotBackdropSpec;
+  /** v4.2 integer pixel-snapped camera framing/movement preset. */
+  camera?: ShotCameraSpec;
   wipeIn?: ShotWipeSpec;
   impact?: ShotImpactSpec;
 }
@@ -45,12 +92,15 @@ export interface EpisodeCaptionSpec {
   y?: number;
   baseSize?: number;
   skipPopOnFrame0?: boolean;
+  polarity?: "darkBg" | "brightBg";
+  scrim?: boolean;
   emote?: EmoteId;
   emotePos?: [number, number];
   sfxStamp?: string;
   sfxColor?: string;
   sfxPos?: [number, number];
   sfxOpacity?: number;
+  sfxSize?: MangaSfxSize;
 }
 
 export interface EpisodeCalloutSpec {
@@ -81,6 +131,9 @@ export interface EpisodeLoopSpec {
   durationFrames: number;
   fromSrc: string;
   toSrc: string;
+  /** "bayerCrossDither" (v4.2 default, zero black void) or legacy "iris". */
+  mode?: "bayerCrossDither" | "iris";
+  ditherFrames?: number;
   centerX?: number;
   centerY?: number;
   closeFrames?: number;
@@ -89,6 +142,7 @@ export interface EpisodeLoopSpec {
 export interface PixelEpisodeShellProps {
   shots: EpisodeShotSpec[];
   captions: EpisodeCaptionSpec[];
+  mangaSfx?: EpisodeMangaSfxSpec[];
   callouts?: EpisodeCalloutSpec[];
   particles?: EpisodeParticlesSpec;
   loop?: EpisodeLoopSpec;
@@ -96,21 +150,25 @@ export interface PixelEpisodeShellProps {
 }
 
 /**
- * Reusable declarative v4.1 episode shell (Canvas 2D only, zero WebGL, zero HUD clutter).
- * Episodes (Ep 05+) pass concise shot/caption/callout specs instead of duplicating 500+ lines.
+ * Reusable declarative v4.2 True Anime episode shell (Canvas 2D only, zero WebGL).
+ * Backward-compatible with v4.1 specs while supporting dynamic backdrops, camera framing,
+ * adaptive caption polarity, giant stepped Katakana SFX, and Bayer cross-dither loops.
  */
 export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
   shots,
   captions,
+  mangaSfx = [],
   callouts = [],
   particles,
   loop,
-  backgroundColor = JP_PALETTE.ink,
+  backgroundColor = JP_PALETTE.indigoDeep,
 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor, overflow: "hidden", imageRendering: "pixelated" }}>
       {shots.map((shot) => {
-        const media = shot.staticSrc ? (
+        const rawMedia = shot.customNode ? (
+          shot.customNode
+        ) : shot.staticSrc ? (
           <Img
             src={staticFile(shot.staticSrc)}
             style={{ position: "absolute", left: 0, top: 0, width: 270, height: 480, imageRendering: "pixelated" }}
@@ -124,6 +182,19 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
           />
         );
 
+        const framedMedia = shot.camera ? (
+          <AnimeCamera2D
+            preset={shot.camera.preset}
+            durationFrames={shot.durationFrames}
+            punchAt={shot.camera.punchAt ?? 0}
+            shakePx={shot.camera.shakePx ?? 3}
+          >
+            {rawMedia}
+          </AnimeCamera2D>
+        ) : (
+          rawMedia
+        );
+
         const body = shot.impact ? (
           <PixelImpactFrame
             triggerFrame={shot.impact.triggerFrame ?? 0}
@@ -133,15 +204,28 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
             decayFrames={shot.impact.decayFrames ?? 8}
             captionScrim={shot.impact.captionScrim ?? true}
           >
-            {media}
+            {framedMedia}
           </PixelImpactFrame>
         ) : (
-          media
+          framedMedia
         );
 
         return (
           <Sequence key={shot.id} from={shot.startFrame} durationInFrames={shot.durationFrames}>
-            {body}
+            {shot.backdrop ? (
+              <AnimeBackdrop2D
+                mood={shot.backdrop.mood}
+                colorA={shot.backdrop.colorA}
+                colorB={shot.backdrop.colorB}
+                accent={shot.backdrop.accent}
+                centerX={shot.backdrop.centerX}
+                centerY={shot.backdrop.centerY}
+                seed={shot.backdrop.seed}
+              />
+            ) : null}
+            <div style={{ position: "absolute", left: 0, top: 0, width: 270, height: 480, zIndex: 4 }}>
+              {body}
+            </div>
             {shot.wipeIn ? (
               <AnimeTransitionWipe
                 mode={shot.wipeIn.mode ?? "mangaDiagonal"}
@@ -169,14 +253,23 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
 
       {loop ? (
         <Sequence from={loop.startFrame} durationInFrames={loop.durationFrames}>
-          <BayerIrisLoop
-            durationFrames={loop.durationFrames}
-            fromSrc={loop.fromSrc}
-            toSrc={loop.toSrc}
-            centerX={loop.centerX}
-            centerY={loop.centerY}
-            closeFrames={loop.closeFrames}
-          />
+          {loop.mode === "iris" ? (
+            <BayerIrisLoop
+              durationFrames={loop.durationFrames}
+              fromSrc={loop.fromSrc}
+              toSrc={loop.toSrc}
+              centerX={loop.centerX}
+              centerY={loop.centerY}
+              closeFrames={loop.closeFrames}
+            />
+          ) : (
+            <BayerCrossDitherLoop
+              durationFrames={loop.durationFrames}
+              fromSrc={loop.fromSrc}
+              toSrc={loop.toSrc}
+              ditherFrames={loop.ditherFrames ?? 6}
+            />
+          )}
         </Sequence>
       ) : null}
 
@@ -194,6 +287,23 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
         </Sequence>
       ))}
 
+      {mangaSfx.map((s, idx) => (
+        <Sequence key={`msfx-${idx}-${s.text}`} from={s.startFrame} durationInFrames={s.durationFrames}>
+          <MangaSfxStamp
+            text={s.text}
+            x={s.x}
+            y={s.y}
+            size={s.size ?? "lg"}
+            color={s.color}
+            rimColor={s.rimColor}
+            stepX={s.stepX}
+            stepY={s.stepY}
+            jitter={s.jitter ?? 1}
+            slamIn={s.slamIn ?? true}
+          />
+        </Sequence>
+      ))}
+
       {captions.map((cap, idx) => (
         <Sequence key={`cap-${idx}`} from={cap.startFrame} durationInFrames={cap.durationFrames}>
           <AnimeCaption
@@ -201,12 +311,15 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
             y={cap.y}
             baseSize={cap.baseSize}
             skipPopOnFrame0={cap.skipPopOnFrame0 ?? cap.startFrame === 0}
+            polarity={cap.polarity ?? "darkBg"}
+            scrim={cap.scrim ?? false}
             emote={cap.emote}
             emotePos={cap.emotePos}
             sfxStamp={cap.sfxStamp}
             sfxColor={cap.sfxColor}
             sfxPos={cap.sfxPos}
             sfxOpacity={cap.sfxOpacity}
+            sfxSize={cap.sfxSize}
           />
         </Sequence>
       ))}

@@ -6,6 +6,7 @@
   "native_resolution": [270, 480],
   "fps": 24,
   "duration": 15.0,
+  "scale_anchor": "~99% odorless gas vs <1% sulfur compounds (PMID 9771412 / 40874065)",
   "audio": {
     "bg_music": "synth_audio_58.27hz_drone_pad",
     "drone_level_db": -16.0,

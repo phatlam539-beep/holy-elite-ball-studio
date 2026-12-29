@@ -408,7 +408,7 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
       <Sequence from={s1Start} durationInFrames={34}>
         <AnimeCaption
           lines={[[{ text: "WHY YOUR" }], [{ text: "OWN FARTS", color: JP_PALETTE.festivalGold }]]}
-          y={72}
+          y={74}
           baseSize={13}
           skipPopOnFrame0={true}
           emote="pixel_sweat_drop"
@@ -420,15 +420,28 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
         />
       </Sequence>
       <Sequence from={s1Start + 34} durationInFrames={s1Frames - 34}>
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: 270,
+            height: 138,
+            background:
+              "linear-gradient(to bottom, rgba(18,16,43,0.58) 0%, rgba(18,16,43,0.50) 72%, rgba(18,16,43,0) 100%)",
+            pointerEvents: "none",
+            zIndex: 14,
+          }}
+        />
         <AnimeCaption
           lines={[[{ text: "SMELL" }], [{ text: "KINDA GOOD", color: JP_PALETTE.sakuraPink }]]}
-          y={72}
+          y={74}
           baseSize={13}
           emote="pixel_sparkle_star"
-          emotePos={[18, 98]}
+          emotePos={[18, 102]}
           sfxStamp="キラッ"
           sfxColor={JP_PALETTE.festivalGold}
-          sfxPos={[174, 102]}
+          sfxPos={[174, 104]}
           sfxOpacity={0.95}
         />
       </Sequence>
@@ -449,30 +462,30 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
         <AnimeTransitionWipe mode="mangaDiagonal" durationFrames={8} color={JP_PALETTE.indigoDeep} accentColor={JP_PALETTE.sakuraPink} />
       </Sequence>
       <Sequence from={s2Start + 8} durationInFrames={32}>
-        <PixelPillCallout label="99% ODORLESS" x={20} y={208} targetX={168} targetY={252} accentColor={JP_PALETTE.electricCyan} />
+        <PixelPillCallout label="99% ODORLESS" x={20} y={206} targetX={162} targetY={232} accentColor={JP_PALETTE.electricCyan} />
       </Sequence>
       <Sequence from={s2Start + 40} durationInFrames={34}>
-        <PixelPillCallout label="<1% SULFUR" x={20} y={294} targetX={148} targetY={326} accentColor={JP_PALETTE.festivalGold} />
+        <PixelPillCallout label="<1% SULFUR" x={20} y={248} targetX={176} targetY={382} accentColor={JP_PALETTE.festivalGold} />
       </Sequence>
       <Sequence from={s2Start} durationInFrames={38}>
         <AnimeCaption
           lines={[[{ text: "99% HAS" }], [{ text: "ZERO SMELL.", color: JP_PALETTE.electricCyan }]]}
-          y={72}
+          y={74}
           baseSize={13}
           emote="pixel_sparkle_star"
-          emotePos={[18, 98]}
+          emotePos={[18, 100]}
         />
       </Sequence>
       <Sequence from={s2Start + 38} durationInFrames={s2Frames - 38}>
         <AnimeCaption
           lines={[[{ text: "ONLY " }, { text: "1% IS", color: JP_PALETTE.festivalGold }], [{ text: "STINKY.", color: JP_PALETTE.festivalGold }]]}
-          y={72}
+          y={74}
           baseSize={13}
           emote="pixel_lightning_mini"
-          emotePos={[18, 98]}
+          emotePos={[18, 100]}
           sfxStamp="ビビッ"
           sfxColor={JP_PALETTE.electricCyan}
-          sfxPos={[174, 102]}
+          sfxPos={[174, 104]}
           sfxOpacity={0.92}
         />
       </Sequence>
@@ -493,40 +506,40 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
         <AnimeTransitionWipe mode="shutterFlash" durationFrames={4} color={JP_PALETTE.indigoDeep} accentColor={JP_PALETTE.festivalGold} />
       </Sequence>
       <Sequence from={s3Start + 7} durationInFrames={70}>
-        <PixelPillCallout label="SAFE FILTER" x={20} y={204} targetX={152} targetY={228} accentColor={JP_PALETTE.matchaMint} />
+        <PixelPillCallout label="SAFE FILTER" x={20} y={156} targetX={132} targetY={236} accentColor={JP_PALETTE.matchaMint} />
       </Sequence>
       <Sequence from={s3Start + 38} durationInFrames={39}>
-        <PixelPillCallout label="ALARM OFF" x={20} y={322} targetX={148} targetY={308} accentColor={JP_PALETTE.sakuraPink} />
+        <PixelPillCallout label="ALARM OFF" x={20} y={336} targetX={152} targetY={288} accentColor={JP_PALETTE.sakuraPink} />
       </Sequence>
       <Sequence from={s3Start} durationInFrames={41}>
         <AnimeCaption
           lines={[[{ text: "YOUR BRAIN", color: JP_PALETTE.sakuraPink }], [{ text: "KNOWS" }]]}
-          y={68}
+          y={74}
           baseSize={12}
           emote="pixel_cute_heart_soft"
-          emotePos={[18, 94]}
+          emotePos={[18, 98]}
         />
       </Sequence>
       <Sequence from={s3Start + 41} durationInFrames={s3Frames - 41}>
         <AnimeCaption
           lines={[[{ text: "YOUR" }], [{ text: "OWN SCENT.", color: JP_PALETTE.matchaMint }]]}
-          y={68}
+          y={74}
           baseSize={12}
           emote="pixel_music_note_sparkle"
-          emotePos={[18, 94]}
+          emotePos={[18, 98]}
           sfxStamp="ふわ〜"
           sfxColor={JP_PALETTE.electricCyan}
-          sfxPos={[174, 102]}
+          sfxPos={[174, 104]}
           sfxOpacity={0.9}
         />
       </Sequence>
 
-      {/* ==================== SHOT 4 (9.40 - 13.50s, 98f): Friend stink wave -> anime shock + pixel ghost ==================== */}
+      {/* ==================== SHOT 4 (9.42 - 13.50s, 98f): Friend stink wave -> anime shock + pixel ghost ==================== */}
       <Sequence from={s4Start} durationInFrames={s4Frames}>
         <PixelImpactFrame
-          triggerFrame={48}
+          triggerFrame={28}
           centerX={135}
-          centerY={280}
+          centerY={260}
           variant="vermilionGold"
           decayFrames={8}
           ceilingY={SAFE_ZONES.fxCeilingY}
@@ -535,10 +548,10 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
           <FlowSeq folder="shot4" count={s4Frames} />
         </PixelImpactFrame>
       </Sequence>
-      <Sequence from={s4Start} durationInFrames={48}>
+      <Sequence from={s4Start} durationInFrames={28}>
         <AnimeCaption
           lines={[[{ text: "FRIEND'S", color: JP_PALETTE.matchaMint }], [{ text: "FART?" }]]}
-          y={72}
+          y={74}
           baseSize={13}
           emote="pixel_exclamation_double"
           emotePos={[18, 98]}
@@ -548,16 +561,16 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
           sfxOpacity={0.92}
         />
       </Sequence>
-      <Sequence from={s4Start + 48} durationInFrames={s4Frames - 48}>
+      <Sequence from={s4Start + 28} durationInFrames={s4Frames - 28}>
         <AnimeCaption
           lines={[[{ text: "INSTANT" }], [{ text: "DANGER ALARM!", color: JP_PALETTE.vermilionCoral }]]}
-          y={68}
+          y={104}
           baseSize={12}
           emote="pixel_anger_vein"
-          emotePos={[18, 94]}
+          emotePos={[18, 76]}
           sfxStamp="ガーン!!"
           sfxColor={JP_PALETTE.vermilionCoral}
-          sfxPos={[166, 98]}
+          sfxPos={[168, 76]}
           sfxOpacity={0.98}
         />
       </Sequence>
@@ -569,7 +582,7 @@ export const Ep05OwnFartSmellGood: React.FC = () => {
       <Sequence from={s5Start} durationInFrames={24}>
         <AnimeCaption
           lines={[[{ text: "SAME GAS." }], [{ text: "DIFFERENT BRAIN.", color: JP_PALETTE.electricCyan }]]}
-          y={72}
+          y={74}
           baseSize={12}
         />
       </Sequence>

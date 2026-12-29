@@ -266,31 +266,31 @@ def main() -> int:
     # Shot 3 (6.0 - 9.4s): shutter chime + soft breathing/air wash (music-box chord at 6.00s in bed)
     sa._place(bed, cue_manga_whoosh(dur_s=0.22, seed=41), start_s=5.96, gain=0.45)
 
-    # Shot 4 (9.4 - 13.5s): spring-boing sniff anticipation + 11.40s scratch + taiko DON + ghost whistle
-    sa._place(bed, cue_spring_boing(dur_s=0.44), start_s=10.88, gain=0.66)
-    sa._place(bed, cue_sniff_short(dur_s=0.20, pitch_scale=1.18, seed=66), start_s=11.12, gain=0.74)
+    # Shot 4 (9.42 - 13.50s): spring-boing sniff anticipation + 10.58s exact impact scratch + taiko DON + ghost whistle
+    sa._place(bed, cue_spring_boing(dur_s=0.40), start_s=10.10, gain=0.66)
+    sa._place(bed, cue_sniff_short(dur_s=0.20, pitch_scale=1.18, seed=66), start_s=10.30, gain=0.74)
     # Brief 0.08s dip before DON while keeping subtle floor so zero < -35 dB dead-air > 0.2s
-    i0, i1 = int(11.32 * SR), int(11.40 * SR)
+    i0, i1 = int(10.50 * SR), int(10.58 * SR)
     bed[i0:i1] *= 0.25
-    sa._place(bed, cue_scratch_taiko_ghost(dur_s=1.65, seed=77), start_s=11.40, gain=0.90)
-    apply_lp_segment(bed, t0=11.75, t1=13.38, cutoff_hz=1100.0)
+    sa._place(bed, cue_scratch_taiko_ghost(dur_s=1.85, seed=77), start_s=10.58, gain=0.90)
+    apply_lp_segment(bed, t0=11.00, t1=13.38, cutoff_hz=1100.0)
 
     # Smooth 0.06s tail taper only (avoid killing bed floor at loop seam)
     synth_wav = work / "ep05_synth_bed.wav"
     sf.write(str(synth_wav), sa.soft_limit(bed), SR, subtype="PCM_16")
 
-    # Optional trimmed/speed-matched Flow native foley
+    # Optional trimmed/speed-matched Flow native foley (aligned to exact Ep 05 video trims)
     foley_paths: list[Path] = []
     if not args.synth_only:
         foley_specs = [
             ("f1", raw / "ep05_shot1_jay_own_scent_bliss.mp4",
-             "atrim=0.00:3.50,asetpts=PTS-STARTPTS,atempo=1.25,highpass=f=150,lowpass=f=3600,volume=-7dB,afade=t=out:st=2.55:d=0.25,apad=pad_dur=13,atrim=0:15.000"),
+             "atrim=0.00:4.65,asetpts=PTS-STARTPTS,atempo=1.6657,highpass=f=150,lowpass=f=3600,volume=-7dB,afade=t=out:st=2.55:d=0.24,apad=pad_dur=13,atrim=0:15.000"),
             ("f2", raw / "ep05_shot2_99_vs_1_percent_gas.mp4",
-             "atrim=0.00:3.84,asetpts=PTS-STARTPTS,atempo=1.20,highpass=f=140,lowpass=f=3400,volume=-9dB,afade=t=in:st=0:d=0.06,afade=t=out:st=2.95:d=0.25,adelay=2800|2800,apad=pad_dur=10,atrim=0:15.000"),
+             "atrim=1.30:6.50,asetpts=PTS-STARTPTS,atempo=1.6208,highpass=f=140,lowpass=f=3400,volume=-9dB,afade=t=in:st=0:d=0.06,afade=t=out:st=2.95:d=0.25,adelay=2792|2792,apad=pad_dur=10,atrim=0:15.000"),
             ("f3", raw / "ep05_shot3_brain_familiar_filter.mp4",
-             "atrim=0.00:4.08,asetpts=PTS-STARTPTS,atempo=1.20,highpass=f=140,lowpass=f=3200,volume=-9dB,afade=t=in:st=0:d=0.06,afade=t=out:st=3.15:d=0.25,adelay=6000|6000,apad=pad_dur=7,atrim=0:15.000"),
-            ("f4", raw / "ep05_shot4_friend_fart_anime_shock.mp4",
-             "atrim=0.00:4.715,asetpts=PTS-STARTPTS,atempo=1.15,highpass=f=120,lowpass=f=3400,volume=-7dB,afade=t=in:st=0:d=0.05,afade=t=out:st=3.85:d=0.25,adelay=9400|9400,apad=pad_dur=3,atrim=0:15.000"),
+             "atrim=0.00:5.80,asetpts=PTS-STARTPTS,atempo=1.6976,highpass=f=140,lowpass=f=3200,volume=-9dB,afade=t=in:st=0:d=0.06,afade=t=out:st=3.15:d=0.25,adelay=6000|6000,apad=pad_dur=7,atrim=0:15.000"),
+            ("f4b", raw / "ep05_shot4_friend_fart_anime_shock.mp4",
+             "atrim=1.85:6.15,asetpts=PTS-STARTPTS,atempo=1.4743,highpass=f=120,lowpass=f=3400,volume=-7dB,afade=t=in:st=0:d=0.04,afade=t=out:st=2.65:d=0.25,adelay=10583|10583,apad=pad_dur=3,atrim=0:15.000"),
         ]
         for tag, src, af in foley_specs:
             if not src.exists():

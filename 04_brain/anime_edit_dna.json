@@ -1,0 +1,133 @@
+{
+  "schema_version": "4.1",
+  "fps": 24,
+  "native_resolution": [270, 480],
+  "render_constraints": {
+    "engine": "HTML5 Canvas 2D only (ZERO WebGL, ZERO CSS blur, ZERO fractional scale/rotate, ZERO copied art/melodies)",
+    "copyright_hygiene": "All 13 temporary reference videos and transcript files were immediately deleted from tmp/ref_edit/ after numeric extraction."
+  },
+  "corpus_summary": {
+    "video_clips_analyzed": 13,
+    "video_clips_skipped": 0,
+    "transcript_only_analyzed": ["pUGXEnYegdw"],
+    "measured_medians_24fps": {
+      "impact_flash_frames": 2,
+      "impact_flash_range_frames": [1, 2],
+      "graphic_wipe_frames": 4,
+      "graphic_wipe_range_frames": [3, 6],
+      "shake_decay_frames": 3,
+      "shake_decay_range_frames": [2, 4],
+      "comedic_shock_hold_frames": 24,
+      "comedic_shock_hold_range_frames": [15, 49],
+      "audio_transient_to_cut_offset_frames": 0,
+      "audio_lead_window_frames": [-1, 1],
+      "action_eyecatcher_median_shot_frames": 11,
+      "explainer_target_shot_frames": [60, 98]
+    }
+  },
+  "presets": {
+    "impact_cut": {
+      "description": "Full-bleed stark cream/indigo manga impact frame + radial shuchusen speed-lines behind captions + damped integer shake & crop punch-in.",
+      "anticipation_frames": 2,
+      "flash_frames": 1,
+      "invert_frames": 1,
+      "speedline_decay_frames": 5,
+      "total_fx_frames": 6,
+      "shake_px_270x480": [[-3, 2], [3, -2], [-2, 1], [1, -1], [-1, 0]],
+      "punch_in_crop_grow_px": [12, 8, 5, 2, 0],
+      "audio_offset_frames": -1,
+      "z_order": "artwork(0) -> impact_fx_fullbleed(16) -> caption_8dir_outline(26)",
+      "palette": {
+        "flash": "#FFF9E6",
+        "invert_bg": "#12102B",
+        "accent_primary": "#FF4D6D",
+        "accent_secondary": "#3FE8FF"
+      }
+    },
+    "shutter_flash": {
+      "description": "Crisp 2-frame warm cream/gold flash + full-height vertical anime speed-lines + 3-frame vertical settle bounce (ZERO black letterbox bars).",
+      "flash_frames": 2,
+      "flash_alphas": [0.82, 0.34],
+      "vertical_speedline_count": 28,
+      "settle_y_px_270x480": [2, -2, 1],
+      "caption_delay_frames": 2,
+      "audio_offset_frames": 0,
+      "palette": {
+        "frame0": "#FFF9E6",
+        "frame1": "#FFD043",
+        "streaks": ["#FFD043", "#FFF9E6", "#3FE8FF"]
+      }
+    },
+    "invisible_line_wipe": {
+      "description": "Persona 5 inspired 4-frame directional graphic whip wipe (zero empty dark void; previous callouts stay visible right up to cut frame).",
+      "total_frames": 4,
+      "cut_on_local_frame": 2,
+      "pre_cut_frames": 2,
+      "post_cut_frames": 2,
+      "caption_delay_after_cut_frames": 2,
+      "audio_offset_frames": -1,
+      "direction": "right_to_left_into_subject",
+      "edge_style": "stepped_pixel_wave_4px_bands"
+    },
+    "petal_burst_wipe": {
+      "description": "5-frame sakura-petal & white-gold pixel burst whip-cut spanning cleanly across the cut (ZERO empty dark frame; delays next caption 4f).",
+      "total_frames": 5,
+      "cut_on_local_frame": 2,
+      "veil_alphas": [0.22, 0.56, 0.88, 0.48, 0.16],
+      "particle_count": 44,
+      "caption_delay_after_cut_frames": 4,
+      "audio_offset_frames": -1,
+      "palette": {
+        "peak": "#FFF9E6",
+        "petals": ["#FF78B7", "#FFB7DA"],
+        "sparkles": "#FFD043"
+      }
+    },
+    "shock_hold": {
+      "description": "Nichijou / Cells-at-Work comedic freeze-reaction timing: snappy 1-2f impact entry -> crisp deadpan hold -> subtle micro-bob on twos (12fps).",
+      "entry_snap_frames": 2,
+      "recommended_hold_frames_15s_reel": [18, 30],
+      "reference_full_comedy_hold_frames": [15, 49],
+      "emote_bob_cadence_frames": 5,
+      "calm_dialogue_step_frames": 2,
+      "burst_and_wipe_step_frames": 1,
+      "audio_offset_frames": 0
+    },
+    "match_cut_loop": {
+      "description": "Fast 6-frame 4x4 Bayer cross-dither directly from final pose to Shot 1 Frame 0 (ZERO black iris void), holding clean f000 for final 8-10f.",
+      "dither_frames": 6,
+      "bayer_matrix_size": 4,
+      "block_px": 2,
+      "caption_clear_before_end_frames": 10,
+      "target_loop_mae_max": 2.0,
+      "audio_offset_frames": 0
+    }
+  },
+  "manga_sfx_archetypes": {
+    "source_ref": "pUGXEnYegdw (transcript/chapters only)",
+    "stamps": [
+      {"jp": "ドン!!", "romaji": "DON", "use": "Loud impact / taiko drop"},
+      {"jp": "ガーン!!", "romaji": "GAAN", "use": "Comedic devastation / shock"},
+      {"jp": "ゴゴゴ", "romaji": "GOGOGO", "use": "Deep menacing rumble"},
+      {"jp": "ドキッ", "romaji": "DOKI", "use": "Sudden heart-skip / dread"},
+      {"jp": "ピクッ", "romaji": "PIKU", "use": "Sudden flinch / twitch"},
+      {"jp": "キラン", "romaji": "KIRAN", "use": "Shimmering light / bliss glint"},
+      {"jp": "ジャーン", "romaji": "JAN", "use": "Dramatic reveal"},
+      {"jp": "ドドド", "romaji": "DODODO", "use": "Rapid movement / chase"}
+    ]
+  },
+  "lospec_swatches": {
+    "pollen8": [
+      "#73464C", "#AB5675", "#EE6A7C", "#FFA7A5",
+      "#FFE07E", "#FFE7D6", "#72DCBB", "#34ACBA"
+    ],
+    "jyb-juicybits-rejected-ptqh": [
+      "#447722", "#559944", "#55BB55", "#0033AA", "#3366FF", "#BBBBFF",
+      "#7777CC", "#5555DD", "#0000BB", "#7722CC", "#AA44BB", "#CC77DD",
+      "#EE88CC", "#FF99DD", "#FFCCFF", "#FF7777", "#EE3333", "#CC0033",
+      "#990000", "#552211", "#FF7744", "#EE8855", "#FFBB88", "#FFEECC",
+      "#FFEE00", "#FF9900", "#885533", "#000000", "#333333", "#555555",
+      "#777777", "#AAAAAA", "#CCCCCC", "#FFFFFF"
+    ]
+  }
+}

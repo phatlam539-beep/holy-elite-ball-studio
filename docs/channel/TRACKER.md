@@ -1,6 +1,7 @@
 # Holy Elite Ball — Channel Tracker
 
 Combined Backlog, Episode Log, Insights Notes, and 30-Day Repost Calendar.
+> **Content Pillar Lock (Dec 2026+):** **Weird, relatable everyday human-body glitches & sensations** (giống Ep 03–06: đứng dậy tối mắt, đi nặng nhẹ nhõm, tự ngửi rắm, wasabi xộc mũi — ai cũng từng gặp, dễ gửi bạn bè `Sends` + có `scale_anchor` dễ `Saves`). Không đóng khung kênh gym; chủ đề gym chuyển xuống backlog phụ.
 
 ---
 
@@ -14,8 +15,11 @@ Combined Backlog, Episode Log, Insights Notes, and 30-Day Repost Calendar.
 | 04 | `ep04-poophoria-anime` | Why a Big Poop Feels So Good (Vagus Nerve) | **`published`** *(pending 48h check; supersedes `ep04-toilet-syncope` v3.2 draft; v4.0 Anime-Contrast, `270x480@24fps` -> `4x` `1080x1920`, `8.13 MB`, 10 verified PubMed PMIDs)* | Monitor 48h IG Sends/Saves & YT Stayed to watch; apply v4.1 audio master (`limit=0.80`, `TP <= -1.5 dBFS`) & exact `1080x1350` cover forward to Ep 05+ |
 | 05 | `ep05-own-fart-smell-good` | Why Your Own Fart Smells Better (v4.1) | **`rendered_15s_v4_1_awaiting_review`** (`15.0s` / `360f` @ `24fps`, `270x480` -> `4x` `1080x1920`, `11.87 MB`, `0` new Flow cr, 5 custom anime transitions + **FluidSynth v2.6.4 + `MuseScore_General.sf2`** 12-ch `156 BPM` Anime OP × Japanese score, direct MP4 `I=-14.0 LUFS` / `LRA=1.9 LU` / `TP=-3.9 dBFS` / `mid-band -21.35 dBFS`, Shot 1B `4.63:1`, `LOOP_MAE=1.492`, `0` QA warnings, exact `1080x1350` cover, 8 PMIDs, `validate.py` + `tsc` PASS) | Awaiting Phat's color/speaker review on iPad Pro M5 / iPhone; target IG Sends + Saves (`99% odorless vs <1% sulfur`) |
 | 06 | `ep06-wasabi-nose` | Why Wasabi Hits Your Nose, Not Tongue (v4.2) | **`rendered_22s_v4_2_awaiting_review`** (`22.0s` / `528f` @ `24fps`, `270x480` -> `4x` `1080x1920`, `16.55 MB`, **`50 cr` Veo 3.1 Lite / `966 cr` left**, 4 backdrop moods + 0cr Boss Wasabi & 14f Eye Cut-In + 2f crimson impact + 4f whip-pan loop, direct MP4 `I=-13.9 LUFS` / `LRA=1.9 LU` / `TP=-2.10 dBFS` / `mid-band -21.92 dBFS`, min caption contrast `7.03:1`, `LOOP_MAE` vs raw f000 `1.803` / below-cap `0.342`, `1080x1350` cover, 8 PMIDs, `validate.py` + `tsc` PASS) | Awaiting Phat's review on iPad Pro M5 / iPhone; target IG Sends + Saves (`AITC ~99 vs capsaicin ~305 g/mol`) |
-| 07 | `ep06-creatine` | Creatine — ATP Refill & Water Myth | queued *(shifted from Ep 06 slot)* | v4.2 True Anime Edition (distinct non-`C` icon) |
-| 08 | `ep07-hypertrophy` | Muscle Micro-Tears / Hypertrophy | queued | v4.2 True Anime Edition |
+| 07 | `ep07-brain-freeze` *(proposed)* | Why Ice Cream Freezes Your Forehead (Palate -> Brain Blood Rush) | queued (v4.2) | Everyday body glitch — shonen ice-beam comedy + tongue-to-roof relief hack |
+| 08 | `ep08-pee-shiver` *(proposed)* | Why You Randomly Shiver After Peeing (Autonomic Cross-Wire) | queued (v4.2) | Universal weird glitch — massive IG Sends ("not just me") |
+| 09 | `ep09-hypnic-jerk` *(proposed)* | Why You Fake-Fall Right Before Sleep (Hypnic Jerk) | queued (v4.2) | High relatability — cliff-drop anime comedy + brainstem safety check |
+| 10 | `ep10-funny-bone` *(proposed)* | Why Your Elbow Zaps Your Pinky (Exposed Ulnar Nerve) | queued (v4.2) | Electric-shock shonen gag + crisp nerve-pathway cutaway |
+| — | `backlog-creatine` / `backlog-hypertrophy` | Creatine ATP / Muscle Micro-Tears | parked *(optional gym side-backlog)* | Chỉ làm nếu có góc nhìn body-science đủ lạ |
 
 ---
 

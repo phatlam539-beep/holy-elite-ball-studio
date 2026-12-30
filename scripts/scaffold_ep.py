@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Scaffold a clean Holy Elite Ball v4.2 (True Anime Edition) episode.
+"""Scaffold a clean Holy Elite Ball v4.3 (Sharp Anime Post-Mortem Edition) episode.
 
-Defaults to 22.0s (528f @ 24fps), >= 3 vibrant anime backdrops, varied camera presets,
-adaptive caption polarity (darkBg/brightBg), giant stepped MangaSfxStamp, DNA-synced
-CC0 anime_sfx cues, and Bayer cross-dither match-cut loop.
+Defaults to 18.5s (444f @ 24fps, 6 snappy beats <= 3.2s each), `prop_lock`, per-shot
+`face_bbox`, >= 3 anime backdrops, >= 3 varied caption styles (cleanOutline, ribbonSlant,
+stampBar, spikyShout), side_profile anatomy flag, crisp non-wavy wipes (mangaDiagonalSlash,
+speedLineSweep, panelTear), `punchline_drop` audio cue, and IG Pinned Comment <= 1,800 chars.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ def scaffold_episode(
     ep: str,
     title: str,
     comp_id: str | None = None,
-    duration: float = 22.0,
+    duration: float = 18.5,
     scale_anchor: str = "1 SCOOP ≈ 1 KG STEAK",
     out_root: Path = ROOT,
     overwrite: bool = False,
@@ -49,65 +50,80 @@ def scaffold_episode(
     tsx_path.parent.mkdir(parents=True, exist_ok=True)
 
     d = round(float(duration), 2)
-    b1 = round(d * 0.14, 2)  # hook burst
-    b2 = round(d * 0.34, 2)  # bright setup / pop
-    b3 = round(d * 0.56, 2)  # bio cutaway mechanism
-    b4 = round(d * 0.76, 2)  # scale anchor reveal
-    b5 = round(d * 0.91, 2)  # shock twist / payoff -> match-cut loop
+    b1 = round(d * 0.16, 2)  # <= 3.0s hook
+    b2 = round(d * 0.33, 2)  # <= 3.2s reaction
+    b3 = round(d * 0.50, 2)  # <= 3.2s side-profile mechanism
+    b4 = round(d * 0.67, 2)  # <= 3.2s scale anchor
+    b5 = round(d * 0.84, 2)  # <= 3.2s punchline drop / shock twist
+    b6 = d                   # crisp match-cut loop
 
     script = {
         "ep": ep,
         "title": title,
-        "format_version": "4.2",
+        "format_version": "4.3",
         "composition_id": comp,
         "native_resolution": [270, 480],
         "fps": 24,
         "duration": d,
         "scale_anchor": scale_anchor,
+        "prop_lock": {
+            "hero_prop": {
+                "name": "REPLACE_PROP_NAME",
+                "shape": "exact silhouette locked across Start/End plates",
+                "primary_color": "#5CF2B0",
+                "accent_color": "#FFD043",
+            },
+            "jay_skin_mid_color": "#6E4229",
+        },
         "audio": {
-            "bg_music": "fluidsynth_polished_or_synth_audio",
+            "bg_music": "fluidsynth_deharsh_v43_or_synth_audio",
             "base_hz": 58.27,
             "drone_level_db": -16.0,
             "bed_floor_db": -28.0,
             "mid_lift_db": 5.0,
+            "foley_duck_db": -4.0,
             "phone_hook_ms": 50,
             "cues": [
                 {"type": "hook_punch", "t": 0.04, "gain_db": -1.5},
-                {"type": "pressure_rumble", "t": b2, "dur": 1.8, "gain_db": -6.0},
-                {"type": "chime_arpeggio", "t": b3, "step_s": 0.12, "tail_s": 1.5, "gain_db": -4.0},
-                {"type": "bass_drop", "t": b4, "dur": 1.1, "gain_db": -2.0},
+                {"type": "chime_arpeggio", "t": b2, "step_s": 0.12, "tail_s": 1.2, "gain_db": -4.5},
+                {"type": "bass_drop", "t": b4, "dur": 1.0, "gain_db": -2.5},
             ],
             "anime_sfx": [
                 {"sfx": "don", "t": 0.04, "gain_db": -1.5, "pan": 0.0},
                 {"sfx": "sparkle", "t": b1, "gain_db": -3.0, "pan": -0.2},
                 {"sfx": "whoosh", "t": b2, "gain_db": -2.0, "pan": 0.25},
-                {"sfx": "jan", "t": b3, "gain_db": -2.0, "pan": 0.0},
-                {"sfx": "gaan", "t": b4, "gain_db": -1.0, "pan": 0.0},
-                {"sfx": "hyoshigi", "t": b5, "gain_db": -2.5, "pan": 0.1},
+                {"sfx": "slash", "t": b3, "gain_db": -2.0, "pan": 0.0},
+                {"sfx": "hyoshigi", "t": b5, "gain_db": -2.0, "pan": 0.1},
             ],
             "chord_swaps": [
-                {"t": b1, "dur": 1.6, "ratio": 1.25, "boost_db": 4.0},
-                {"t": b3, "dur": 1.8, "ratio": 1.5, "boost_db": 3.5},
+                {"t": b1, "dur": 1.4, "ratio": 1.25, "boost_db": 3.5},
+                {"t": b3, "dur": 1.6, "ratio": 1.5, "boost_db": 3.5},
             ],
-            "silence_gaps": [
-                {"end_s": b4, "dur": 0.12},
-            ],
+            "punchline_drop": {
+                "hit_t": b4,
+                "mute_dur": 0.17,
+                "floor_db": -29.0,
+                "sfx": "gaan",
+                "gain_db": -0.5,
+                "lead_frames": -1,
+            },
+            "silence_gaps": [],
             "flow_foley": [],
         },
         "beats": [
-            {"id": "shot1_hook", "t_start": 0.0, "t_end": b1, "caption": "HOOK LINE GOES HERE", "backdrop": "sunburstPop", "camera": "offCenterL", "polarity": "brightBg", "source": f"{asset_tag}_shot1.mp4"},
-            {"id": "shot2_setup", "t_start": b1, "t_end": b2, "caption": "CUTE ANIME REACTION", "backdrop": "shoujoSparkle", "camera": "offCenterR", "polarity": "brightBg", "source": f"{asset_tag}_shot2.mp4"},
-            {"id": "shot3_mech", "t_start": b2, "t_end": b3, "caption": "PLAIN ENGLISH MECHANISM", "backdrop": "bioCutaway", "camera": "panLR", "polarity": "darkBg", "source": f"{asset_tag}_shot3.mp4"},
-            {"id": "shot4_anchor", "t_start": b3, "t_end": b4, "caption": scale_anchor, "backdrop": "speedStripes", "camera": "mcu", "polarity": "brightBg", "source": f"{asset_tag}_shot4.mp4"},
-            {"id": "shot5_twist", "t_start": b4, "t_end": b5, "caption": "COMEDIC SHOCK TWIST!", "backdrop": "shockLightning", "camera": "zoomPunch", "polarity": "darkBg", "source": f"{asset_tag}_shot5.mp4"},
-            {"id": "shot6_loop", "t_start": b5, "t_end": d, "caption": "", "backdrop": "sunburstPop", "camera": "wide", "polarity": "brightBg", "source": f"{asset_tag}_shot1_frame0.png"},
+            {"id": "shot1_hook", "t_start": 0.0, "t_end": b1, "caption": "HOOK LINE GOES HERE", "caption_style": "cleanOutline", "backdrop": "sunburstPop", "camera": "offCenterL", "polarity": "brightBg", "face_bbox": [74, 200, 152, 298], "source": f"{asset_tag}_shot1.mp4"},
+            {"id": "shot2_setup", "t_start": b1, "t_end": b2, "caption": "CUTE ANIME REACTION", "caption_style": "ribbonSlant", "wipe": "mangaDiagonalSlash", "backdrop": "shoujoSparkle", "camera": "offCenterR", "polarity": "brightBg", "face_bbox": [118, 200, 196, 298], "source": f"{asset_tag}_shot2.mp4"},
+            {"id": "shot3_mech", "t_start": b2, "t_end": b3, "caption": "CLEAR SIDE PROFILE", "caption_style": "stampBar", "wipe": "speedLineSweep", "backdrop": "bioCutaway", "anatomy_view": "side_profile", "camera": "mcu", "polarity": "darkBg", "source": f"{asset_tag}_shot3.mp4"},
+            {"id": "shot4_anchor", "t_start": b3, "t_end": b4, "caption": scale_anchor, "caption_style": "mangaBox", "wipe": "shutterFlash", "backdrop": "speedStripes", "camera": "panLR", "polarity": "brightBg", "source": f"{asset_tag}_shot4.mp4"},
+            {"id": "shot5_twist", "t_start": b4, "t_end": b5, "caption": "SHOCK TWIST PAYOFF!", "caption_style": "spikyShout", "wipe": "panelTear", "backdrop": "shockLightning", "camera": "zoomPunch", "polarity": "brightBg", "face_bbox": [96, 200, 174, 298], "source": f"{asset_tag}_shot5.mp4"},
+            {"id": "shot6_loop", "t_start": b5, "t_end": b6, "caption": "", "backdrop": "sunburstPop", "camera": "wide", "polarity": "brightBg", "source": f"{asset_tag}_shot1_frame0.png"},
         ],
         "upload": {
-            "ig_caption": f"{title}. Replace with crisp hook + share CTA. #bodyscience #biology #holyeliteball",
+            "ig_caption": f"{title}. Replace with action-synced hook + share CTA. #bodyscience #biology #holyeliteball",
             "tiktok_caption": f"{title}. Replace with short hook + send trigger. #bodyscience #biology #holyeliteball",
             "yt_title": title[:60],
             "yt_description": f"{title}. Replace with plain-English summary and medical caution.\n\n#Shorts #bodyscience #biology #holyeliteball",
-            "pinned_comment": "Replace with deeper mechanism, individual variability, medical cautions, and verified PubMed PMIDs.",
+            "pinned_comment": "Replace with concise mechanism, cautions, and verified PubMed PMIDs (keep <= 1,800 chars for IG).",
         },
     }
     script_path.write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -118,6 +134,7 @@ def scaffold_episode(
 - Settings: Creator, Public, Highest quality ON, Auto-captions OFF, AI label OFF
 - Audio Name: `Holy Elite Ball — {title}`
 - Scale Anchor (Saves driver): {scale_anchor}
+- Copy/Visual Sync Check: `[ ]` Exact visible action matches caption (mouth vs nose) AND zero spoiler gags before reveal.
 - Caption:
 
 {script["upload"]["ig_caption"]}
@@ -135,14 +152,14 @@ DESCRIPTION:
 ## 3. TikTok (Cross-post)
 - Caption: {script["upload"]["tiktok_caption"]}
 
-## 4. Pinned Comment (Drop & Pin 30–60 min after posting)
+## 4. Pinned Comment (Keep <= 1,800 chars for IG; split PMID reply if longer)
 {script["upload"]["pinned_comment"]}
 
-Sources (PubMed PMIDs, plain non-URL references — replace with verified 7–8 digit PMIDs before publishing):
+Sources (PubMed PMIDs, plain non-URL references — replace with verified 7-8 digit PMIDs before publishing):
 - Author et al. (Year), *Journal* — Title. <!-- verify PMID on pubmed.ncbi.nlm.nih.gov -->
 
 ## 5. Cover (`4:5`, exact `1080x1350`)
-`cover_{ep}.png` — built via `scripts/make_cover.py` (exact `1080x1350`, NOT `4x 270x337 = 1080x1348`).
+`cover_{ep}.png` — built via `scripts/make_cover.py` (exact `1080x1350`).
 """
     upload_path.write_text(upload_md, encoding="utf-8")
 
@@ -153,7 +170,7 @@ Sources (PubMed PMIDs, plain non-URL references — replace with verified 7–8 
     f4 = int(round(b4 * 24))
     f5 = int(round(b5 * 24))
     tsx = f'''import React from "react";
-import {{ JP_PALETTE }} from "./jpPalette";
+import {{ ExcludeBox, JP_PALETTE }} from "./jpPalette";
 import {{
   EpisodeCalloutSpec,
   EpisodeCaptionSpec,
@@ -162,33 +179,37 @@ import {{
   PixelEpisodeShell,
 }} from "./PixelEpisodeShell";
 
-// Auto-scaffolded v4.2 True Anime Edition shell ({d:.2f}s / {total_f}f @ 24fps, native 270x480 -> 4x 1080x1920).
+// Auto-scaffolded v4.3 Sharp Anime Edition shell ({d:.2f}s / {total_f}f @ 24fps, native 270x480 -> 4x 1080x1920).
 const BASE = "{asset_tag}";
+const FACE_S1: ExcludeBox[] = [[74, 200, 152, 298]];
+const FACE_S2: ExcludeBox[] = [[118, 200, 196, 298]];
+const FACE_S5: ExcludeBox[] = [[96, 200, 174, 298]];
 
 const SHOTS: EpisodeShotSpec[] = [
   {{ id: "shot1", startFrame: 0, durationFrames: {f1}, basePath: BASE, folder: "shot1", backdrop: {{ mood: "sunburstPop" }}, camera: {{ preset: "offCenterL" }}, impact: {{ triggerFrame: 0, variant: "vermilionGold", captionScrim: false }} }},
-  {{ id: "shot2", startFrame: {f1}, durationFrames: {f2 - f1}, basePath: BASE, folder: "shot2", backdrop: {{ mood: "shoujoSparkle" }}, camera: {{ preset: "offCenterR" }}, wipeIn: {{ mode: "petalBurst", durationFrames: 5 }} }},
-  {{ id: "shot3", startFrame: {f2}, durationFrames: {f3 - f2}, basePath: BASE, folder: "shot3", backdrop: {{ mood: "bioCutaway" }}, camera: {{ preset: "panLR" }}, wipeIn: {{ mode: "whipRibbon", durationFrames: 4, accentColor: JP_PALETTE.electricCyan }} }},
-  {{ id: "shot4", startFrame: {f3}, durationFrames: {f4 - f3}, basePath: BASE, folder: "shot4", backdrop: {{ mood: "speedStripes" }}, camera: {{ preset: "mcu" }}, wipeIn: {{ mode: "shutterFlash", durationFrames: 2 }} }},
-  {{ id: "shot5", startFrame: {f4}, durationFrames: {f5 - f4}, basePath: BASE, folder: "shot5", backdrop: {{ mood: "shockLightning" }}, camera: {{ preset: "zoomPunch", punchAt: 0, shakePx: 3 }}, impact: {{ triggerFrame: 0, variant: "bw" }} }},
+  {{ id: "shot2", startFrame: {f1}, durationFrames: {f2 - f1}, basePath: BASE, folder: "shot2", backdrop: {{ mood: "shoujoSparkle" }}, camera: {{ preset: "offCenterR" }}, wipeIn: {{ mode: "mangaDiagonalSlash", durationFrames: 5, accentColor: JP_PALETTE.festivalGold }} }},
+  {{ id: "shot3", startFrame: {f2}, durationFrames: {f3 - f2}, basePath: BASE, folder: "shot3", backdrop: {{ mood: "bioCutaway" }}, camera: {{ preset: "mcu" }}, wipeIn: {{ mode: "speedLineSweep", durationFrames: 5, accentColor: JP_PALETTE.electricCyan }} }},
+  {{ id: "shot4", startFrame: {f3}, durationFrames: {f4 - f3}, basePath: BASE, folder: "shot4", backdrop: {{ mood: "speedStripes" }}, camera: {{ preset: "panLR" }}, wipeIn: {{ mode: "shutterFlash", durationFrames: 2 }} }},
+  {{ id: "shot5", startFrame: {f4}, durationFrames: {f5 - f4}, basePath: BASE, folder: "shot5", backdrop: {{ mood: "shockLightning" }}, camera: {{ preset: "zoomPunch", punchAt: 0, shakePx: 3 }}, wipeIn: {{ mode: "panelTear", durationFrames: 5, accentColor: JP_PALETTE.vermilionCoral }}, impact: {{ triggerFrame: 0, variant: "bw" }} }},
 ];
 
+// Measure exact (targetX, targetY) on `build_qa.py --mode grid` before finalizing!
 const CALLOUTS: EpisodeCalloutSpec[] = [
-  {{ startFrame: {f2 + 8}, durationFrames: {max(12, f3 - f2 - 12)}, label: "KEY MECHANISM", x: 18, y: 210, targetX: 140, targetY: 250, accentColor: JP_PALETTE.festivalGold }},
+  {{ startFrame: {f2 + 8}, durationFrames: {max(12, f3 - f2 - 12)}, label: "KEY PATH", x: 20, y: 206, targetX: 138, targetY: 252, accentColor: JP_PALETTE.festivalGold, fontSize: 9 }},
 ];
 
 const MANGA_SFX: EpisodeMangaSfxSpec[] = [
-  {{ startFrame: 0, durationFrames: {min(26, f1)}, text: "ドン!!", x: 126, y: 190, size: "titan", color: JP_PALETTE.vermilionCoral, stepX: 22, stepY: 16, jitter: 2 }},
-  {{ startFrame: {f1 + 4}, durationFrames: {min(26, f2 - f1)}, text: "キラッ", x: 18, y: 192, size: "lg", color: JP_PALETTE.festivalGold, stepX: 18, stepY: 12, jitter: 0 }},
-  {{ startFrame: {f4}, durationFrames: {min(30, f5 - f4)}, text: "ガーン", x: 24, y: 170, size: "titan", color: JP_PALETTE.festivalGold, rimColor: JP_PALETTE.vermilionCoral, stepX: 24, stepY: 14, jitter: 2 }},
+  {{ startFrame: 0, durationFrames: {min(26, f1)}, text: "ドン!!", x: 126, y: 190, size: "lg", color: JP_PALETTE.vermilionCoral, stepX: 20, stepY: 14, jitter: 1, excludeBoxes: FACE_S1 }},
+  {{ startFrame: {f1 + 5}, durationFrames: {min(24, f2 - f1 - 5)}, text: "キラッ", x: 20, y: 192, size: "md", color: JP_PALETTE.festivalGold, stepX: 18, stepY: 10, jitter: 0, excludeBoxes: FACE_S2 }},
+  {{ startFrame: {f4 + 5}, durationFrames: {min(26, f5 - f4 - 5)}, text: "ガーン", x: 20, y: 174, size: "lg", color: JP_PALETTE.festivalGold, rimColor: JP_PALETTE.vermilionCoral, stepX: 18, stepY: 12, jitter: 1, excludeBoxes: FACE_S5 }},
 ];
 
 const CAPTIONS: EpisodeCaptionSpec[] = [
-  {{ startFrame: 0, durationFrames: {f1}, polarity: "brightBg", skipPopOnFrame0: true, y: 74, baseSize: 13, lines: [[{{ text: "HOOK " }}, {{ text: "GOES HERE", color: JP_PALETTE.vermilionCoral }}]] }},
-  {{ startFrame: {f1}, durationFrames: {f2 - f1}, polarity: "brightBg", y: 74, baseSize: 13, lines: [[{{ text: "ANIME " }}, {{ text: "REACTION", color: "#B81D65" }}]] }},
-  {{ startFrame: {f2}, durationFrames: {f3 - f2}, polarity: "darkBg", scrim: true, y: 74, baseSize: 13, lines: [[{{ text: "PLAIN " }}, {{ text: "MECHANISM", color: JP_PALETTE.electricCyan }}]] }},
-  {{ startFrame: {f3}, durationFrames: {f4 - f3}, polarity: "brightBg", y: 74, baseSize: 12, lines: [[{{ text: "{scale_anchor[:20].upper()}", color: "#005E80" }}]] }},
-  {{ startFrame: {f4}, durationFrames: {f5 - f4}, polarity: "darkBg", scrim: true, y: 74, baseSize: 13, lines: [[{{ text: "SHOCK " }}, {{ text: "TWIST!", color: JP_PALETTE.festivalGold }}]] }},
+  {{ startFrame: 0, durationFrames: {f1}, polarity: "brightBg", captionStyle: "cleanOutline", skipPopOnFrame0: true, y: 74, baseSize: 13, lines: [[{{ text: "HOOK " }}, {{ text: "GOES HERE", color: JP_PALETTE.vermilionCoral }}]] }},
+  {{ startFrame: {f1}, durationFrames: {f2 - f1}, polarity: "brightBg", captionStyle: "ribbonSlant", accentColor: JP_PALETTE.sakuraPink, y: 74, baseSize: 13, lines: [[{{ text: "ANIME " }}, {{ text: "REACTION", color: "#8F144D" }}]] }},
+  {{ startFrame: {f2}, durationFrames: {f3 - f2}, polarity: "darkBg", captionStyle: "stampBar", accentColor: JP_PALETTE.electricCyan, y: 74, baseSize: 12, lines: [[{{ text: "SIDE " }}, {{ text: "PROFILE", color: JP_PALETTE.matchaMint }}]] }},
+  {{ startFrame: {f3}, durationFrames: {f4 - f3}, polarity: "brightBg", captionStyle: "mangaBox", y: 74, baseSize: 12, lines: [[{{ text: "{scale_anchor[:20].upper()}", color: "#005E80" }}]] }},
+  {{ startFrame: {f4}, durationFrames: {f5 - f4}, polarity: "brightBg", captionStyle: "spikyShout", accentColor: JP_PALETTE.festivalGold, y: 78, baseSize: 13, lines: [[{{ text: "SHOCK " }}, {{ text: "TWIST!", color: "#C81E4C" }}]] }},
 ];
 
 export const {comp}: React.FC = () => (
@@ -197,7 +218,7 @@ export const {comp}: React.FC = () => (
     captions={{CAPTIONS}}
     mangaSfx={{MANGA_SFX}}
     callouts={{CALLOUTS}}
-    particles={{{{ count: 22, opacity: 0.24 }}}}
+    particles={{{{ count: 16, opacity: 0.18 }}}}
     loop={{{{
       mode: "bayerCrossDither",
       ditherFrames: 6,
@@ -218,12 +239,12 @@ export const {comp}: React.FC = () => (
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Scaffold a clean v4.2 True Anime Edition episode.")
-    parser.add_argument("--ep", required=True, help="Episode slug (e.g. ep06-creatine)")
+    parser = argparse.ArgumentParser(description="Scaffold a clean v4.3 Sharp Anime Edition episode.")
+    parser.add_argument("--ep", required=True, help="Episode slug (e.g. ep07-brain-freeze)")
     parser.add_argument("--title", required=True, help="Episode title")
     parser.add_argument("--comp", default=None, help="Remotion composition ID (auto-derived if omitted)")
-    parser.add_argument("--duration", type=float, default=22.0, help="Target runtime in seconds (v4.2: 20-26s, rec 21-24s)")
-    parser.add_argument("--scale-anchor", default="1 SCOOP ≈ 1 KG STEAK", help="Plain-English Saves scale anchor")
+    parser.add_argument("--duration", type=float, default=18.5, help="Target runtime in seconds (v4.3: 17-20s, soft default 18.5s)")
+    parser.add_argument("--scale-anchor", default="1 SCOOP ≈ 1 KG STEAK", help="Plain-English Saves scale anchor with units")
     parser.add_argument("--out-root", default=str(ROOT), help="Root directory to write into (use tmp/... for dry-run)")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()

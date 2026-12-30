@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Validate episodes/<ep>/script.json for Holy Elite Ball v3.0 Pixel-Cinema (and legacy v2.2/v2.3)."""
+"""Validate episodes/<ep>/script.json for Holy Elite Ball v4.3 Sharp Anime (and legacy v2.x/v3.x/v4.1/v4.2).
+
+ALL v4.3 checks are gated strictly to `ep07+` / `format_version >= "4.3"` so ep04/ep05/ep06 pass unchanged.
+"""
 
 from __future__ import annotations
 
@@ -16,6 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 GAUGE_RE = re.compile(r"\b[A-Z0-9+]+\s*100%\b")
 HUD_CLUTTER_RE = re.compile(r"\b(DEBT|HOUR\s+\d|CLOCK|HUD_BAR|LivingHud|TimeBadge)\b", re.IGNORECASE)
+BARE_UNITLESS_RE = re.compile(r"\(\s*\d+(?:\.\d+)?\s*\)")
+WAVY_WIPE_RE = re.compile(r"\b(stepped_pixel_wave_4px_bands|whipRibbon)\b")
+VALID_CAPTION_STYLES = {"cleanOutline", "ribbonSlant", "mangaBox", "spikyShout", "stampBar"}
 ABSOLUTE_PATTERNS = [
     ("cures", re.compile(r"\bcures?\b", re.IGNORECASE)),
     ("guaranteed", re.compile(r"\bguaranteed\b", re.IGNORECASE)),
@@ -101,7 +107,6 @@ _LOCAL_IMPORT_RE = re.compile(
 
 
 def _strip_js_comments(src: str) -> str:
-    """Strip // and /* */ comments while preserving string/template literals."""
     def _repl(m: re.Match[str]) -> str:
         tok = m.group(0)
         if tok.startswith("/*") or tok.startswith("//"):
@@ -147,7 +152,7 @@ def _collect_local_tsx_tree(entry: Path, src_root: Path) -> list[Path]:
     return ordered
 
 
-def check_tsx_hygiene(comp_id: str | None, v3_mode: bool, fails: list[str]) -> None:
+def check_tsx_hygiene(comp_id: str | None, v3_mode: bool, v43_mode: bool, fails: list[str]) -> None:
     if not comp_id:
         return
     src_root = (ROOT / "engine" / "src").resolve()
@@ -155,6 +160,7 @@ def check_tsx_hygiene(comp_id: str | None, v3_mode: bool, fails: list[str]) -> N
     tsx_path = next((p for p in candidates if p.exists()), None)
     if tsx_path is None:
         return
+    entry_resolved = tsx_path.resolve()
     for p in _collect_local_tsx_tree(tsx_path, src_root):
         rel = p.relative_to(src_root).as_posix()
         src = _strip_js_comments(p.read_text(encoding="utf-8", errors="replace"))
@@ -169,12 +175,34 @@ def check_tsx_hygiene(comp_id: str | None, v3_mode: bool, fails: list[str]) -> N
         if re.search(r"scale\(\s*(?!1(?:\.0+)?\s*\))", src):
             fails.append(f"{rel}: forbidden fractional/non-1:1 scale(...) on pixel layer")
         if v3_mode and HUD_CLUTTER_RE.search(src):
-            fails.append(f"{rel}: v3.0/v4.1 forbids HUD clutter (clock/DEBT/HOUR/badge/arrow overlays)")
+            fails.append(f"{rel}: v3.0/v4.x forbids HUD clutter (clock/DEBT/HOUR/badge/arrow overlays)")
         if v3_mode and WARP_TUNNEL_RE.search(src):
-            fails.append(f"{rel}: forbidden retired component 'WarpTunnelCanvas' (banned in v4.1)")
+            fails.append(f"{rel}: forbidden retired component 'WarpTunnelCanvas' (banned in v4.1+)")
+        # v4.3-only checks on entry composition (so legacy shared alias in AnimeTransitionWipe stays safe for Ep 06)
+        if v43_mode and p.resolve() == entry_resolved:
+            if WAVY_WIPE_RE.search(src):
+                fails.append(f"{rel}: v4.3 bans wavy/deprecated wipe ('whipRibbon' / 'stepped_pixel_wave_4px_bands') — use mangaDiagonalSlash, speedLineSweep, panelTear, shutterFlash, or petalBurst")
+            if BARE_UNITLESS_RE.search(src):
+                fails.append(f"{rel}: v4.3 forbids bare unitless parenthetical numbers like (305)/(99) — add units (e.g. '305 MASS', '99 g/mol')")
 
 
-def check_seq_audit(seq_dir: Path, script: dict, v3_mode: bool, fails: list[str]) -> list[str]:
+def _detect_trailing_freeze_frames(images: list, threshold_mae: float = 0.65) -> int:
+    """Count consecutive nearly-identical trailing frames at end of a shot/sequence."""
+    import numpy as np
+    if len(images) < 2:
+        return 0
+    arrs = [np.asarray(im.convert("RGB"), dtype=np.float32) for im in images]
+    tail = 0
+    for i in range(len(arrs) - 1, 0, -1):
+        mae = float(np.mean(np.abs(arrs[i] - arrs[i - 1])))
+        if mae <= threshold_mae:
+            tail += 1
+        else:
+            break
+    return tail
+
+
+def check_seq_audit(seq_dir: Path, script: dict, v3_mode: bool, v43_mode: bool, fails: list[str], warns: list[str]) -> list[str]:
     from PIL import Image, ImageStat
 
     logs: list[str] = []
@@ -190,13 +218,33 @@ def check_seq_audit(seq_dir: Path, script: dict, v3_mode: bool, fails: list[str]
     total_f = int(round(float(script.get("duration", 0.0)) * fps))
 
     if v3_mode:
-        # v3.0 verifies exact native 270x480 geometry & frame count (no <=80 RGB cap; Bayer+bloom uses 64-80+ tones!)
         nat_w, nat_h = script.get("native_resolution", [270, 480])
         for idx in (0, len(pngs) // 2, len(pngs) - 1):
             im = Image.open(pngs[idx])
             if im.size != (nat_w, nat_h):
                 fails.append(f"{pngs[idx].name}: expected {nat_w}x{nat_h}, got {im.size}")
         logs.append(f"V3_SEQ_AUDIT: {len(pngs)} frames verified at native {nat_w}x{nat_h} @ {fps}fps")
+
+        # v4.3 trailing freeze-tail check (> 0.35s) per non-loop beat
+        if v43_mode:
+            max_tail_f = int(round(0.35 * fps))
+            for b in script.get("beats", []):
+                bid = str(b.get("id", ""))
+                if b.get("shock_hold") or "loop" in bid.lower():
+                    continue
+                f0 = max(0, int(round(float(b.get("t_start", 0.0)) * fps)))
+                f1 = min(len(pngs), int(round(float(b.get("t_end", 0.0)) * fps)))
+                if f1 - f0 <= max_tail_f + 2:
+                    continue
+                tail_slice = pngs[max(f0, f1 - max_tail_f - 6) : f1]
+                imgs = [Image.open(p) for p in tail_slice]
+                tail_f = _detect_trailing_freeze_frames(imgs)
+                for im in imgs:
+                    im.close()
+                if tail_f > max_tail_f:
+                    fails.append(f"FREEZE_TAIL {bid}: {tail_f} static frames ({tail_f / fps:.2f}s > 0.35s) at end of beat")
+                elif tail_f >= max_tail_f - 1:
+                    warns.append(f"FREEZE_TAIL {bid}: {tail_f} nearly static frames ({tail_f / fps:.2f}s near 0.35s cap)")
         return logs
 
     # Legacy v2.2/v2.3 (180x320) strict <=80 unique RGB color cap + white hit-stop flash audit
@@ -234,7 +282,6 @@ def check_seq_audit(seq_dir: Path, script: dict, v3_mode: bool, fails: list[str]
 
 
 def _mp4_has_faststart(mp4_path: Path) -> bool:
-    """Verify moov atom precedes mdat atom by walking top-level MP4 boxes."""
     size = mp4_path.stat().st_size
     pos = 0
     moov_at: int | None = None
@@ -309,8 +356,7 @@ def check_cover_dims(script_path: Path, ep_slug: str, explicit_cover: str | None
     return logs
 
 
-def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: list[str]) -> list[str]:
-    """Check encoded MP4 for faststart, A/V drift <=1f, black frames, silence dips, LUFS, TP, and mid-band RMS."""
+def check_mp4_gate(mp4_path: Path, expected_fps: int, v43_mode: bool, fails: list[str], warns: list[str]) -> list[str]:
     import shutil
     import subprocess
     import tempfile
@@ -357,6 +403,17 @@ def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: l
     else:
         logs.append("MP4_BLACKDETECT: OK (0 spans >= 0.25s)")
 
+    if v43_mode:
+        rf = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-vf", "freezedetect=n=-52dB:d=0.35", "-an", "-f", "null", "-"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+        )
+        frz = [l.strip() for l in rf.stderr.splitlines() if "freeze_start:" in l]
+        if frz:
+            fails.append(f"{mp4_path.name}: v4.3 freezedetect (>0.35s) flagged {len(frz)} span(s): {frz[0]}")
+        else:
+            logs.append("MP4_FREEZEDETECT_V43: OK (0 spans > 0.35s)")
+
     rs = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(mp4_path), "-af", "silencedetect=noise=-35dB:d=0.25", "-vn", "-f", "null", "-"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
@@ -384,11 +441,10 @@ def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: l
             f"TP={tp_val:.2f} dBFS ({'PASS' if tp_ok else 'FAIL'}, gate <= -1.5 dBFS)"
         )
         if not tp_ok:
-            fails.append(f"{mp4_path.name}: True Peak {tp_val:.2f} dBFS exceeds strict v4.1 gate <= -1.5 dBFS")
+            fails.append(f"{mp4_path.name}: True Peak {tp_val:.2f} dBFS exceeds strict gate <= -1.5 dBFS")
         if lufs_val is not None and not lufs_ok:
             fails.append(f"{mp4_path.name}: integrated loudness {lufs_val:.1f} LUFS outside -14.0±1.0 LUFS")
 
-    # Phone-speaker mid-band (200-2500 Hz) RMS check: -23.5 .. -19.5 dBFS
     try:
         import numpy as np
         import soundfile as sf
@@ -415,11 +471,89 @@ def check_mp4_gate(mp4_path: Path, expected_fps: int, fails: list[str], warns: l
     return logs
 
 
+def _extract_pinned_comment_md(up_txt: str) -> str:
+    m = re.search(r"##\s*\d*\.?\s*Pinned Comment[^\n]*\n(.*?)(?=\n##\s|\Z)", up_txt, re.IGNORECASE | re.DOTALL)
+    return m.group(1).strip() if m else ""
+
+
+def check_v43_rules(data: dict, up_txt: str, ep_slug: str, beats: list, fails: list[str], warns: list[str]) -> None:
+    """Strictly gated v4.3 post-mortem rules (ep07+ / format_version >= '4.3' ONLY)."""
+    if not data.get("prop_lock"):
+        fails.append(f"{ep_slug}: v4.3 requires 'prop_lock' dict locking hero prop shape/hex colors before Veo spend")
+
+    # IG Pinned Comment <= 1,800 chars (avoid IG's ~2,200-char rejection)
+    pinned_json = str(data.get("upload", {}).get("pinned_comment", "")).strip()
+    if len(pinned_json) > 1800:
+        fails.append(f"{ep_slug}: upload.pinned_comment is {len(pinned_json)} chars (v4.3 IG cap <= 1,800 chars; split core + PMID reply)")
+    if up_txt:
+        pinned_md = _extract_pinned_comment_md(up_txt)
+        if len(pinned_md) > 1800:
+            fails.append(f"{ep_slug}: upload.md Pinned Comment section is {len(pinned_md)} chars (v4.3 IG cap <= 1,800 chars)")
+
+    # Bare unitless parenthetical numbers in scale_anchor / captions / callouts
+    scale_anchor = str(data.get("scale_anchor", ""))
+    if BARE_UNITLESS_RE.search(scale_anchor):
+        fails.append(f"{ep_slug}: scale_anchor contains bare unitless number '{scale_anchor}' — include units (e.g. '99 g/mol', '305 MASS')")
+
+    caption_styles: set[str] = set()
+    for i, b in enumerate(beats):
+        loc = f"beats[{i}]"
+        dur_b = float(b.get("t_end", 0.0)) - float(b.get("t_start", 0.0))
+        if dur_b > 3.2 + 1e-6 and not b.get("shock_hold"):
+            fails.append(f"{loc}: single-angle shot duration {dur_b:.2f}s > 3.2s (set shock_hold:true only for animated jitter/emote holds)")
+
+        wipe = str(b.get("wipe", b.get("wipe_in", ""))).strip()
+        if wipe and WAVY_WIPE_RE.search(wipe):
+            fails.append(f"{loc}: banned wavy wipe '{wipe}' — use mangaDiagonalSlash, speedLineSweep, panelTear, shutterFlash, or petalBurst")
+
+        cstyle = str(b.get("caption_style", "")).strip()
+        if cstyle:
+            if cstyle not in VALID_CAPTION_STYLES:
+                fails.append(f"{loc}: unknown caption_style '{cstyle}' (valid: {sorted(VALID_CAPTION_STYLES)})")
+            else:
+                caption_styles.add(cstyle)
+
+        cap = str(b.get("caption", ""))
+        if BARE_UNITLESS_RE.search(cap):
+            fails.append(f"{loc}.caption: bare unitless number in '{cap}' — add unit/meaning word")
+
+        # Side-profile anatomy check
+        has_anat = bool(b.get("has_anatomy")) or str(b.get("backdrop", "")).strip() == "bioCutaway"
+        if has_anat and str(b.get("anatomy_view", "")).strip() != "side_profile":
+            fails.append(f"{loc}: v4.3 bioCutaway/anatomy beat must set anatomy_view='side_profile' (ban ambiguous frontal diagrams)")
+
+        # Safe overlay & edge-clipping checks on callouts / manga_sfx / overlays
+        for key in ("callouts", "manga_sfx", "overlays"):
+            for j, ov in enumerate(b.get(key, [])):
+                if not isinstance(ov, dict):
+                    continue
+                oloc = f"{loc}.{key}[{j}]"
+                lbl = str(ov.get("label", ov.get("text", "")))
+                if BARE_UNITLESS_RE.search(lbl):
+                    fails.append(f"{oloc}: bare unitless number in '{lbl}' — add unit/meaning word")
+                if "x" in ov and "y" in ov:
+                    ox, oy = float(ov["x"]), float(ov["y"])
+                    if ox < 18 or ox > 224 or oy < 65 or oy > 365:
+                        fails.append(f"{oloc}: coords ({ox}, {oy}) outside v4.3 safe bounds [x:18..224, y:65..365]")
+
+        # Validate face_bbox geometry if provided
+        fb = b.get("face_bbox")
+        if fb is not None:
+            if not (isinstance(fb, list) and len(fb) == 4 and all(isinstance(v, (int, float)) for v in fb) and fb[0] < fb[2] and fb[1] < fb[3]):
+                fails.append(f"{loc}.face_bbox: expected [x0, y0, x1, y1] with x0<x1 and y0<y1 (got {fb})")
+
+    if len(caption_styles) < 3:
+        fails.append(f"{ep_slug}: v4.3 requires >= 3 distinct caption_style values across beats (found {sorted(caption_styles)})")
+
+    if float(data.get("duration", 0.0)) > 20.0 and not data.get("continuous_action"):
+        warns.append(f"{ep_slug}: duration {data.get('duration')}s > 20.0s soft cap (target 17.0-20.0s unless continuous_action:true)")
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate episode script.json (v4.1 Pixel-Cinema & legacy v2.x/v3.x).")
+    parser = argparse.ArgumentParser(description="Validate episode script.json (v4.3 Sharp Anime & legacy v2.x-v4.2).")
     parser.add_argument("--ep", required=True, help="Episode folder name under episodes/ or direct path to script.json")
     parser.add_argument("--seq-dir", default=None, help="Optional lossless PNG sequence dir for audit")
-    parser.add_argument("--mp4", default=None, help="Optional final MP4 for strict v4.1 audio/video gates")
+    parser.add_argument("--mp4", default=None, help="Optional final MP4 for strict audio/video gates")
     parser.add_argument("--cover", default=None, help="Optional explicit 4:5 cover PNG path (must be exact 1080x1350)")
     args = parser.parse_args()
 
@@ -439,14 +573,17 @@ def main() -> int:
     v3_mode = is_v3(data)
     ep_slug = str(data.get("ep", script_path.parent.name))
     ep_num = _parse_ep_num(ep_slug)
+    ver = _parse_ver_tuple(str(data.get("format_version", "")))
     is_ep05_plus = ep_num is not None and ep_num >= 5
     is_ep06_plus = ep_num is not None and ep_num >= 6
+    is_v43 = (ver is not None and ver >= (4, 3)) or (ep_num is not None and ep_num >= 7)
 
-    # v4.1/v4.2 format_version gates (ep05+: >=4.1, ep06+: >=4.2; legacy ep01-ep04 untouched)
-    ver = _parse_ver_tuple(str(data.get("format_version", "")))
-    if is_ep06_plus and (ver is None or ver < (4, 2)):
+    # Strict version gating — ep04/ep05/ep06 untouched!
+    if is_v43 and (ver is None or ver < (4, 3)):
+        fails.append(f"{ep_slug}: format_version must be >= '4.3' for ep07+ (got '{data.get('format_version', '')}')")
+    elif is_ep06_plus and not is_v43 and (ver is None or ver < (4, 2)):
         fails.append(f"{ep_slug}: format_version must be >= '4.2' for ep06+ (got '{data.get('format_version', '')}')")
-    elif is_ep05_plus and (ver is None or ver < (4, 1)):
+    elif is_ep05_plus and not is_ep06_plus and (ver is None or ver < (4, 1)):
         fails.append(f"{ep_slug}: format_version must be >= '4.1' for ep05+ (got '{data.get('format_version', '')}')")
 
     req_keys = ("ep", "title", "duration", "fps", "beats", "upload") if v3_mode else ("ep", "title", "duration", "fps", "beats", "sfx", "upload")
@@ -458,8 +595,10 @@ def main() -> int:
     if not isinstance(duration, (int, float)) or duration <= 0:
         fails.append(f"Invalid duration: {duration}")
         duration = 0.0
-    elif is_ep06_plus and not (20.0 <= float(duration) <= 26.0):
-        fails.append(f"{ep_slug}: v4.2 ep06+ runtime must be 20.0–26.0s (target 21–24s; got {duration}s)")
+    elif is_v43 and not (16.0 <= float(duration) <= 24.0):
+        fails.append(f"{ep_slug}: v4.3 runtime must be 16.0-24.0s (target 17.0-20.0s, soft default 18.5s; got {duration}s)")
+    elif is_ep06_plus and not is_v43 and not (20.0 <= float(duration) <= 26.0):
+        fails.append(f"{ep_slug}: v4.2 ep06 runtime must be 20.0-26.0s (got {duration}s)")
 
     validate_colors(data, "root", fails)
     allow_terms = set(data.get("allow_terms", []))
@@ -467,20 +606,19 @@ def main() -> int:
     if v3_mode:
         nat = data.get("native_resolution", [270, 480])
         if nat != [270, 480]:
-            fails.append(f"v3/v4.1 requires native_resolution=[270, 480] (got {nat})")
+            fails.append(f"v3/v4.x requires native_resolution=[270, 480] (got {nat})")
         if int(data.get("fps", 0)) != 24:
-            fails.append(f"v3/v4.1 requires fps=24 (got {data.get('fps')})")
+            fails.append(f"v3/v4.x requires fps=24 (got {data.get('fps')})")
         if data.get("progress_tracker"):
-            fails.append("v3/v4.1 forbids HUD/progress_tracker overlays (100% full-bleed artwork)")
+            fails.append("v3/v4.x forbids HUD/progress_tracker overlays (100% full-bleed artwork)")
         bg_music = str(data.get("audio", {}).get("bg_music", "")).lower()
         if "chiptune" in bg_music:
-            fails.append(f"v3/v4.1 forbids chiptune music ('{bg_music}') — use Cinematic Ambient Synth")
+            fails.append(f"v3/v4.x forbids chiptune music ('{bg_music}') — use FluidSynth/Cinematic Synth")
     else:
         tracker = data.get("progress_tracker")
         if isinstance(tracker, dict):
             check_box(tracker, "progress_tracker", fails, warns, is_tracker=True)
 
-    # Validate beats
     beats = data.get("beats", [])
     prev_end = -1e-9
     payoff_count = 0
@@ -501,7 +639,7 @@ def main() -> int:
 
             if v3_mode:
                 if beat.get("tracker_stage"):
-                    fails.append(f"{loc}: v3/v4.1 forbids tracker_stage / HUD badges")
+                    fails.append(f"{loc}: v3/v4.x forbids tracker_stage / HUD badges")
                 cap = str(beat.get("caption", "")).strip()
                 if cap:
                     wc = len([w for w in cap.split() if w])
@@ -531,7 +669,6 @@ def main() -> int:
                     check_box(lbl, lloc, fails, warns)
                     check_absolute_words(text, allow_terms, bool(lbl.get("is_myth_quote", False)), lloc, warns)
 
-    # Validate Pinned Comment for unverified PMID placeholders & ep05+ scale_anchor
     pinned = str(data.get("upload", {}).get("pinned_comment", ""))
     placeholder_re = re.compile(r"(\[PMID[^\]]*\]|PMID\s*[:=]?\s*(TBD|TODO|XXXX+|PLACEHOLDER|\?+))", re.IGNORECASE)
     if placeholder_re.search(pinned):
@@ -551,15 +688,13 @@ def main() -> int:
         if not has_anchor:
             fails.append(f"{ep_slug}: ep05+ requires a Saves 'scale_anchor' in script.json or upload.md")
 
-    # v4.2 anime visual variety gate (strictly ep06+ only — ep04/ep05 unaffected)
-    if is_ep06_plus:
+    if is_ep06_plus or is_v43:
         backdrops = {
             str(b.get("backdrop", "")).strip()
             for b in (beats if isinstance(beats, list) else [])
             if str(b.get("backdrop", "")).strip()
         }
         if len(backdrops) < 3:
-            # Also check composition TSX for AnimeBackdrop2D / backdrop moods when scaffolded
             comp_id = data.get("composition_id")
             tsx_moods: set[str] = set()
             if comp_id:
@@ -574,21 +709,24 @@ def main() -> int:
                     )
             if len(backdrops | tsx_moods) < 3:
                 fails.append(
-                    f"{ep_slug}: v4.2 ep06+ requires >= 3 distinct anime backdrop moods (found {sorted(backdrops | tsx_moods)})"
+                    f"{ep_slug}: v4.2/v4.3 requires >= 3 distinct anime backdrop moods (found {sorted(backdrops | tsx_moods)})"
                 )
         cameras = [str(b.get("camera", "")).strip() for b in (beats if isinstance(beats, list) else []) if str(b.get("camera", "")).strip()]
         if not cameras:
-            warns.append(f"{ep_slug}: v4.2 recommends declaring 'camera' framing presets on beats (e.g. offCenterL, mcu, panLR, zoomPunch)")
+            warns.append(f"{ep_slug}: recommends declaring 'camera' framing presets on beats")
 
-    check_tsx_hygiene(data.get("composition_id"), v3_mode, fails)
+    if is_v43 and isinstance(beats, list):
+        check_v43_rules(data, up_txt, ep_slug, beats, fails, warns)
+
+    check_tsx_hygiene(data.get("composition_id"), v3_mode, is_v43, fails)
     audit_logs: list[str] = []
     audit_logs.extend(check_cover_dims(script_path, ep_slug, args.cover, fails))
     if args.seq_dir:
-        audit_logs.extend(check_seq_audit(Path(args.seq_dir), data, v3_mode, fails))
+        audit_logs.extend(check_seq_audit(Path(args.seq_dir), data, v3_mode, is_v43, fails, warns))
     if args.mp4:
-        audit_logs.extend(check_mp4_gate(Path(args.mp4), int(data.get("fps", 24 if v3_mode else 30)), fails, warns))
+        audit_logs.extend(check_mp4_gate(Path(args.mp4), int(data.get("fps", 24 if v3_mode else 30)), is_v43, fails, warns))
 
-    mode_lbl = "v4.2" if is_ep06_plus else ("v4.1/v3.x" if v3_mode else "legacy-v2.x")
+    mode_lbl = "v4.3" if is_v43 else ("v4.2" if is_ep06_plus else ("v4.1/v3.x" if v3_mode else "legacy-v2.x"))
     print(f"=== VALIDATE ({mode_lbl}): {script_path.relative_to(ROOT) if script_path.is_relative_to(ROOT) else script_path} ===")
     for line in audit_logs:
         print(line)

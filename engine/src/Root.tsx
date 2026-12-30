@@ -12,6 +12,7 @@ import { Ep04PoophoriaAnime } from "./v3/Ep04PoophoriaAnime";
 import { Ep05OwnFartSmellGood } from "./v3/Ep05OwnFartSmellGood";
 import { V4KitSmokeTest } from "./v3/V4KitSmokeTest";
 import { V42AnimeSmokeTest } from "./v3/V42AnimeSmokeTest";
+import { V43AnimeSmokeTest } from "./v3/V43AnimeSmokeTest";
 import { Ep06WasabiNose } from "./v3/Ep06WasabiNose";
 
 const FPS = 30;
@@ -65,6 +66,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="V42AnimeSmokeTest"
         component={V42AnimeSmokeTest}
+        durationInFrames={96}
+        fps={24}
+        width={270}
+        height={480}
+      />
+      <Composition
+        id="V43AnimeSmokeTest"
+        component={V43AnimeSmokeTest}
         durationInFrames={96}
         fps={24}
         width={270}

@@ -1,75 +1,87 @@
-# Holy Elite Ball — Style & Production Lock (v4.2 — True Anime Edition)
+# Holy Elite Ball — Style & Production Lock (v4.3 — Sharp Anime Post-Mortem Edition)
 
-Single source of truth for visual identity, pacing, dynamic anime backgrounds, camera grammar, captions, manga SFX, audio mastering, and prompt guardrails. Read this **before** drafting any script, Flow/Nano Banana prompt, or Remotion composition. *(Where v4.2 overrides older v3.x/v4.1 lines in `AGENTS.md`, this file wins. Legacy `ep01`–`ep05` remain locked under their original rules.)*
+Single source of truth for visual identity, prop continuity, pacing, dynamic anime backgrounds, camera grammar, varied comic captions, manga SFX bounds, side-profile anatomy, audio mastering, and prompt guardrails. Read this **before** drafting any script, Flow/Nano Banana prompt, or Remotion composition. *(Where v4.3 overrides older v3.x/v4.1/v4.2 lines in `AGENTS.md`, this file wins. Legacy `ep01`–`ep06` remain locked under their original rules and must NOT be re-rendered.)*
 
-## 1. Protagonist Lock — `Jay_Anime` (Cute-Anime / Shoujo-Comedy Acting)
+## 1. Protagonist Lock — `Jay_Anime` & Prop Continuity (`prop_lock`)
 - **Skin tone & identity lock:** Young Black man, warm **dark-brown skin** (`#6E4229` mid / `#4A2918` shadow / `#8C5A3B` highlight), neat short cornrow braids, left eyebrow slit, small silver stud earrings, layered silver chains — keep consistent across every Flow clip, Nano Banana anchor plate, and close-up.
-- **Hard prompt ban:** NEVER use `"pale"`, `"fair"`, `"light-skinned"`, `"flushed white"`, or `"ghostly pale"` in any Jay prompt. Describe strain/dizziness via **dark-brown sweat sheen, clenched brow, tense neck veins, widened eyes, dark indigo vignette**, or **subtle cool shadow contrast** — never lightening skin tone.
-- **Cute-Anime Acting:** Push facial expressions toward super expressive, cute anime-girl / shoujo-comedy acting while keeping Jay's identity intact:
-  - Big expressive eyes with crisp **multi-dot hard 2-tone cel catchlights**.
-  - Joy/bliss: sparkling crescent/starry eyes (`>w<` / `≧▽≦` vibe), bouncy tilted-head joy, **diagonal rosy-pink blush hatch marks (`///`)** on dark-brown cheeks.
-  - Strain/grumpiness/shock: puffed-cheek pouts, squiggly `w` mouth, shimmering teary anime shock eyes.
-  - Floating manga pixel emotes: `💢`, `✦`, `♡`, `♪`, `💦`, `!!`.
-- **16-Bit SNES Pixel Crispness:** Bold `#12102B` / `#090C14` pixel outlines, flat 2–3 tone cel shading, visible square pixels — **NO** smooth vector or variable g-pen lineart so `pixelize_video.py --max-colors 64` stays razor-sharp.
+- **Hard prompt ban:** NEVER use `"pale"`, `"fair"`, `"light-skinned"`, `"flushed white"`, or `"ghostly pale"`. NEVER prompt extreme cheek-balloon inflation that pops off abruptly between frames.
+- **Cute-Anime Acting:** Big expressive eyes with crisp multi-dot hard 2-tone cel catchlights, diagonal rosy-pink blush hatches (`///`) on dark-brown cheeks, puffed pouts, squiggly `w` mouth, shimmering teary shock eyes, floating manga pixel emotes (`💢`, `✦`, `♡`, `♪`, `💦`, `!!`).
+- **Hero Prop Continuity Lock (`prop_lock`, Ep 07+):** Every recurring prop (food, cup, ice cream, tool, organ hue) MUST declare exact shape + hex color in `script.json -> prop_lock` and pass a **side-by-side 0-credit Nano Banana contact sheet** (`build_qa.py --mode props`) **BEFORE spending any Veo credits**.
+- **16-Bit SNES Pixel Crispness:** Bold `#12102B` / `#090C14` pixel outlines, flat 2–3 tone cel shading, visible square pixels — NO smooth vector or variable g-pen lineart so `pixelize_video.py --max-colors 64` stays razor-sharp.
 
 ## 2. Dynamic Japanese Anime Backdrop System (NO Monotonous Dark `#12102B`!)
-Ep 05 felt too much like a dark-mode infographic because `#12102B` sat behind everything. **Ep 06+ MUST switch emotional backdrop mood at least 3 times per episode** using `AnimeBackdrop2D.tsx` (pure Canvas 2D, integer pixel-snapped, zero WebGL, zero blur):
-- **`sunburstPop`** — Rotating alternating **Festival Gold `#FFD043` / Warm Cream `#FFF9E6`** (or Sakura/Peach) anime rays (*Nichijou* / *Cells at Work!* reveal & hype!).
-- **`shoujoSparkle`** — Bright **Sakura Pink `#FF78B7` / Blush `#FFD6EA` / Cream `#FFF9E6`** gradient band + drifting Bayer halftone stars & bokeh (bliss, "aha!", reward beats).
-- **`screentoneHalftone`** — Classic **manga diagonal dot halftone** gradient in either bright sky-cyan (`#D6FAFF` / `#3FE8FF`) or indigo-magenta (`#1D1842` / `#FF78B7`) — clean reaction & cutaway ground.
-- **`speedStripes`** — Sweeping high-energy diagonal graphic bands in vibrant electric cyan / gold / cream (ATP surge, blood rush, caffeine/creatine hype).
-- **`shockLightning`** — High-contrast **Indigo `#12102B` / Vermilion `#FF4D6D` / Electric Cyan `#3FE8FF`** jagged manga lightning bolts + stepped halftone corners (comedic dread, twist, `ガーン!!`).
-- **`bioCutaway`** — Rich layered midnight-teal `#0E1F38` / indigo `#1D1842` graded depth field + slow low-contrast `AmbientBioParticles2D` for clean jewel-toned organ cutaways (never flat dead `#12102B` void).
-- **Palette Anchors (unchanged core):** Ink `#090C14` · Indigo `#12102B` / `#1D1842` · Teal `#0E1F38` · Sakura `#FF78B7` · Gold `#FFD043` · Cyan `#3FE8FF` · Matcha `#5CF2B0` · Vermilion `#FF4D6D` · Lilac `#B388FF` · Cream Flash `#FFF9E6` · Crisp White `#F5F7FA`.
+**Ep 07+ MUST switch emotional backdrop mood at least 3 times per episode** using `AnimeBackdrop2D.tsx` (pure Canvas 2D, integer pixel-snapped, zero WebGL, zero blur):
+- **`sunburstPop`** — Rotating alternating Festival Gold `#FFD043` / Warm Cream `#FFF9E6` rays (*Nichijou* / *Cells at Work!* reveal & hype!).
+- **`shoujoSparkle`** — Bright Sakura Pink `#FF78B7` / Blush `#FFD6EA` / Cream `#FFF9E6` + drifting Bayer halftone stars & bokeh.
+- **`screentoneHalftone`** — Classic manga diagonal dot halftone gradient (bright sky-cyan `#D6FAFF`/`#3FE8FF` or indigo-magenta `#1D1842`/`#FF78B7`).
+- **`speedStripes`** — Sweeping high-energy diagonal graphic bands in electric cyan / gold / cream.
+- **`shockLightning`** — High-contrast Indigo `#12102B` / Vermilion `#FF4D6D` / Electric Cyan `#3FE8FF` jagged bolts.
+- **`bioCutaway`** — Rich layered midnight-teal `#0E1F38` / indigo `#1D1842` depth field + restrained particles.
+- **Side-Profile Anatomy Rule (v4.3 — D05):** Ban ambiguous symmetrical frontal organ diagrams and dark blood-clot-red globs. Mandate clear **side-profile silhouettes** (`anatomy_view: "side_profile"` in `script.json` — recognizable nose, lips, palate, airway) in friendly bright Japanese science-anime colors (coral/orange/amber/lime/cyan) readable in **1 second on mute**.
 
-## 3. Format, Runtime, Camera Grammar & Editing (v4.2 — Canvas 2D Only, NO WebGL)
-- **Target runtime (Ep 06+):** **`20–24s`** (recommended **`21–24s`**, i.e., `504–576f @ 24fps`; hard gate `20.0–26.0s` on `ep06+`; legacy `ep01–ep05` remain locked at `15–18s`). Export: `270x480` native -> `4x` nearest-neighbor `1080x1920`, CPU `libx264 -crf 14 -pix_fmt yuv420p`, `48000 Hz` stereo AAC `192k`, `-movflags +faststart`.
+## 3. Format, Runtime, Camera Grammar & Crisp Anime Transitions (v4.3)
+- **Target runtime (Ep 07+):** **`17.0–20.0s`** (soft default **`18.5s`**, i.e., `408–480f @ 24fps`; hard gate `16.0–24.0s` on `ep07+` — 20–24s allowed only when every beat has continuous action/sub-beats). Legacy `ep01–ep05` remain `15–18s`, `ep06` remains locked at `22s`.
+- **Single-angle shot cap (v4.3 — D03):** Cap single static-angle shots at **`<= 3.2s`** (unless flagged `shock_hold: true` with animated jitter/emotes). Auto-trim trailing static freeze tails **`> 0.35s`** before final render (`validate.py` checks encoded MP4/seq for trailing freeze tails on `ep07+`).
 - **Frame-0 hook:** Physical action + audible transient inside `0.0–0.5s` — zero dead frames, zero title-card intros.
-- **Camera variety (`AnimeCamera2D.tsx` — zero static centered framing!):** Every shot MUST declare an intentional framing or move using **integer pixel crops & offsets only** (NO fractional CSS `scale()`, NO non-90° CSS `rotate()`):
-  - `wide` · `medium` · `mcu` (tighter torso/face) · `ecu` (extreme close-up punch-in) · `offCenterL` / `offCenterR` (rule-of-thirds room for giant Katakana SFX) · `panLR` / `panRL` / `tiltUp` / `tiltDown` (stepped integer slide/whip-pan) · `zoomPunch` (damped `+12..0px` crop bounce + `3px -> 1px` integer shake).
-- **Banned transition:** **`WarpTunnelCanvas` is RETIRED/BANNED**. Use `AnimeTransitionWipe` (`mangaDiagonal`, `shutterFlash`, `petalBurst`, `whipRibbon`), `PixelImpactFrame` (`1–2f` cream/indigo manga flash + radial *shūchūsen*), and `matchCutLoop` (fast 6f 4x4 Bayer cross-dither to `f000`).
-- **Limited-animation timing:** `anticipation -> snappy 2f pop -> crisp hold`. No static holds `> 1.5s`; introduce visible motion, camera change, backdrop flip, or beat change every `1.0–1.5s` max.
+- **Camera variety (`AnimeCamera2D.tsx`, integer pixels only):** `wide`, `medium`, `mcu`, `ecu`, `offCenterL`, `offCenterR`, `panLR`, `panRL`, `tiltUp`, `tiltDown`, `zoomPunch`. ZERO fractional CSS `scale()`, ZERO non-90° CSS `rotate()`.
+- **Banned transitions (v4.3 — D08):** **`WarpTunnelCanvas`** AND **wavy rounded dashed-line wipes (`stepped_pixel_wave_4px_bands`)** are RETIRED/BANNED. Use only crisp Japanese anime transitions in `AnimeTransitionWipe.tsx`:
+  - **`mangaDiagonalSlash`** — Razor-sharp diagonal katana slash tearing cleanly across the frame (zero waves, zero dashed center lines).
+  - **`speedLineSweep`** — Radial ink/speed-line burst sweep.
+  - **`panelTear`** — Hard-edged manga panel gutter tear with stepped solid ink borders.
+  - **`shutterFlash`** — Crisp 2f warm cream/gold shutter flash + vertical speed-lines.
+  - **`petalBurst`** — Sakura-petal & white-gold pixel burst whip-cut.
+  - **`matchCutLoop`** — Fast 6f 4x4 Bayer cross-dither directly into `f000` (`LOOP_MAE < 2.0`).
+  - *(Legacy `whipRibbon` stays typed only for Ep 06 compatibility and now renders a clean non-wavy diagonal graphic ribbon without white tear lines.)*
+- **VFX Clarity & Impact Quality (v4.3 — D06):** Cap ambient particles/lightning to **`<= 20%` opacity/area** behind focal subjects or callouts. Ban soft/blurry paint-dot scatter flashes; enforce hard-edged vector-snapped pixel cream/ink/vermilion impact frames and clean whip-pan streaks without single-frame white tear lines.
 - **100% full-bleed artwork:** Zero HUD clocks, zero `DEBT`/`HOUR` bars, zero split-screens, zero bordered dashboard boxes.
-- **Scale anchor (Save engine):** Include **1 plain-English, PMID-backed scale-anchor comparison** per episode (`≈`) to drive IG Saves alongside Sends.
-- **Seamless loop:** Final shot resolves via 6f Bayer cross-dither directly into `f000` (verify `LOOP_MAE < 2.0`).
 
-## 4. IG Reels `1080x1920` Safe Zones (`270x480` Native) & Callout Pills
+## 4. IG Reels `1080x1920` Safe Zones (`270x480` Native), Landmarks & Units
 - **Top excluded:** `0–220 px` (`y: 0–55`) · **Bottom excluded:** `1500–1920 px` (`y: 375–480`).
 - **Right excluded:** `930–1080 px` (`x: 232–270`) · **Left margin:** `0–64 px` (`x: 0–16`).
-- **Caption anchor zone (upper third, safe):** `y: 288–560 px` (`y: 72–140` native, cleared inside `x: 18..224, y: 65..145`).
-- **Organ callout pills (`PixelPillCallout.tsx`):** High-contrast pill backing + thin white-core leader line anchored strictly at pill edge (never striking through text!), clamped inside **`x: 18..224`**.
+- **Safe overlay box:** `x: 18..224`, `y: 65..365` native. Caption upper-third band: `y: 72..140`.
+- **No blind anchor coordinates (v4.3 — D04):** NEVER guess mouth, eye, or organ `(x, y)` coordinates. Inspect a coordinate grid sheet (`build_qa.py --mode grid`) generated directly from pixelized PNG frames BEFORE hardcoding `PixelPillCallout` leader targets or exhale/wind FX origins. When a caption claims a physical action (e.g., `"EXHALE TO KILL IT"`), show the **visual state payoff** (e.g., vapor visibly clearing out).
+- **Face/Cut-In Exclusion (`face_bbox`, v4.3 — D02):** Declare per-shot `face_bbox` (`[x0, y0, x1, y1]`) or `safe_lane` in `script.json` and pass `excludeBoxes` to `MangaSfxStamp` / `PixelPillCallout` so SFX/stamps/emotes never cover eyes, mouths, tears, active cut-in bands, or clip screen edges.
+- **Mandatory Units on Comparison Numbers (v4.3 — D07):** Every comparison number on screen MUST include a plain unit or short meaning word (e.g., **`305 MASS`**, **`99 g/mol`**, **`3X LIGHTER`**). NEVER display bare parenthetical digits like `(305)` or `(99)`.
 
-## 5. Adaptive Polarity Captions & Giant Manga Katakana SFX
-- **Caption font:** `Silkscreen-Bold.ttf`, integer coords only, zero blur.
-- **Copy rule:** `3–6` plain-English words/beat — 0% textbook jargon on screen (jargon, variability, medical cautions, and **verified PubMed PMIDs** go strictly in `upload.md` Pinned Comment).
-- **Adaptive Polarity (`polarity: "darkBg" | "brightBg"` — `>= 4.5:1` contrast guaranteed!):**
-  - On **dark backdrops** (`bioCutaway`, `shockLightning`, dark Flow plates): crisp `#F5F7FA` white text + single saturated accent keyword + 8-dir `#090C14` ink outline + `1px` hard drop shadow (optional subtle borderless top gradient scrim).
-  - On **bright backdrops** (`sunburstPop`, `shoujoSparkle`, bright cyan halftone): **bold `#090C14` ink text** inside a crisp angled/flat comic cream-gold pill band (`#FFF9E6` / `#FFD043`) OR heavy 8-dir `#FFF9E6` outer halo + `#090C14` ink core so white text NEVER washes out on bright sunburst rays!
-- **Pop-in:** Frame-0 hook stays full `baseSize` (`13px` native); beats **after `f000`** snap across 3 frames via integer `fontSize` squash-stretch (`0.80 -> 1.15 -> 1.0`, zero fractional CSS `scale()`).
-- **Giant Manga Katakana SFX (`MangaSfxStamp.tsx` — NO shy `10px` stamps!):**
-  - Scale presets (native `270x480` -> `4x` final): `sm` (`14px` -> `56px`), `md` (`20px` -> `80px`), `lg` (`28px` -> `112px`), `titan` (`36px` -> `144px`).
-  - **3-layer comic render:** bold `#090C14` ink casing + contrasting mid-rim (`#FFF9E6` or `#FFD043`) + saturated fill + hard pixel drop shadow.
-  - **Expressive placement:** stepped diagonal per-glyph stack (`stepX`/`stepY` integer pixels — JoJo/*Nichijou* comic energy with ZERO non-90° CSS `rotate()`!), 2f integer slam-in, optional `±1–2px` tension jitter (`ゴゴゴ`, `ガーン!!`).
-  - Use **`offCenterL` / `offCenterR`** camera framing so giant SFX sit confidently beside Jay without obstructing his eyes or the caption!
+## 5. Varied Comic Captions (`>= 3` Styles/Ep) & Giant Manga Katakana SFX
+- **Caption font:** `Silkscreen-Bold.ttf`, integer coords only, zero blur, `3–6` plain-English words/beat, 0% textbook jargon.
+- **Break RPG Dialogue-Box Monotony (v4.3 — D09):** Do NOT lock one rigid cream rectangle across the entire reel! `CinemaCaption.tsx` / `AnimeCaption` provide **5 distinct Japanese comic styles** (all maintaining **`>= 4.5:1`** contrast):
+  - **`cleanOutline`** — Borderless bold high-contrast text with crisp 8-dir outline + hard drop shadow (great for hook/reveal/punchline).
+  - **`ribbonSlant`** — Stepped angled comic ribbon strip (great for setup/energy beats).
+  - **`mangaBox`** — Classic cream/ink manga panel caption box (sparingly, max 1–2 beats).
+  - **`spikyShout`** — Jagged pixel burst shout bubble for climax/shock/punchline beats!
+  - **`stampBar`** — Bold solid high-contrast horizontal accent strip with crisp ink trim.
+  - **Ep 07+ gate:** Every episode MUST use **`>= 3` distinct `caption_style` values** across its beats.
+- **Adaptive Polarity (`darkBg` / `brightBg`):** Keep `>= 4.5:1` contrast verified in `*_safe_qa.png`.
+- **Pop-in:** Frame-0 hook stays full `baseSize` (`13px` native); beats after `f000` snap via 3f integer `fontSize` squash-stretch (`0.80 -> 1.15 -> 1.0`).
+- **Giant Manga Katakana SFX (`MangaSfxStamp.tsx`):** `sm` (`14px`), `md` (`20px`), `lg` (`28px`), `titan` (`36px`), 3-layer ink/rim/fill, stepped diagonal glyphs, 2f slam-in, clamped strictly inside `x: 18..224, y: 65..365` with `excludeBoxes` collision nudging so nothing clips off-edge or overlaps Jay's face.
 
-## 6. Upgraded Audio Pipeline (v4.2 — Polished FluidSynth + Real CC0 Anime SFX)
+## 6. Upgraded Audio Pipeline (v4.3 — Smooth Climax, Foley Presence & Punchline Drop)
 - **Zero 8-bit chiptune** (retired).
-- **FluidSynth Studio Polish (`scripts/midi_synth.py`):**
-  - Render from `MuseScore_General.sf2` (MIT) with internal dry metallic reverb/chorus **disabled** (`-o synth.reverb.active=0 -o synth.chorus.active=0`).
-  - Post-process with deterministic **studio plate/hall convolution reverb** (FFmpeg `afir`), **de-box EQ** (`260 Hz` `-2.5 dB`, `110 Hz` `+1.2 dB`, `3.2 kHz` `+1.8 dB`, `8.5 kHz` `+1.2 dB`), **gentle stereo widening**, and **subtle analog `tanh` glue saturation** so scores sound like warm anime OSTs instead of flat GM MIDI!
-- **Real CC0 Anime SFX (`assets/sfx/anime_cc0/` + `scripts/anime_sfx.py`):**
-  - Verified **CC0 1.0 / Public Domain** samples (provenance in `assets/sfx/anime_cc0/LICENSE_CC0.md`) mapped directly to `04_brain/anime_edit_dna.json` `sfx_cue_map` (`don`, `gaan`, `kiran`, `hyoshigi`, `whoosh`, `slash`, `sparkle`, `plop`, `shatter`, `sting`, `pop`), aligned `0f` or `-1f` (`-42 ms` early) to visual cuts, with deterministic procedural fallback.
-- **Mastering targets (measured on final MP4, `48000 Hz` stereo AAC `192k`):**
-  - Integrated loudness: **`-14.0 LUFS`** (`±0.5 LU`) · **LRA: `1.5–3.0 LU`** · **True Peak: `<= -1.5 dBFS`** (hard fail gate `<= -1.5 dBFS`).
-  - Phone-speaker mid-band (`200–2500 Hz`): **`-23.5..-19.5 dBFS` RMS** (target `-21..-22 dBFS`).
-  - **Dead-air guard:** No silence dips **`< -35 dB`** outside brief intentional cliff/comedy beats **`<= 0.2s`**. Keep a subtle filtered bed under muffle sections.
+- **FluidSynth Studio Polish (`scripts/midi_synth.py`, v4.3 — D11):**
+  - Disable dry internal FluidSynth reverb/chorus (`-R 0 -C 0`).
+  - **De-harsh `2.5–5 kHz` GM resonance:** Apply gentle subtractive EQ notches (`3.4 kHz` `-2.8 dB`, `4.6 kHz` `-2.0 dB` + warm `180 Hz` `+1.0 dB`, `8.5 kHz` `+0.8 dB`) + soft `acompressor` dynamic taming across `2–5 kHz` so GM electric guitar/brass/synth stop sounding MIDI-gamey or piercing at climax.
+  - Keep comedy-relief cues snappy and playful (avoid sad-movie ballad dips unless the story explicitly calls for tragedy).
+  - Deterministic studio plate/hall convolution reverb (`afir`), gentle stereo widening, subtle `tanh` analog glue.
+- **Diegetic Foley Presence (v4.3 — D11):** Foreground action Foley (exhale, crunch, sip, gasp, slam) sits **`+3 to +6 dB`** higher relative to the music bed during foreground action windows (default `flow_foley` gain bumped up cleanly with `foley_duck_db` bed support).
+- **Built-in `punchline_drop` Helper (v4.3 — D11):** Clean **`0.15–0.20s`** comedic beat cut to `<= -28 dB` bed floor immediately followed by CC0 `gaan` or `hyoshigi` transient synced at **`-1f`** (`-42 ms` early) before looping cleanly.
+- **Real CC0 Anime SFX (`assets/sfx/anime_cc0/` + `scripts/anime_sfx.py`):** Verified CC0 1.0 WAVs mapped via `04_brain/anime_edit_dna.json`.
+- **Mastering targets (final MP4, `48000 Hz` stereo AAC `192k`):**
+  - Integrated loudness: **`-14.0 LUFS`** (`±0.5 LU`) · **LRA: `1.5–3.0 LU`** · **True Peak: `<= -1.5 dBFS`**
+  - Phone-speaker mid-band (`200–2500 Hz`): **`-23.5..-19.5 dBFS` RMS** (target `-21..-22 dBFS`)
+  - **Dead-air guard:** No silence dips **`< -35 dB`** outside brief intentional `punchline_drop` / cliff beats **`<= 0.2s`**.
+
+## 7. Pre-Publish Copy & Sync Checklist (v4.3 — D10)
+- **IG Pinned Comment length gate:** **`<= 1,800` characters** (IG rejects comments `> ~2,200` chars). If sources push longer, auto-split into pinned core + source-PMID reply.
+- **Copy/Visual Action Sync:** Human-review check that `upload.md` describes the **exact visible action** (e.g., open-mouth vs nose exhale).
+- **No Spoiler Gags:** Never place a caption that spoils a visual punchline before the visual reveal lands.
 - **Device Reminder:** Final color & speaker check on **iPad Pro M5 / iPhone** (never trust X1407CA 45% NTSC screen).
 
 ## PART C: LEARNED CORRECTIONS
-- Frame-0 hook caption stays at full `baseSize` (`13px` on `270x480`) — apply 3-frame integer squash-stretch only to beats after `f000`.
-- Anchor inline organ leader lines strictly at pill outer edge, never crossing text.
-- Never hold static `#12102B` dark background across an entire episode — switch bright sunburst/sparkle/halftone backdrops at least 3× in `ep06+` and use `polarity="brightBg"` so contrast stays `>= 4.5:1`.
-- Never use shy `10px` Katakana stamps — use `MangaSfxStamp` (`md`/`lg`/`titan`, stepped diagonal glyphs, 3-layer ink/rim/fill).
-- Quantize matte dark-outfit Jay portraits with `FASTOCTREE` (`64c`), not `MAXCOVERAGE`.
-- Reject `Veo` frames with late grey smoke (`>= 5.0s`) or mid-clip dark triangle flashes (`~2.5s`) via tight trims and `2f` flash cuts; never keep `WarpTunnelCanvas`.
-- Keep `ep04`/`ep05` compositions and finals untouched; gate v4.2 runtime/backdrop/camera checks strictly to `ep06+`.
+- Lock hero props (`prop_lock`) + inspect 0-cr Nano Banana contact sheet (`--mode props`) before Veo spend.
+- Measure landmark `(x, y)` coordinates on pixelized PNG grids (`--mode grid`) — never blind-hardcode callout/wind origins.
+- Clamp every `MangaSfxStamp` & emote inside `x: 18..224, y: 65..365` with `excludeBoxes` (`face_bbox`) so zero glyphs clip off-edge or cover eyes/mouth.
+- Use crisp anime wipes (`mangaDiagonalSlash`, `speedLineSweep`, `panelTear`, `shutterFlash`, `petalBurst`) — ZERO wavy dashed-line wipes and ZERO `WarpTunnelCanvas`.
+- Rotate `>= 3` caption styles per episode (incl. `cleanOutline` / `spikyShout`) — no rigid RPG box across the whole reel.
+- Always pair comparison numbers with plain units (`305 MASS`, `99 g/mol`, `3X LIGHTER`).
+- Keep `ep01`–`ep06` finals and compositions untouched; gate all v4.3 rules strictly to `ep07+` / `format_version >= "4.3"`.

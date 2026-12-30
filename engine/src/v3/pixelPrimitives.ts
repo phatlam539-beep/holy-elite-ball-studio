@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { continueRender, delayRender, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { JP_PALETTE, SAFE_ZONES } from "./jpPalette";
+import { CaptionStyle } from "./CinemaCaption";
+import { ExcludeBox, JP_PALETTE, SAFE_ZONES } from "./jpPalette";
 import { MangaSfxSize, MangaSfxStamp } from "./MangaSfxStamp";
 
 /** Shared 4x4 Bayer ordered dithering matrix (integer pixel-snapped). */
@@ -292,6 +293,10 @@ export interface AnimeCaptionProps {
   skipPopOnFrame0?: boolean;
   /** v4.2 adaptive polarity: "darkBg" (white + dark outline) or "brightBg" (ink on cream comic ribbon). */
   polarity?: "darkBg" | "brightBg";
+  /** Optional v4.3 varied comic caption style (when omitted, legacy v4.2 behavior is preserved verbatim). */
+  captionStyle?: CaptionStyle;
+  /** Optional accent color for ribbonSlant / stampBar / spikyShout. */
+  accentColor?: string;
   /** Optional subtle borderless gradient scrim behind darkBg captions. */
   scrim?: boolean;
   emote?: EmoteId;
@@ -302,6 +307,8 @@ export interface AnimeCaptionProps {
   sfxOpacity?: number;
   /** Optional v4.2 size upgrade ("sm"|"md"|"lg"|"titan") using MangaSfxStamp instead of legacy 10px. */
   sfxSize?: MangaSfxSize;
+  /** Optional v4.3 exclusion boxes for embedded MangaSfxStamp. */
+  excludeBoxes?: readonly ExcludeBox[];
 }
 
 const OUTLINE_OFFSETS: readonly (readonly [number, number])[] = [
@@ -318,6 +325,8 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
   baseSize = 13,
   skipPopOnFrame0 = false,
   polarity = "darkBg",
+  captionStyle,
+  accentColor,
   scrim = false,
   emote,
   emotePos,
@@ -326,6 +335,7 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
   sfxPos,
   sfxOpacity = 0.92,
   sfxSize,
+  excludeBoxes = [],
 }) => {
   const f = useCurrentFrame();
   const [loaded, setLoaded] = useState(false);
@@ -346,10 +356,29 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
   if (!loaded) return null;
 
   const isBright = polarity === "brightBg";
+  const resolvedStyle: CaptionStyle | undefined = captionStyle;
+  const effectiveBright =
+    resolvedStyle === "mangaBox" || resolvedStyle === "ribbonSlant" || resolvedStyle === "spikyShout"
+      ? true
+      : resolvedStyle === "stampBar" || resolvedStyle === "cleanOutline"
+        ? false
+        : isBright;
+  const accent = accentColor ?? (effectiveBright ? JP_PALETTE.vermilionCoral : JP_PALETTE.festivalGold);
   const fs = getSquashStretchFontSize(f, baseSize, skipPopOnFrame0);
   const dy = getSquashStretchDy(f, skipPopOnFrame0);
   const clampedY = Math.round(Math.max(SAFE_ZONES.captionYMin, Math.min(118, y + dy)));
-  const offsets = isBright ? BRIGHT_OUTLINE : OUTLINE_OFFSETS;
+  const offsets: readonly (readonly [number, number])[] =
+    resolvedStyle === "cleanOutline"
+      ? [
+          [-2, 0], [2, 0], [0, -2], [0, 2],
+          [-2, -1], [2, -1], [-2, 1], [2, 1],
+          [-1, -2], [1, -2], [-1, 2], [1, 2],
+          [-1, -1], [1, -1], [-1, 1], [1, 1],
+          [2, 2], [1, 3], [2, 3],
+        ]
+      : effectiveBright
+        ? BRIGHT_OUTLINE
+        : OUTLINE_OFFSETS;
 
   const renderLines = (forceOutline: boolean) =>
     React.createElement(
@@ -375,8 +404,8 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
                 key: si,
                 style: {
                   color: forceOutline
-                    ? isBright ? JP_PALETTE.flashWhite : JP_PALETTE.ink
-                    : seg.color ?? (isBright ? JP_PALETTE.ink : JP_PALETTE.crispWhite),
+                    ? effectiveBright ? JP_PALETTE.flashWhite : JP_PALETTE.ink
+                    : seg.color ?? (effectiveBright ? JP_PALETTE.ink : JP_PALETTE.crispWhite),
                 },
               },
               seg.text
@@ -403,28 +432,81 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
     React.createElement("div", { style: { position: "relative", width: "100%" } }, renderLines(false))
   );
 
-  const captionBox = React.createElement(
-    "div",
-    {
-      style: {
-        position: "absolute",
-        left: SAFE_ZONES.captionXMin,
-        top: clampedY,
-        width: SAFE_ZONES.captionXMax - SAFE_ZONES.captionXMin,
-        padding: isBright ? "3px 4px" : 0,
-        backgroundColor: isBright ? "rgba(255, 249, 230, 0.94)" : "transparent",
-        border: isBright ? `2px solid ${JP_PALETTE.ink}` : "none",
-        boxShadow: isBright ? `2px 2px 0 ${JP_PALETTE.ink}` : "none",
-        boxSizing: "border-box",
-        pointerEvents: "none",
-        zIndex: 26,
+  const boxW = SAFE_ZONES.captionXMax - SAFE_ZONES.captionXMin;
+  const estH = Math.round(lines.length * fs * 1.24 + 8);
+  let spikySvg: React.ReactNode = null;
+  const boxStyle: React.CSSProperties = {
+    position: "absolute",
+    left: SAFE_ZONES.captionXMin,
+    top: clampedY,
+    width: boxW,
+    boxSizing: "border-box",
+    pointerEvents: "none",
+    zIndex: 26,
+  };
+
+  if (resolvedStyle === "cleanOutline") {
+    boxStyle.padding = 0;
+    boxStyle.backgroundColor = "transparent";
+    boxStyle.border = "none";
+  } else if (resolvedStyle === "ribbonSlant") {
+    boxStyle.padding = "4px 6px";
+    boxStyle.backgroundColor = JP_PALETTE.festivalGold;
+    boxStyle.borderTop = `2px solid ${JP_PALETTE.ink}`;
+    boxStyle.borderBottom = `2px solid ${JP_PALETTE.ink}`;
+    boxStyle.borderLeft = `6px solid ${accent}`;
+    boxStyle.borderRight = `2px solid ${JP_PALETTE.ink}`;
+    boxStyle.clipPath = "polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%)";
+  } else if (resolvedStyle === "stampBar") {
+    boxStyle.padding = "4px 6px";
+    boxStyle.backgroundColor = JP_PALETTE.indigoDeep;
+    boxStyle.borderTop = `2px solid ${accent}`;
+    boxStyle.borderBottom = `2px solid ${accent}`;
+    boxStyle.boxShadow = `0 2px 0 ${JP_PALETTE.ink}`;
+  } else if (resolvedStyle === "spikyShout") {
+    boxStyle.padding = "4px 6px";
+    const cx = Math.round(boxW / 2);
+    const cy = Math.round(estH / 2);
+    const rx = Math.round(boxW / 2) + 8;
+    const ry = Math.round(estH / 2) + 7;
+    const pts: string[] = [];
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2;
+      const isOuter = i % 2 === 0;
+      const sx = isOuter ? rx + (i % 4 === 0 ? 4 : 0) : rx - 7;
+      const sy = isOuter ? ry + (i % 4 === 0 ? 3 : 0) : ry - 5;
+      pts.push(`${Math.round(cx + Math.cos(a) * sx)},${Math.round(cy + Math.sin(a) * sy)}`);
+    }
+    const innerPts = pts
+      .map((p) => {
+        const [px, py] = p.split(",").map(Number);
+        return `${Math.round(cx + (px - cx) * 0.88)},${Math.round(cy + (py - cy) * 0.84)}`;
+      })
+      .join(" ");
+    spikySvg = React.createElement(
+      "svg",
+      {
+        width: boxW + 24,
+        height: estH + 22,
+        viewBox: `-12 -11 ${boxW + 24} ${estH + 22}`,
+        style: { position: "absolute", left: -12, top: -11, pointerEvents: "none", shapeRendering: "crispEdges" },
       },
-    },
-    boxInner
-  );
+      React.createElement("polygon", { points: pts.join(" "), fill: JP_PALETTE.ink, transform: "translate(2, 2)" }),
+      React.createElement("polygon", { points: pts.join(" "), fill: accent, stroke: JP_PALETTE.ink, strokeWidth: 3 }),
+      React.createElement("polygon", { points: innerPts, fill: JP_PALETTE.flashWhite })
+    );
+  } else {
+    // Legacy v4.2 default (mangaBox on brightBg, cleanOutline on darkBg)
+    boxStyle.padding = effectiveBright ? "3px 4px" : 0;
+    boxStyle.backgroundColor = effectiveBright ? "rgba(255, 249, 230, 0.94)" : "transparent";
+    boxStyle.border = effectiveBright ? `2px solid ${JP_PALETTE.ink}` : "none";
+    boxStyle.boxShadow = effectiveBright ? `2px 2px 0 ${JP_PALETTE.ink}` : "none";
+  }
+
+  const captionBox = React.createElement("div", { style: boxStyle }, spikySvg, boxInner);
 
   const scrimEl =
-    scrim && !isBright
+    scrim && !effectiveBright
       ? React.createElement("div", {
           style: {
             position: "absolute",
@@ -448,6 +530,7 @@ export const AnimeCaption: React.FC<AnimeCaptionProps> = ({
             y: sfxPos[1],
             size: sfxSize,
             color: sfxColor,
+            excludeBoxes,
             opacity: sfxOpacity,
           })
         : React.createElement(KatakanaStamp, {

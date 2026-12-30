@@ -1,7 +1,17 @@
 {
-  "schema_version": "4.2",
+  "schema_version": "4.3",
   "fps": 24,
   "native_resolution": [270, 480],
+  "runtime_targets_v43": {
+    "min_s": 16.0,
+    "target_range_s": [17.0, 20.0],
+    "soft_default_s": 18.5,
+    "max_s": 24.0,
+    "max_single_angle_s": 3.2,
+    "max_trailing_freeze_s": 0.35,
+    "fps": 24,
+    "target_frames": [408, 480]
+  },
   "runtime_targets_v42": {
     "min_s": 20.0,
     "target_range_s": [21.0, 24.0],
@@ -11,7 +21,19 @@
   },
   "render_constraints": {
     "engine": "HTML5 Canvas 2D only (ZERO WebGL, ZERO CSS blur, ZERO fractional scale/rotate, ZERO copied art/melodies)",
+    "safe_overlay_bounds_native": { "x_min": 18, "x_max": 224, "y_min": 65, "y_max": 365 },
+    "vfx_max_opacity_behind_focal": 0.2,
+    "pinned_comment_max_chars_ig": 1800,
+    "min_caption_styles_per_ep": 3,
+    "banned_transitions": ["WarpTunnelCanvas", "stepped_pixel_wave_4px_bands"],
     "copyright_hygiene": "All 13 temporary reference videos and transcript files were immediately deleted from tmp/ref_edit/ after numeric extraction. All CC0 SFX are documented in assets/sfx/anime_cc0/LICENSE_CC0.md."
+  },
+  "caption_styles_v43": {
+    "cleanOutline": "Borderless high-contrast Silkscreen-Bold with crisp 8-dir ink outline + hard drop shadow.",
+    "ribbonSlant": "Stepped pixel-angled comic ribbon banner (zero fractional CSS rotate).",
+    "mangaBox": "Classic cream/ink manga panel box (use sparingly, max 1-2 beats/ep).",
+    "spikyShout": "Jagged pixel comic shout burst for shock/climax/punchline beats.",
+    "stampBar": "Bold flat high-contrast accent bar with crisp ink border."
   },
   "corpus_summary": {
     "video_clips_analyzed": 13,
@@ -29,7 +51,7 @@
       "audio_transient_to_cut_offset_frames": 0,
       "audio_lead_window_frames": [-1, 1],
       "action_eyecatcher_median_shot_frames": 11,
-      "explainer_target_shot_frames": [60, 98]
+      "explainer_target_shot_frames": [48, 77]
     }
   },
   "backdrop_archetypes": {
@@ -38,7 +60,7 @@
     "screentoneHalftone": { "polarity": "brightBg", "mood": "clean manga reaction, myth-bust contrast" },
     "speedStripes": { "polarity": "brightBg", "mood": "energy surge, rush, ATP/blood flow" },
     "shockLightning": { "polarity": "darkBg", "mood": "comedic dread, twist, sudden danger" },
-    "bioCutaway": { "polarity": "darkBg", "mood": "jewel-toned organ/molecule cutaway with drifting particles" }
+    "bioCutaway": { "polarity": "darkBg", "mood": "jewel-toned side-profile organ/molecule cutaway" }
   },
   "camera_presets": {
     "wide": { "label": "Full establishing shot", "offset_px": [0, 0] },
@@ -54,8 +76,36 @@
     "zoomPunch": { "label": "Damped 3f integer crop bounce + shake on impact", "crop_grow_px": 12 }
   },
   "presets": {
+    "manga_diagonal_slash": {
+      "description": "Razor-sharp diagonal katana slash wipe across 270x480 with hard cream/ink/accent blade edge (v4.3 default, ZERO wavy lines).",
+      "total_frames": 4,
+      "cut_on_local_frame": 2,
+      "caption_delay_after_cut_frames": 2,
+      "audio_offset_frames": -1,
+      "sfx_key": "slash",
+      "edge_style": "crisp_diagonal_katana_slash"
+    },
+    "speed_line_sweep": {
+      "description": "Directional manga ink & electric speed-line burst sweep spanning cleanly across the cut (ZERO empty dark void, ZERO white tears).",
+      "total_frames": 5,
+      "cut_on_local_frame": 2,
+      "line_count": 32,
+      "caption_delay_after_cut_frames": 2,
+      "audio_offset_frames": -1,
+      "sfx_key": "whoosh",
+      "edge_style": "sharp_horizontal_speed_lines"
+    },
+    "panel_tear": {
+      "description": "Hard-edged manga panel gutter tear splitting top/bottom diagonally with bold solid ink borders.",
+      "total_frames": 5,
+      "cut_on_local_frame": 2,
+      "caption_delay_after_cut_frames": 2,
+      "audio_offset_frames": -1,
+      "sfx_key": "don",
+      "edge_style": "crisp_manga_panel_gutter_tear"
+    },
     "impact_cut": {
-      "description": "Full-bleed stark cream/indigo manga impact frame + radial shuchusen speed-lines behind captions + damped integer shake & crop punch-in.",
+      "description": "Full-bleed crisp hard-edged cream/indigo manga impact frame + radial shuchusen speed-lines behind captions + damped integer shake.",
       "anticipation_frames": 2,
       "flash_frames": 1,
       "invert_frames": 1,
@@ -65,7 +115,7 @@
       "punch_in_crop_grow_px": [12, 8, 5, 2, 0],
       "audio_offset_frames": -1,
       "sfx_key": "don",
-      "z_order": "backdrop(0) -> artwork(4) -> impact_fx_fullbleed(16) -> manga_sfx(24) -> caption_8dir_outline(26)",
+      "z_order": "backdrop(0) -> artwork(4) -> impact_fx_fullbleed(16) -> manga_sfx(24) -> caption(26)",
       "palette": {
         "flash": "#FFF9E6",
         "invert_bg": "#12102B",
@@ -74,7 +124,7 @@
       }
     },
     "shutter_flash": {
-      "description": "Crisp 2-frame warm cream/gold flash + full-height vertical anime speed-lines + 3-frame vertical settle bounce (ZERO black letterbox bars).",
+      "description": "Crisp 2-frame warm cream/gold flash + full-height vertical anime speed-lines + 3-frame vertical settle bounce.",
       "flash_frames": 2,
       "flash_alphas": [0.82, 0.34],
       "vertical_speedline_count": 28,
@@ -88,20 +138,8 @@
         "streaks": ["#FFD043", "#FFF9E6", "#3FE8FF"]
       }
     },
-    "invisible_line_wipe": {
-      "description": "Persona 5 inspired 4-frame directional graphic whip wipe (zero empty dark void; previous callouts stay visible right up to cut frame).",
-      "total_frames": 4,
-      "cut_on_local_frame": 2,
-      "pre_cut_frames": 2,
-      "post_cut_frames": 2,
-      "caption_delay_after_cut_frames": 2,
-      "audio_offset_frames": -1,
-      "sfx_key": "whoosh",
-      "direction": "right_to_left_into_subject",
-      "edge_style": "stepped_pixel_wave_4px_bands"
-    },
     "petal_burst_wipe": {
-      "description": "5-frame sakura-petal & white-gold pixel burst whip-cut spanning cleanly across the cut (ZERO empty dark frame; delays next caption 4f).",
+      "description": "5-frame sakura-petal & white-gold pixel burst whip-cut spanning cleanly across the cut.",
       "total_frames": 5,
       "cut_on_local_frame": 2,
       "veil_alphas": [0.22, 0.56, 0.88, 0.48, 0.16],
@@ -115,10 +153,17 @@
         "sparkles": "#FFD043"
       }
     },
+    "punchline_drop": {
+      "description": "v4.3 comedic silence-to-GAAN/hyoshigi helper: 0.15-0.20s clean bed mute down to <= -28 dB floor followed immediately by CC0 gaan/hyoshigi hit at -1f.",
+      "mute_duration_s": [0.15, 0.2],
+      "bed_floor_db": -28.0,
+      "sfx_options": ["gaan", "hyoshigi"],
+      "audio_offset_frames": -1
+    },
     "shock_hold": {
       "description": "Nichijou / Cells-at-Work comedic freeze-reaction timing: snappy 1-2f impact entry -> crisp deadpan hold -> subtle micro-bob on twos (12fps).",
       "entry_snap_frames": 2,
-      "recommended_hold_frames_22s_reel": [20, 36],
+      "recommended_hold_frames_18s_reel": [20, 36],
       "reference_full_comedy_hold_frames": [15, 49],
       "emote_bob_cadence_frames": 5,
       "calm_dialogue_step_frames": 2,
@@ -127,7 +172,7 @@
       "sfx_key": "gaan"
     },
     "match_cut_loop": {
-      "description": "Fast 6-frame 4x4 Bayer cross-dither directly from final pose to Shot 1 Frame 0 (ZERO black iris void), holding clean f000 for final 8-10f.",
+      "description": "Fast 6-frame 4x4 Bayer cross-dither directly from final pose to Shot 1 Frame 0 (ZERO black iris void).",
       "dither_frames": 6,
       "bayer_matrix_size": 4,
       "block_px": 2,
@@ -165,12 +210,22 @@
       {"jp": "ドドド", "romaji": "DODODO", "use": "Rapid movement / chase"}
     ]
   },
-  "audio_polish_v42": {
+  "audio_polish_v43": {
     "disable_fluidsynth_internal_fx": true,
-    "debox_eq": { "hp_hz": 42, "box_cut_hz": 260, "box_cut_db": -2.5, "warmth_hz": 110, "warmth_db": 1.2, "presence_hz": 3200, "presence_db": 1.8, "air_hz": 8500, "air_db": 1.2 },
-    "convolution_ir": { "type": "studio_plate_hall", "rt60_s": 0.92, "wet_mix": 0.24, "tail_lp_hz": 4800 },
-    "stereo_widen": { "extrastereo_m": 1.28 },
-    "analog_glue_tanh_drive": 1.12,
+    "debox_and_deharsh_eq": {
+      "hp_hz": 42,
+      "warmth_hz": 180, "warmth_db": 1.0,
+      "box_cut_hz": 260, "box_cut_db": -2.5,
+      "presence_hz": 2100, "presence_db": 1.0,
+      "deharsh_mid_hz": 3400, "deharsh_mid_db": -2.8,
+      "deharsh_hi_hz": 4600, "deharsh_hi_db": -2.0,
+      "air_hz": 8500, "air_db": 0.8
+    },
+    "foreground_foley_boost_db": [3.0, 6.0],
+    "punchline_drop": { "min_dur_s": 0.15, "max_dur_s": 0.2, "floor_db": -28.0, "default_sfx": "gaan", "lead_frames": -1 },
+    "convolution_ir": { "type": "studio_plate_hall", "rt60_s": 0.92, "wet_mix": 0.24, "tail_lp_hz": 4500 },
+    "stereo_widen": { "extrastereo_m": 1.24 },
+    "analog_glue_tanh_drive": 1.15,
     "master_targets": { "lufs": -14.0, "tp_dbfs_max": -1.5, "midband_200_2500_range_dbfs": [-23.5, -19.5], "max_silence_dip_s": 0.2 }
   },
   "lospec_swatches": {

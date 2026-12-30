@@ -4,7 +4,8 @@ import { AmbientBioParticles2D } from "./AmbientBioParticles2D";
 import { AnimeBackdrop2D, AnimeBackdropMood } from "./AnimeBackdrop2D";
 import { AnimeCamera2D, AnimeCameraPreset } from "./AnimeCamera2D";
 import { AnimeTransitionWipe, AnimeWipeMode } from "./AnimeTransitionWipe";
-import { JP_PALETTE } from "./jpPalette";
+import { CaptionStyle } from "./CinemaCaption";
+import { ExcludeBox, JP_PALETTE } from "./jpPalette";
 import { MangaSfxSize, MangaSfxStamp } from "./MangaSfxStamp";
 import { ImpactVariant, PixelImpactFrame } from "./PixelImpactFrame";
 import { PixelPillCallout } from "./PixelPillCallout";
@@ -62,6 +63,7 @@ export interface EpisodeMangaSfxSpec {
   stepY?: number;
   jitter?: 0 | 1 | 2;
   slamIn?: boolean;
+  excludeBoxes?: readonly ExcludeBox[];
 }
 
 export interface EpisodeShotSpec {
@@ -93,6 +95,8 @@ export interface EpisodeCaptionSpec {
   baseSize?: number;
   skipPopOnFrame0?: boolean;
   polarity?: "darkBg" | "brightBg";
+  captionStyle?: CaptionStyle;
+  accentColor?: string;
   scrim?: boolean;
   emote?: EmoteId;
   emotePos?: [number, number];
@@ -101,6 +105,7 @@ export interface EpisodeCaptionSpec {
   sfxPos?: [number, number];
   sfxOpacity?: number;
   sfxSize?: MangaSfxSize;
+  excludeBoxes?: readonly ExcludeBox[];
 }
 
 export interface EpisodeCalloutSpec {
@@ -113,6 +118,7 @@ export interface EpisodeCalloutSpec {
   targetY: number;
   accentColor?: string;
   fontSize?: number;
+  excludeBoxes?: readonly ExcludeBox[];
 }
 
 export interface EpisodeParticlesSpec {
@@ -283,6 +289,7 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
             targetY={c.targetY}
             accentColor={c.accentColor}
             fontSize={c.fontSize}
+            excludeBoxes={c.excludeBoxes}
           />
         </Sequence>
       ))}
@@ -300,6 +307,7 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
             stepY={s.stepY}
             jitter={s.jitter ?? 1}
             slamIn={s.slamIn ?? true}
+            excludeBoxes={s.excludeBoxes}
           />
         </Sequence>
       ))}
@@ -312,6 +320,8 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
             baseSize={cap.baseSize}
             skipPopOnFrame0={cap.skipPopOnFrame0 ?? cap.startFrame === 0}
             polarity={cap.polarity ?? "darkBg"}
+            captionStyle={cap.captionStyle}
+            accentColor={cap.accentColor}
             scrim={cap.scrim ?? false}
             emote={cap.emote}
             emotePos={cap.emotePos}
@@ -320,6 +330,7 @@ export const PixelEpisodeShell: React.FC<PixelEpisodeShellProps> = ({
             sfxPos={cap.sfxPos}
             sfxOpacity={cap.sfxOpacity}
             sfxSize={cap.sfxSize}
+            excludeBoxes={cap.excludeBoxes}
           />
         </Sequence>
       ))}

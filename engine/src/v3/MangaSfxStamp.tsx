@@ -1,13 +1,13 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { JP_PALETTE, SAFE_ZONES } from "./jpPalette";
+import { clampAndAvoidBoxes, ExcludeBox, JP_PALETTE, SAFE_ZONES } from "./jpPalette";
 
 export type MangaSfxSize = "sm" | "md" | "lg" | "titan";
 
 export interface MangaSfxStampProps {
   /** Expressive Katakana/manga sound text (e.g. "ドン!!", "ガーン!!", "ゴゴゴ"). */
   text: string;
-  /** Top-left anchor on native 270x480 canvas (clamped safely inside IG margins). */
+  /** Top-left anchor on native 270x480 canvas (clamped safely inside x: 18..224, y: 65..365). */
   x: number;
   y: number;
   /** Scale tier (native 270x480 -> 4x final: sm 56px, md 80px, lg 112px, titan 144px). */
@@ -26,6 +26,8 @@ export interface MangaSfxStampProps {
   jitter?: 0 | 1 | 2;
   /** Animate 2f slam-in using integer fontSize overshoot (NO fractional CSS scale!). */
   slamIn?: boolean;
+  /** v4.3 exclusion boxes (`face_bbox` / active eye cut-in bands) to prevent occlusion. */
+  excludeBoxes?: readonly ExcludeBox[];
   opacity?: number;
 }
 
@@ -39,8 +41,9 @@ const SIZE_PX: Readonly<Record<MangaSfxSize, number>> = {
 const FONT_STACK = "'Noto Sans CJK JP', 'Yu Gothic', 'Meiryo', 'MS Gothic', sans-serif";
 
 /**
- * Giant 3-layer manga Katakana SFX stamp (v4.2).
- * Stepped diagonal glyph stacking gives authentic hand-lettered manga punch with ZERO CSS rotate/scale.
+ * Giant 3-layer manga Katakana SFX stamp (v4.3).
+ * Stepped diagonal glyph stacking + strict IG safe bounds (`x: 18..224, y: 65..365`)
+ * + deterministic `excludeBoxes` (`face_bbox` / cut-in) collision avoidance.
  */
 export const MangaSfxStamp: React.FC<MangaSfxStampProps> = ({
   text,
@@ -54,12 +57,13 @@ export const MangaSfxStamp: React.FC<MangaSfxStampProps> = ({
   stepY = 0,
   jitter = 1,
   slamIn = true,
+  excludeBoxes = [],
   opacity = 1,
 }) => {
   const frame = useCurrentFrame();
   const basePx = SIZE_PX[size];
 
-  // 2-frame integer overshoot slam-in (1.35 -> 1.1 -> 1.0)
+  // 2-frame integer overshoot slam-in (1.28 -> 1.10 -> 1.0)
   const fs = !slamIn
     ? basePx
     : frame === 0
@@ -70,14 +74,23 @@ export const MangaSfxStamp: React.FC<MangaSfxStampProps> = ({
 
   const chars = Array.from(text);
   const autoStepX = stepX !== 0 ? stepX : Math.round(fs * 0.96);
-  const totalW = Math.max(fs, Math.abs(autoStepX) * (chars.length - 1) + fs);
-  const totalH = Math.max(fs, Math.abs(stepY) * (chars.length - 1) + fs);
+  // Reserve ink/rim halo (3px left/top + 5px right/bottom) so nothing clips screen edges
+  const haloPad = 4;
+  const maxSpanW = Math.max(fs, Math.abs(autoStepX) * (chars.length - 1) + fs) + haloPad * 2;
+  const maxSpanH = Math.max(fs, Math.abs(stepY) * (chars.length - 1) + fs) + haloPad * 2;
 
-  const clampedX = Math.round(
-    Math.max(SAFE_ZONES.leftMargin, Math.min(SAFE_ZONES.rightExcluded - totalW, x))
-  );
-  const clampedY = Math.round(
-    Math.max(SAFE_ZONES.topExcluded + 4, Math.min(SAFE_ZONES.bottomExcluded - totalH, y))
+  const [clampedX, clampedY] = clampAndAvoidBoxes(
+    x,
+    y,
+    maxSpanW,
+    maxSpanH,
+    excludeBoxes,
+    {
+      xMin: SAFE_ZONES.overlayXMin + jitter,
+      xMax: SAFE_ZONES.overlayXMax - jitter,
+      yMin: SAFE_ZONES.overlayYMin + jitter,
+      yMax: SAFE_ZONES.overlayYMax - jitter,
+    }
   );
 
   // Deterministic integer tremble for dramatic rumble/shock beats
@@ -110,8 +123,8 @@ export const MangaSfxStamp: React.FC<MangaSfxStampProps> = ({
     <div
       style={{
         position: "absolute",
-        left: clampedX + jx,
-        top: clampedY + jy,
+        left: clampedX + haloPad + jx,
+        top: clampedY + haloPad + jy,
         opacity,
         pointerEvents: "none",
         zIndex: 24,
@@ -120,7 +133,6 @@ export const MangaSfxStamp: React.FC<MangaSfxStampProps> = ({
       {chars.map((ch, idx) => {
         const gx = autoStepX >= 0 ? idx * autoStepX : (chars.length - 1 - idx) * Math.abs(autoStepX);
         const gy = stepY >= 0 ? idx * stepY : (chars.length - 1 - idx) * Math.abs(stepY);
-        // Alternating subtle comic bob per glyph
         const bob = ((frame + idx * 3) % 8 < 4) ? 0 : -1;
         return (
           <div key={`${ch}-${idx}`} style={{ position: "absolute", left: gx, top: gy + bob }}>

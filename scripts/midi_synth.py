@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""FluidSynth CLI + GM SoundFont MIDI-to-WAV renderer with v4.2 Studio Polish Chain.
+"""FluidSynth CLI + GM SoundFont MIDI-to-WAV renderer with v4.3 Studio Polish Chain.
 
-Upgrades over v4.1:
+Upgrades in v4.3 (Ep 07+):
   - Disables dry/metallic built-in FluidSynth reverb/chorus by default.
+  - Subtractive de-harsh EQ + split-band dynamic taming across 2.5-5.0 kHz so GM
+    electric guitar/synth/brass stop sounding thin or piercing at climax.
   - Generates a deterministic stereo studio plate/hall Impulse Response (zero downloads).
-  - Applies FFmpeg de-box EQ + `afir` convolution reverb + gentle stereo widening +
-    analog soft-saturation (`tanh`) warmth glue so scores sound like anime OSTs, not GM games.
+  - Applies FFmpeg de-box/de-harsh EQ + `afir` convolution reverb + gentle stereo widening +
+    analog soft-saturation (`tanh`) warmth glue.
 """
 
 from __future__ import annotations
@@ -68,7 +70,7 @@ def generate_studio_ir_wav(
     out_wav: Path,
     sr: int = 48000,
     rt60_s: float = 0.92,
-    tail_lp_hz: float = 4800.0,
+    tail_lp_hz: float = 4500.0,
     seed: int = 4202,
 ) -> Path:
     """Generate a warm deterministic stereo studio plate/hall Impulse Response (zero downloads)."""
@@ -77,12 +79,10 @@ def generate_studio_ir_wav(
     t = np.arange(n, dtype=np.float64) / sr
     rng = np.random.default_rng(seed)
 
-    # Decorrelated stereo velvet-ish noise with smooth exponential decay
     decay = np.exp(-6.91 * t / max(0.25, rt60_s))
     ir_l = rng.standard_normal(n) * decay
     ir_r = rng.standard_normal(n) * decay
 
-    # Subtle attack ramp (pre-delay feel = 14ms) so direct dry transients punch cleanly
     pd = int(0.014 * sr)
     ramp = int(0.012 * sr)
     env = np.ones(n, dtype=np.float64)
@@ -91,7 +91,6 @@ def generate_studio_ir_wav(
     ir_l *= env
     ir_r *= env
 
-    # Early studio reflections (clean asymmetric taps for stereo width)
     for delay_ms, gain_l, gain_r in (
         (17, 0.42, 0.14),
         (29, 0.16, 0.38),
@@ -104,17 +103,34 @@ def generate_studio_ir_wav(
             ir_l[idx] += gain_l
             ir_r[idx] += gain_r
 
-    # Filter tail warm (HP 160Hz to avoid muddy low-end boom, LP tail_lp_hz to avoid metallic fizz)
     nyq = sr * 0.5
     ir = np.column_stack([ir_l, ir_r])
     ir = sosfilt(butter(2, 160.0 / nyq, btype="high", output="sos"), ir, axis=0)
     ir = sosfilt(butter(3, min(0.92, tail_lp_hz / nyq), btype="low", output="sos"), ir, axis=0)
 
-    # Normalize RMS energy safely for FFmpeg `afir`
     rms = float(np.sqrt(np.mean(ir ** 2))) + 1e-9
     ir = np.clip(ir * (0.14 / rms), -0.95, 0.95)
     sf.write(str(out_wav), ir.astype(np.float32), sr, subtype="PCM_16")
     return out_wav
+
+
+def deharsh_2500_5000(arr: np.ndarray, sr: int, threshold: float = 0.14, ratio: float = 3.2) -> np.ndarray:
+    """Gentle dynamic suppressor targeting harsh 2.5-5.0 kHz GM guitar/brass/synth spikes."""
+    if arr.size == 0:
+        return arr
+    nyq = sr * 0.5
+    lo = max(1e-4, 2500.0 / nyq)
+    hi = min(0.95, 5000.0 / nyq)
+    band = sosfilt(butter(2, [lo, hi], btype="band", output="sos"), arr, axis=0)
+    # Fast smoothed RMS envelope (8ms window)
+    win = max(16, int(sr * 0.008))
+    kernel = np.ones(win, dtype=np.float64) / win
+    power = np.mean(band ** 2, axis=1)
+    env = np.sqrt(np.convolve(power, kernel, mode="same") + 1e-12)
+    gain = np.where(env > threshold, (threshold + (env - threshold) / ratio) / env, 1.0)
+    reduction = (1.0 - gain)[:, None]
+    # Subtract only excess harshness to preserve natural air & clarity
+    return arr - band * np.clip(reduction, 0.0, 0.68)
 
 
 def polish_fluidsynth_wav(
@@ -123,28 +139,31 @@ def polish_fluidsynth_wav(
     sr: int = 48000,
     wet_mix: float = 0.24,
     rt60_s: float = 0.92,
-    extrastereo_m: float = 1.28,
-    drive: float = 1.12,
+    extrastereo_m: float = 1.24,
+    drive: float = 1.15,
+    deharsh: bool = True,
 ) -> Path:
-    """Apply v4.2 anime OST studio polish: de-box EQ + convolution reverb + stereo widen + warm tanh glue."""
+    """Apply v4.3 anime OST studio polish: de-box/de-harsh EQ + IR reverb + dynamic 2.5-5kHz tame + warm tanh glue."""
     if not shutil.which("ffmpeg"):
         out_wav.write_bytes(in_wav.read_bytes())
         print("WARN: ffmpeg missing — skipping FluidSynth studio polish chain.")
         return out_wav
 
     with tempfile.TemporaryDirectory(prefix="fspol_") as td:
-        ir_path = generate_studio_ir_wav(Path(td) / "studio_ir.wav", sr=sr, rt60_s=rt60_s)
+        ir_path = generate_studio_ir_wav(Path(td) / "studio_ir.wav", sr=sr, rt60_s=rt60_s, tail_lp_hz=4500.0)
         conv_wav = Path(td) / "conv.wav"
         lavfi = (
             f"[0:a]highpass=f=42:poles=2,"
-            f"equalizer=f=110:t=q:w=0.8:g=1.2,"
+            f"equalizer=f=180:t=q:w=0.9:g=1.0,"
             f"equalizer=f=260:t=q:w=1.1:g=-2.5,"
-            f"equalizer=f=3200:t=q:w=0.9:g=1.8,"
-            f"treble=g=1.2:f=8500,"
+            f"equalizer=f=2100:t=q:w=0.9:g=1.0,"
+            f"equalizer=f=3400:t=q:w=1.2:g=-2.8,"
+            f"equalizer=f=4600:t=q:w=1.4:g=-2.0,"
+            f"treble=g=0.8:f=8500,"
             f"extrastereo=m={extrastereo_m:.2f}[dry];"
             f"[dry]asplit=2[sig][for_rev];"
             f"[for_rev][1:a]afir=dry=0:wet=1[rev];"
-            f"[rev]highpass=f=180,lowpass=f=4800[revf];"
+            f"[rev]highpass=f=180,lowpass=f=4500[revf];"
             f"[sig][revf]amix=inputs=2:weights='1 {wet_mix:.2f}':normalize=0[mix];"
             f"[mix]alimiter=limit=0.95:level=false,aresample={sr},aformat=channel_layouts=stereo[aout]"
         )
@@ -159,11 +178,12 @@ def polish_fluidsynth_wav(
         if res.returncode != 0 or not conv_wav.is_file():
             raise RuntimeError(f"FluidSynth studio polish failed: {res.stderr.strip()}")
 
-        # Subtle analog warmth glue via tanh soft-saturation blend
         data, read_sr = sf.read(str(conv_wav), always_2d=True)
         arr = data.astype(np.float64)
+        if deharsh:
+            arr = deharsh_2500_5000(arr, sr=read_sr)
         warm = np.tanh(arr * drive) / math.tanh(drive)
-        blended = arr * 0.65 + warm * 0.35
+        blended = arr * 0.60 + warm * 0.40
         pk = float(np.max(np.abs(blended))) + 1e-9
         if pk > 0.92:
             blended *= 0.92 / pk
@@ -183,7 +203,7 @@ def render_midi_to_wav(
     polish: bool = True,
     wet_mix: float = 0.24,
 ) -> Path:
-    """Render multi-track MIDI to stereo PCM WAV using FluidSynth CLI (+ v4.2 studio polish by default)."""
+    """Render multi-track MIDI to stereo PCM WAV using FluidSynth CLI (+ v4.3 de-harsh studio polish)."""
     midi_p = Path(midi_path)
     out_p = Path(out_wav)
     if not midi_p.is_file():
@@ -215,6 +235,6 @@ def render_midi_to_wav(
         if polish:
             polish_fluidsynth_wav(target, out_p, sr=sr, wet_mix=wet_mix)
 
-    tag = "POLISHED" if polish else "DRY"
+    tag = "POLISHED_V43" if polish else "DRY"
     print(f"OK  MIDI_SYNTH[{tag}]: {out_p.name} ({out_p.stat().st_size:,} bytes, sf={sf_path.name}, sr={sr}Hz)")
     return out_p

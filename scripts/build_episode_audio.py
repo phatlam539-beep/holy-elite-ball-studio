@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Config-driven v4.2 episode audio builder.
+"""Config-driven v4.3 episode audio builder.
 
 Reads episodes/<ep>/script.json audio cues, generates a 48000 Hz stereo bed via
-synth_audio.py (or optional polished FluidSynth MIDI stem via midi_synth.py),
+synth_audio.py (or optional v4.3 de-harshed FluidSynth MIDI stem via midi_synth.py),
 layers real CC0 anime SFX synced to 04_brain/anime_edit_dna.json (`anime_sfx`),
-adds optional trimmed Flow native foley, then masters through:
+supports built-in `punchline_drop` (0.15-0.20s bed mute to <= -28 dB floor followed
+immediately by CC0 `gaan`/`hyoshigi` transient synced at -1f), raises foreground
+Foley presence (+3 to +6 dB relative to bed), then masters through:
   synth_audio.py --preset master --target-lufs -14.0 --tp-db -1.5 --mid-lift-db 5.0
 
 Supports --dry-run (pure stdlib) to validate the audio plan without numpy/ffmpeg.
@@ -56,8 +58,13 @@ def _build_plan(script: dict) -> dict:
     anime_sfx = list(audio.get("anime_sfx", []))
     chord_swaps = list(audio.get("chord_swaps", []))
     silence_gaps = list(audio.get("silence_gaps", []))
+    punchline_drops = list(audio.get("punchline_drops", []))
+    # Convenience single object alias: audio.punchline_drop
+    if isinstance(audio.get("punchline_drop"), dict):
+        punchline_drops.append(audio["punchline_drop"])
     flow_foley = list(audio.get("flow_foley", []))
     midi_score = audio.get("midi_score")
+    foley_duck_db = float(audio.get("foley_duck_db", -4.0))
 
     if not cues:
         hook_s = float(audio.get("phone_hook_ms", 50)) / 1000.0
@@ -73,6 +80,22 @@ def _build_plan(script: dict) -> dict:
             "boost_db": boost,
         })
 
+    normalized_drops = []
+    for pd in punchline_drops:
+        t_hit = float(pd.get("hit_t", pd.get("t", dur * 0.88)))
+        mute_dur = max(0.15, min(0.20, float(pd.get("mute_dur", 0.17))))
+        sfx_key = str(pd.get("sfx", "gaan")).strip().lower()
+        if sfx_key not in ("gaan", "hyoshigi"):
+            sfx_key = "gaan"
+        normalized_drops.append({
+            "hit_t": t_hit,
+            "mute_dur": mute_dur,
+            "floor_db": min(-28.0, float(pd.get("floor_db", -29.0))),
+            "sfx": sfx_key,
+            "gain_db": float(pd.get("gain_db", -0.5)),
+            "lead_frames": int(pd.get("lead_frames", -1)),
+        })
+
     return {
         "ep": script.get("ep", "unknown"),
         "duration": dur,
@@ -81,10 +104,12 @@ def _build_plan(script: dict) -> dict:
         "drone_db": drone_db,
         "bed_floor_db": bed_floor_db,
         "mid_lift_db": float(audio.get("mid_lift_db", 5.0)),
+        "foley_duck_db": foley_duck_db,
         "midi_score": midi_score,
         "cues": cues,
         "anime_sfx": anime_sfx,
         "silence_gaps": silence_gaps,
+        "punchline_drops": normalized_drops,
         "flow_foley": flow_foley,
     }
 
@@ -114,6 +139,61 @@ def _synth_chord_swap(np, base_hz: float, ratio: float, dur_s: float, boost_db: 
     return np.column_stack([l_ch * env * scale, r_ch * env * scale])
 
 
+def apply_punchline_drop(
+    buf,
+    asfx_mod,
+    hit_t: float,
+    fps: int = 24,
+    mute_dur: float = 0.17,
+    floor_db: float = -29.0,
+    sfx_key: str = "gaan",
+    gain_db: float = -0.5,
+    lead_frames: int = -1,
+) -> str:
+    """v4.3 comedic silence-to-GAAN/hyoshigi helper.
+
+    Cleanly attenuates the music bed down to `<= -28 dB` across `0.15-0.20s` right before
+    `hit_t`, then fires the CC0 `gaan`/`hyoshigi` transient synced at `lead_frames` (-1f default).
+    """
+    mute_len = max(0.15, min(0.20, float(mute_dur)))
+    i_end = min(buf.shape[0], int(round(hit_t * SR)))
+    i_start = max(0, int(round((hit_t - mute_len) * SR)))
+    if i_end > i_start:
+        floor_lin = _db_to_lin(min(-28.0, float(floor_db)))
+        fade_n = min(int(0.018 * SR), max(1, (i_end - i_start) // 3))
+        import numpy as np
+        # Ramp smoothly down to bed floor (never hard 0 click, never dead-air below -35 dB post-master)
+        seg = buf[i_start:i_end]
+        seg[:fade_n] *= np.linspace(1.0, floor_lin, fade_n)[:, None]
+        seg[fade_n:] *= floor_lin
+    t_sfx = max(0.0, hit_t + lead_frames / max(1, fps))
+    return asfx_mod.place_anime_sfx(buf, key=sfx_key, t_cut_s=t_sfx, fps=fps, gain_db=gain_db, pan=0.0)
+
+
+def _apply_foley_bed_duck(buf, flow_foley: list[dict], duck_db: float = -4.0) -> None:
+    """Duck music bed gently under foreground Foley action windows (+3 to +6 dB relative presence)."""
+    if not flow_foley or duck_db >= 0.0:
+        return
+    import numpy as np
+    duck_lin = _db_to_lin(max(-9.0, min(-1.5, duck_db)))
+    fade_n = int(0.03 * SR)
+    for item in flow_foley:
+        if not item.get("foreground", False):
+            continue
+        t0 = float(item.get("place_at", 0.0))
+        dur = max(0.05, float(item.get("trim_end", t0 + 0.5)) - float(item.get("trim_start", 0.0))) / max(0.25, float(item.get("speed", 1.0)))
+        i0 = max(0, int(round(t0 * SR)))
+        i1 = min(buf.shape[0], int(round((t0 + dur) * SR)))
+        if i1 - i0 < 4:
+            continue
+        env = np.full(i1 - i0, duck_lin, dtype=np.float64)
+        fn = min(fade_n, len(env) // 3)
+        if fn > 0:
+            env[:fn] = np.linspace(1.0, duck_lin, fn)
+            env[-fn:] = np.linspace(duck_lin, 1.0, fn)
+        buf[i0:i1] *= env[:, None]
+
+
 def _render_flow_foley_stem(plan: dict, work_dir: Path) -> Path | None:
     items = plan["flow_foley"]
     if not items:
@@ -133,11 +213,13 @@ def _render_flow_foley_stem(plan: dict, work_dir: Path) -> Path | None:
         t_out = float(item.get("trim_end", plan["duration"]))
         speed = float(item.get("speed", 1.0))
         place_ms = max(0, int(round(float(item.get("place_at", 0.0)) * 1000.0)))
-        gain_db = float(item.get("gain_db", -6.0))
+        # v4.3: foreground action Foley boosted +3 to +6 dB relative to bed by default
+        default_gain = -1.5 if item.get("foreground", False) else -4.5
+        gain_db = float(item.get("gain_db", default_gain)) + float(item.get("presence_boost_db", 0.0))
         cmd.extend(["-i", str(src)])
         chain = (
             f"[{idx}:a]atrim=start={t_in:.3f}:end={t_out:.3f},asetpts=PTS-STARTPTS,"
-            f"{_atempo_chain(speed)},lowpass=f={int(item.get('lp_hz', 2800))},"
+            f"{_atempo_chain(speed)},lowpass=f={int(item.get('lp_hz', 3600))},"
             f"volume={gain_db:.1f}dB,adelay={place_ms}|{place_ms},"
             f"aresample={SR},aformat=channel_layouts=stereo[ff{idx}]"
         )
@@ -167,7 +249,6 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
     n_target = int(round(dur * SR))
     buf = sa.generate_drone_pad(dur, base_hz=plan["base_hz"], warmth=0.68) * _db_to_lin(plan["drone_db"])
 
-    # Optional polished FluidSynth MIDI score bed (v4.2)
     midi_spec = plan.get("midi_score")
     if midi_spec:
         midi_p = Path(midi_spec["file"]) if isinstance(midi_spec, dict) else Path(midi_spec)
@@ -204,7 +285,9 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
         elif ctype == "chord_swap":
             sa._place(buf, _synth_chord_swap(np, plan["base_hz"], cue["ratio"], cue["dur"], cue["boost_db"]), t0, gain=1.0)
 
-    # DNA-synced real CC0 anime SFX (v4.2) with procedural fallback
+    # Gently duck music bed under foreground Foley action windows (v4.3)
+    _apply_foley_bed_duck(buf, plan["flow_foley"], duck_db=plan["foley_duck_db"])
+
     sfx_sources: list[str] = []
     for item in plan["anime_sfx"]:
         key = str(item.get("sfx") or item.get("type") or "").strip()
@@ -219,12 +302,31 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
             pan=float(item.get("pan", 0.0)),
         )
         sfx_sources.append(f"{key}({src_tag})")
-    if sfx_sources:
-        print(f"OK  ANIME_SFX: {len(sfx_sources)} cues placed -> {', '.join(sfx_sources[:8])}{'...' if len(sfx_sources) > 8 else ''}")
 
     for gap in plan["silence_gaps"]:
         gap_len = min(0.20, max(0.04, float(gap.get("dur", 0.14))))
         sa.apply_silence_gap(buf, float(gap["end_s"]), gap_len_s=gap_len)
+
+    # v4.3 punchline_drop: 0.15-0.20s bed mute to <= -28 dB floor -> CC0 gaan/hyoshigi hit at -1f
+    drop_tags: list[str] = []
+    for pd in plan["punchline_drops"]:
+        tag = apply_punchline_drop(
+            buf,
+            asfx,
+            hit_t=pd["hit_t"],
+            fps=plan["fps"],
+            mute_dur=pd["mute_dur"],
+            floor_db=pd["floor_db"],
+            sfx_key=pd["sfx"],
+            gain_db=pd["gain_db"],
+            lead_frames=pd["lead_frames"],
+        )
+        drop_tags.append(f"{pd['sfx']}@{pd['hit_t']:.2f}s({tag})")
+
+    if sfx_sources:
+        print(f"OK  ANIME_SFX: {len(sfx_sources)} cues placed -> {', '.join(sfx_sources[:8])}{'...' if len(sfx_sources) > 8 else ''}")
+    if drop_tags:
+        print(f"OK  PUNCHLINE_DROP: {', '.join(drop_tags)}")
 
     buf = sa.ensure_bed_floor(buf, floor_db=plan["bed_floor_db"], base_hz=plan["base_hz"])
     out_wav.parent.mkdir(parents=True, exist_ok=True)
@@ -263,7 +365,7 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Config-driven v4.2 episode audio builder.")
+    parser = argparse.ArgumentParser(description="Config-driven v4.3 episode audio builder.")
     parser.add_argument("--ep", required=True, help="Episode slug under episodes/<slug>/")
     parser.add_argument("--script", default=None, help="Optional explicit path to script.json")
     parser.add_argument("--out", default=None, help="Output WAV path (default: tmp/<ep>_audio.wav)")

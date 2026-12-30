@@ -1,0 +1,114 @@
+{
+  "ep": "ep06-wasabi-nose",
+  "title": "Why Wasabi Hits Your Nose, Not Tongue",
+  "format_version": "4.2",
+  "composition_id": "Ep06WasabiNose",
+  "native_resolution": [270, 480],
+  "fps": 24,
+  "duration": 22.0,
+  "scale_anchor": "Wasabi AITC (~99 g/mol tiny volatile gas) vs Chili capsaicin (~305 g/mol heavy oil, ~3x heavier)",
+  "audio": {
+    "bg_music": "fluidsynth_polished_shonen_sushi_duel",
+    "base_hz": 73.42,
+    "drone_level_db": -22.0,
+    "bed_floor_db": -26.0,
+    "mid_lift_db": -3.5,
+    "phone_hook_ms": 40,
+    "cues": [
+      { "type": "hook_punch", "t": 0.04, "gain_db": -1.5 }
+    ],
+    "anime_sfx": [
+      { "sfx": "don", "t": 0.04, "gain_db": -1.0, "pan": 0.0 },
+      { "sfx": "hyoshigi", "t": 2.40, "gain_db": -1.5, "pan": 0.12 },
+      { "sfx": "whoosh", "t": 5.00, "gain_db": -1.5, "pan": 0.25 },
+      { "sfx": "don", "t": 6.40, "gain_db": -2.0, "pan": 0.0 },
+      { "sfx": "whoosh", "t": 9.40, "gain_db": -1.5, "pan": -0.2 },
+      { "sfx": "sting", "t": 11.40, "gain_db": -1.8, "pan": 0.0 },
+      { "sfx": "gaan", "t": 14.40, "gain_db": -0.5, "pan": 0.0 },
+      { "sfx": "kiran", "t": 16.50, "gain_db": -3.0, "pan": 0.1 },
+      { "sfx": "whoosh", "t": 18.80, "gain_db": -1.5, "pan": -0.25 },
+      { "sfx": "pop", "t": 20.40, "gain_db": -1.5, "pan": 0.0 },
+      { "sfx": "hyoshigi", "t": 21.75, "gain_db": -2.0, "pan": 0.0 }
+    ],
+    "chord_swaps": [],
+    "silence_gaps": [
+      { "end_s": 14.36, "dur": 0.08 }
+    ],
+    "flow_foley": []
+  },
+  "beats": [
+    {
+      "id": "shot1_cold_open",
+      "t_start": 0.0,
+      "t_end": 2.42,
+      "caption": "WHY WASABI HITS YOUR NOSE.",
+      "backdrop": "sunburstPop",
+      "bg_mood_brief": "bright_daylight_sushi_bar",
+      "camera": "offCenterL",
+      "polarity": "brightBg",
+      "source": "ep06_shot1_cold_open.mp4"
+    },
+    {
+      "id": "shot2_boss_wasabi",
+      "t_start": 2.42,
+      "t_end": 5.0,
+      "caption": "NOT EVEN HOT. A GAS TRAP.",
+      "backdrop": "screentoneHalftone",
+      "bg_mood_brief": "dramatic_halftone_tension",
+      "camera": "zoomPunch",
+      "polarity": "brightBg",
+      "source": "ep06_s2_boss_wasabi.png"
+    },
+    {
+      "id": "shot3_chili_drop",
+      "t_start": 5.0,
+      "t_end": 9.42,
+      "caption": "CHILI IS HEAVY OIL. STICKS.",
+      "backdrop": "screentoneHalftone",
+      "bg_mood_brief": "bright_manga_paper",
+      "camera": "tiltDown",
+      "polarity": "brightBg",
+      "source": "ep06_shot2_chili_drop.mp4"
+    },
+    {
+      "id": "shot4_wasabi_rocket",
+      "t_start": 9.42,
+      "t_end": 14.42,
+      "caption": "3X LIGHTER. SHOOTS TO NOSE.",
+      "backdrop": "speedStripes",
+      "bg_mood_brief": "bright_manga_paper_mint",
+      "camera": "tiltUp",
+      "polarity": "brightBg",
+      "source": "ep06_shot3_wasabi_rocket.mp4"
+    },
+    {
+      "id": "shot5_exhale_relief",
+      "t_start": 14.42,
+      "t_end": 18.83,
+      "caption": "NOSE ALARM. EXHALE IT OUT.",
+      "backdrop": "shockLightning",
+      "bg_mood_brief": "shock_impact_into_bright_daylight",
+      "camera": "mcu",
+      "polarity": "brightBg",
+      "source": "ep06_shot4_exhale_relief.mp4"
+    },
+    {
+      "id": "shot6_karma_loop",
+      "t_start": 18.83,
+      "t_end": 22.0,
+      "caption": "ONE MORE BITE? MISTAKE.",
+      "backdrop": "sunburstPop",
+      "bg_mood_brief": "bright_daylight_sushi_bar",
+      "camera": "panLR",
+      "polarity": "brightBg",
+      "source": "ep06_shot5_karma_loop.mp4"
+    }
+  ],
+  "upload": {
+    "ig_caption": "Wasabi barely burns your tongue compared to chili. Its active compound (allyl isothiocyanate) weighs about 99 g/mol and vaporizes at mouth temperature, riding air up into your nasal cavity where it fires TRPA1 nerves. Chili capsaicin is about 3x heavier (305 g/mol) and oily, so it stays stuck on your tongue's TRPV1 sensors. Next time you take a giant scoop, try exhaling slowly through your nose to push the vapor out before panicking. Tag the friend who mistakes it for guacamole. #bodyscience #foodscience #biology #sushi #holyeliteball",
+    "tiktok_caption": "Have you ever swallowed too much wasabi and blamed the heat? It weighs about a third of chili capsaicin, so it floats straight up your nose instead of sticking to your tongue. #bodyscience #foodscience #sushi #holyeliteball",
+    "yt_title": "Why Wasabi Hits Your Nose, Not Your Tongue",
+    "yt_description": "Why a tiny dab of wasabi stabs your nose instead of lingering on your tongue like chili peppers. Allyl isothiocyanate (AITC, ~99 g/mol) turns into a light vapor inside your warm mouth and travels retronasally into your nose, where it activates TRPA1 irritant channels on the trigeminal nerve. Capsaicin from chili peppers (~305 g/mol, roughly 3x heavier) is a fat-soluble molecule that clings to oral TRPV1 heat receptors instead. Most restaurant sushi paste also uses horseradish dyed green because real wasabi is rare, and both plants generate AITC from sinigrin when grated.\n\n#Shorts #bodyscience #foodscience #biology #sushi #holyeliteball",
+    "pinned_comment": "Sinigrin -> myrosinase -> AITC (~99.15 g/mol, TRPA1, covalent cysteine gating) vs capsaicin (~305.41 g/mol, TRPV1). Verified PMIDs: 14712238, 15046718, 9349813, 17170560, 12200338, 21575683, 26263397, 15537302."
+  }
+}

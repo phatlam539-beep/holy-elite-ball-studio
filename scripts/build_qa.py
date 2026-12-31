@@ -252,9 +252,15 @@ def build_props_qa(plates_dir: Path, out_path: Path, prop_lock_json: Path | None
     cols = min(6, len(imgs))
     rows = (len(imgs) + cols - 1) // cols
     swatch_h = 0
+    outfit_note = ""
     swatches: list[tuple[str, str]] = []
     if prop_lock_json and prop_lock_json.is_file():
         data = json.loads(prop_lock_json.read_text(encoding="utf-8"))
+        ol = data.get("outfit_lock")
+        if isinstance(ol, dict):
+            outfit_note = f"OUTFIT_LOCK: {str(ol.get('preset', ol.get('name', '')))[:24]} | {str(ol.get('summary', ol.get('colors', '')))[:58]}"
+        elif isinstance(ol, str) and ol.strip():
+            outfit_note = f"OUTFIT_LOCK: {ol.strip()[:80]}"
         pl = data.get("prop_lock", data)
         if isinstance(pl, dict):
             for k, v in pl.items():
@@ -264,20 +270,25 @@ def build_props_qa(plates_dir: Path, out_path: Path, prop_lock_json: Path | None
                     for sk, sv in v.items():
                         if isinstance(sv, str) and sv.startswith("#") and len(sv) == 7:
                             swatches.append((f"{k}.{sk}", sv))
-    if swatches:
-        swatch_h = 58
+    if swatches or outfit_note:
+        swatch_h = (58 if swatches else 0) + (28 if outfit_note else 0)
 
     sheet = Image.new("RGB", (cols * tw, rows * (th + 30) + swatch_h), INK_COLOR)
     draw = ImageDraw.Draw(sheet)
     f_lbl = get_font(12)
 
+    if outfit_note:
+        draw.rectangle((0, 0, sheet.width, 26), fill=BG_COLOR, outline=GOLD, width=1)
+        draw.text((12, 7), outfit_note, fill=GOLD, font=f_lbl)
+
     if swatches:
+        sy = 28 if outfit_note else 0
         sx = 12
         for name, hx in swatches[:8]:
             rgb = tuple(int(hx[i : i + 2], 16) for i in (1, 3, 5))
-            draw.rectangle((sx, 10, sx + 34, 44), fill=rgb, outline=WHITE, width=2)
-            draw.text((sx + 40, 14), name[:14], fill=GOLD, font=f_lbl)
-            draw.text((sx + 40, 28), hx, fill=WHITE, font=f_lbl)
+            draw.rectangle((sx, sy + 10, sx + 34, sy + 44), fill=rgb, outline=WHITE, width=2)
+            draw.text((sx + 40, sy + 14), name[:14], fill=GOLD, font=f_lbl)
+            draw.text((sx + 40, sy + 28), hx, fill=WHITE, font=f_lbl)
             sx += 196
 
     for idx, p in enumerate(imgs):

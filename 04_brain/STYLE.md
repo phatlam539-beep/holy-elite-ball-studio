@@ -1,13 +1,18 @@
-# Holy Elite Ball — Style & Production Lock (v4.3 — Sharp Anime Post-Mortem Edition)
+# Holy Elite Ball — Style & Production Lock (v4.4 — Raw Blunt Comedy, Outfit Rotation & Authentic Anime OST)
 
-Single source of truth for visual identity, prop continuity, pacing, dynamic anime backgrounds, camera grammar, varied comic captions, manga SFX bounds, side-profile anatomy, audio mastering, and prompt guardrails. Read this **before** drafting any script, Flow/Nano Banana prompt, or Remotion composition. *(Where v4.3 overrides older v3.x/v4.1/v4.2 lines in `AGENTS.md`, this file wins. Legacy `ep01`–`ep06` remain locked under their original rules and must NOT be re-rendered.)*
+Single source of truth for visual identity, per-episode outfit rotation, prop continuity, blunt everyday comedy + real biology anchors, pacing, dynamic anime backgrounds, camera grammar, varied comic captions, manga SFX bounds, side-profile X-ray anatomy, authentic Japanese anime OST mastering, and prompt guardrails. Read this **before** drafting any script, Flow/Nano Banana prompt, or Remotion composition. *(Where v4.4 overrides older v3.x/v4.1/v4.2/v4.3 lines in `AGENTS.md`, this file wins. Legacy `ep01`–`ep06` remain locked under their original rules and must NOT be re-rendered.)*
 
-## 1. Protagonist Lock — `Jay_Anime` & Prop Continuity (`prop_lock`)
-- **Skin tone & identity lock:** Young Black man, warm **dark-brown skin** (`#6E4229` mid / `#4A2918` shadow / `#8C5A3B` highlight), neat short cornrow braids, left eyebrow slit, small silver stud earrings, layered silver chains — keep consistent across every Flow clip, Nano Banana anchor plate, and close-up.
-- **Hard prompt ban:** NEVER use `"pale"`, `"fair"`, `"light-skinned"`, `"flushed white"`, or `"ghostly pale"`. NEVER prompt extreme cheek-balloon inflation that pops off abruptly between frames.
-- **Cute-Anime Acting:** Big expressive eyes with crisp multi-dot hard 2-tone cel catchlights, diagonal rosy-pink blush hatches (`///`) on dark-brown cheeks, puffed pouts, squiggly `w` mouth, shimmering teary shock eyes, floating manga pixel emotes (`💢`, `✦`, `♡`, `♪`, `💦`, `!!`).
-- **Hero Prop Continuity Lock (`prop_lock`, Ep 07+):** Every recurring prop (food, cup, ice cream, tool, organ hue) MUST declare exact shape + hex color in `script.json -> prop_lock` and pass a **side-by-side 0-credit Nano Banana contact sheet** (`build_qa.py --mode props`) **BEFORE spending any Veo credits**.
+## 1. Protagonist Lock — `Jay_Anime`, Outfit Rotation (`outfit_lock`) & Prop Continuity (`prop_lock`)
+- **Identity Lock != Outfit Lock (v4.4 — `characters/jay_anime_profile.md`):** Preserve Jay's **identity** 100% — young Black man (~22), rich **dark-brown skin** (`#6E4229` mid / `#4A2918` shadow / `#8C5A3B` highlight), neat short cornrow braids with tiny silver beads, left eyebrow slit, small silver stud earrings — while **ROTATING Jay's outfit every episode** to match the setting (e.g., vermilion-red `#E63946` & white soccer kit for Ep 07, gym tank for lifting, streetwear tee for food, loungewear for sleep). Every `format_version >= "4.4"` episode **MUST** declare `outfit_lock` in `script.json` and verify it in `build_qa.py --mode props`.
+- **Hard prompt ban:** NEVER use `"pale"`, `"fair"`, `"light-skinned"`, `"flushed white"`, or `"ghostly pale"` (for shock/dread use crisp vertical **blue-indigo forehead doom shadow lines** *over* `#6E4229` skin). NEVER prompt extreme cheek-balloon inflation or baked `✦` sparkles on sleeves/grass.
+- **Raw Expressive Anime Acting (*Gintama* / *Grand Blue* / *Nichijou*):** Big expressive eyes with crisp multi-dot hard 2-tone cel catchlights, raw comedic agony grimaces, dot-eye freezes, dizzy `@ @` spirals, shimmering teary shock eyes, crisp sweat drops, floating soul/spirit gags.
+- **Hero Prop Continuity Lock (`prop_lock`, Ep 07+):** Every recurring prop (soccer ball diameter + height, food, cup, organ hue) MUST declare exact shape + hex color in `script.json -> prop_lock` and pass a **side-by-side 0-credit Nano Banana contact sheet** (`build_qa.py --mode props`) **BEFORE spending any Veo credits**.
 - **16-Bit SNES Pixel Crispness:** Bold `#12102B` / `#090C14` pixel outlines, flat 2–3 tone cel shading, visible square pixels — NO smooth vector or variable g-pen lineart so `pixelize_video.py --max-colors 64` stays razor-sharp.
+
+## 1B. Raw Blunt Comedy & Real Science Anchors (v4.4 Pillar 1)
+- **Zero Euphemistic Riddles:** Keep visuals 100% platform-safe (NO nudity, NO explicit genital closeups, NO blood/gore), **BUT** keep on-screen copy blunt, cheeky, everyday, and funny. Plain everyday body words (`BALLS`, `NUT SHOT`, `FART`, `POOP`) are **required** when relevant — never sanitize into confusing riddles like `"LOW HIT"` or `"THEY"`.
+- **Mandatory Real Biology Anchors:** Every `v4.4` episode MUST display **`>= 2` punchy real science anchors** via `PixelPillCallout` (e.g., `KIDNEY ORIGIN`, `T10-L1 NERVE`, `SLOW C-FIBERS = 1s LAG`, `REFERRED PAIN`, `VAGUS NAUSEA`).
+- **Full-Path Side-Profile X-Ray Anatomy:** For internal mechanisms, show a bold head-to-upper-thigh **side-profile medical-textbook X-ray** (*Cells at Work!* / *Dr. STONE* clarity) depicting the full uninterrupted organ path down to the **real destination** (e.g., golden orbs descending all the way to the bottom pelvic pouch `y ~ 385–415`, never stopping mid-belly!).
 
 ## 2. Dynamic Japanese Anime Backdrop System (NO Monotonous Dark `#12102B`!)
 **Ep 07+ MUST switch emotional backdrop mood at least 3 times per episode** using `AnimeBackdrop2D.tsx` (pure Canvas 2D, integer pixel-snapped, zero WebGL, zero blur):
@@ -56,32 +61,35 @@ Single source of truth for visual identity, prop continuity, pacing, dynamic ani
 - **Pop-in:** Frame-0 hook stays full `baseSize` (`13px` native); beats after `f000` snap via 3f integer `fontSize` squash-stretch (`0.80 -> 1.15 -> 1.0`).
 - **Giant Manga Katakana SFX (`MangaSfxStamp.tsx`):** `sm` (`14px`), `md` (`20px`), `lg` (`28px`), `titan` (`36px`), 3-layer ink/rim/fill, stepped diagonal glyphs, 2f slam-in, clamped strictly inside `x: 18..224, y: 65..365` with `excludeBoxes` collision nudging so nothing clips off-edge or overlaps Jay's face.
 
-## 6. Upgraded Audio Pipeline (v4.3 — Smooth Climax, Foley Presence & Punchline Drop)
-- **Zero 8-bit chiptune** (retired).
-- **FluidSynth Studio Polish (`scripts/midi_synth.py`, v4.3 — D11):**
+## 6. Authentic Japanese Anime Comedy OST Pipeline (v4.4 — see `04_brain/ANIME_AUDIO_BIBLE_v4_4.md`)
+- **Zero 8-bit chiptune** AND **zero cheesy 90s sitcom / Flash-game GM beds** — **HARD-BANNED GM Programs (`v4.4`):** `29` (Overdriven Guitar), `30` (Distortion Guitar), `36` (Slap Bass 1), `37` (Slap Bass 2), `62` (Synth Brass 1), `63` (Synth Brass 2).
+- **Approved SoundFont & Palette:** Prefer **`GeneralUser-GS.sf2`** (permissive v2.0 license; fallback `MuseScore_General.sf2` MIT) using acoustic-orchestral + Japanese comedy presets (pizzicato/staccato/tremolo strings, timpani, tuba/horn, tubular bells, glockenspiel, marimba, woodblock, taiko, shamisen, koto, shakuhachi, bassoon/oboe/clarinet/flute).
+- **FluidSynth Studio Polish (`scripts/midi_synth.py`):**
   - Disable dry internal FluidSynth reverb/chorus (`-R 0 -C 0`).
-  - **De-harsh `2.5–5 kHz` GM resonance:** Apply gentle subtractive EQ notches (`3.4 kHz` `-2.8 dB`, `4.6 kHz` `-2.0 dB` + warm `180 Hz` `+1.0 dB`, `8.5 kHz` `+0.8 dB`) + soft `acompressor` dynamic taming across `2–5 kHz` so GM electric guitar/brass/synth stop sounding MIDI-gamey or piercing at climax.
-  - Keep comedy-relief cues snappy and playful (avoid sad-movie ballad dips unless the story explicitly calls for tragedy).
-  - Deterministic studio plate/hall convolution reverb (`afir`), gentle stereo widening, subtle `tanh` analog glue.
-- **Diegetic Foley Presence (v4.3 — D11):** Foreground action Foley (exhale, crunch, sip, gasp, slam) sits **`+3 to +6 dB`** higher relative to the music bed during foreground action windows (default `flow_foley` gain bumped up cleanly with `foley_duck_db` bed support).
-- **Built-in `punchline_drop` Helper (v4.3 — D11):** Clean **`0.15–0.20s`** comedic beat cut to `<= -28 dB` bed floor immediately followed by CC0 `gaan` or `hyoshigi` transient synced at **`-1f`** (`-42 ms` early) before looping cleanly.
+  - **De-harsh `2.5–5 kHz` GM resonance:** Apply gentle subtractive EQ notches (`3.4 kHz` `-2.8 dB`, `4.6 kHz` `-2.0 dB` + warm `180 Hz` `+1.0 dB`, `8.5 kHz` `+0.8 dB`) + soft dynamic `2.5–5 kHz` suppression + deterministic studio plate/hall convolution reverb (`afir`), gentle stereo widening, subtle `tanh` analog glue.
+- **Diegetic Foley Presence:** Foreground action Foley (ball thump, anime gasp, sneaker squeak, crunch, exhale) sits **`+3 to +6 dB`** higher relative to the music bed during foreground action windows.
+- **Heavy Resonant `GAAAN!!` `punchline_drop` (v4.4):** Clean **`0.15–0.20s`** comedic beat *ma* cut to `<= -28 dB` bed floor immediately followed by **`gaan_resonant_v44`** (**`0.65–0.90s`** low orchestral brass/timpani/tubular-bell shock chord + CC0 `gaan_gong.wav`) synced at **`-1f`** (`-42 ms` early) before looping cleanly.
 - **Real CC0 Anime SFX (`assets/sfx/anime_cc0/` + `scripts/anime_sfx.py`):** Verified CC0 1.0 WAVs mapped via `04_brain/anime_edit_dna.json`.
 - **Mastering targets (final MP4, `48000 Hz` stereo AAC `192k`):**
   - Integrated loudness: **`-14.0 LUFS`** (`±0.5 LU`) · **LRA: `1.5–3.0 LU`** · **True Peak: `<= -1.5 dBFS`**
-  - Phone-speaker mid-band (`200–2500 Hz`): **`-23.5..-19.5 dBFS` RMS** (target `-21..-22 dBFS`)
-  - **Dead-air guard:** No silence dips **`< -35 dB`** outside brief intentional `punchline_drop` / cliff beats **`<= 0.2s`**.
+  - Phone-speaker mid-band (`200–2500 Hz`): **`-23.5..-19.5 dBFS` RMS** (target `-20.5..-22.0 dBFS`)
+  - **Dead-air guard:** No silence dips **`< -35 dB`** outside brief intentional `punchline_drop` / *ma* beats **`<= 0.2s`**.
 
-## 7. Pre-Publish Copy & Sync Checklist (v4.3 — D10)
+## 7. Pre-Publish Copy & Sync Checklist (v4.4)
+- **Blunt Copy + Real Anchors:** Check zero over-sanitized riddles and `>= 2` real biology anchors on screen.
 - **IG Pinned Comment length gate:** **`<= 1,800` characters** (IG rejects comments `> ~2,200` chars). If sources push longer, auto-split into pinned core + source-PMID reply.
-- **Copy/Visual Action Sync:** Human-review check that `upload.md` describes the **exact visible action** (e.g., open-mouth vs nose exhale).
+- **Copy/Visual Action Sync:** Human-review check that `upload.md` describes the **exact visible action**.
 - **No Spoiler Gags:** Never place a caption that spoils a visual punchline before the visual reveal lands.
 - **Device Reminder:** Final color & speaker check on **iPad Pro M5 / iPhone** (never trust X1407CA 45% NTSC screen).
 
 ## PART C: LEARNED CORRECTIONS
-- Lock hero props (`prop_lock`) + inspect 0-cr Nano Banana contact sheet (`--mode props`) before Veo spend.
+- Separate `Identity Lock` vs per-episode `outfit_lock` (`characters/jay_anime_profile.md`) — never repeat charcoal hoodie across mismatched sports/lifestyle settings.
+- Use blunt, funny everyday body words (`BALLS`, `NUT SHOT`, `FART`, `POOP`) with `>= 2` real science anchors — zero euphemistic riddles.
+- Show full head-to-upper-thigh side-profile X-ray anatomy all the way to the real destination (`y ~ 385–415`, never stopping mid-belly).
+- Ban cheesy GM `29,30,36,37,62,63` presets; use `GeneralUser-GS.sf2` + orchestral/Japanese comedy palette + heavy resonant `0.65–0.90s` `GAAAN!!` shock chord (`04_brain/ANIME_AUDIO_BIBLE_v4_4.md`).
+- Lock hero props (`prop_lock`: diameter, height, zero double-balls, zero stray `✦` sparkles) + inspect 0-cr Nano Banana contact sheet (`--mode props`) before Veo spend.
 - Measure landmark `(x, y)` coordinates on pixelized PNG grids (`--mode grid`) — never blind-hardcode callout/wind origins.
 - Clamp every `MangaSfxStamp` & emote inside `x: 18..224, y: 65..365` with `excludeBoxes` (`face_bbox`) so zero glyphs clip off-edge or cover eyes/mouth.
 - Use crisp anime wipes (`mangaDiagonalSlash`, `speedLineSweep`, `panelTear`, `shutterFlash`, `petalBurst`) — ZERO wavy dashed-line wipes and ZERO `WarpTunnelCanvas`.
 - Rotate `>= 3` caption styles per episode (incl. `cleanOutline` / `spikyShout`) — no rigid RPG box across the whole reel.
-- Always pair comparison numbers with plain units (`305 MASS`, `99 g/mol`, `3X LIGHTER`).
-- Keep `ep01`–`ep06` finals and compositions untouched; gate all v4.3 rules strictly to `ep07+` / `format_version >= "4.3"`.
+- Keep `ep01`–`ep06` finals and compositions untouched; gate all v4.4 rules strictly to `format_version >= "4.4"`.

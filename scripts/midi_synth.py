@@ -28,6 +28,85 @@ sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# v4.4 hard-banned GM presets (cheesy Overdrive/Distortion Guitar, Slap Bass, Synth Brass)
+BANNED_V44_PROGRAMS: dict[int, str] = {
+    29: "Overdriven Guitar",
+    30: "Distortion Guitar",
+    36: "Slap Bass 1",
+    37: "Slap Bass 2",
+    62: "Synth Brass 1",
+    63: "Synth Brass 2",
+}
+
+
+def check_midi_banned_programs(midi_path: Path | str) -> list[tuple[int, int, str]]:
+    """Return list of (channel, program, name) hits violating v4.4 Anime Audio Bible banned presets."""
+    import mido
+
+    hits: list[tuple[int, int, str]] = []
+    mid = mido.MidiFile(str(midi_path))
+    for trk in mid.tracks:
+        for msg in trk:
+            if msg.type == "program_change" and msg.channel != 9 and msg.program in BANNED_V44_PROGRAMS:
+                hits.append((msg.channel, msg.program, BANNED_V44_PROGRAMS[msg.program]))
+    return hits
+
+
+def synth_resonant_gaan_chord(
+    sr: int = 48000,
+    dur_s: float = 0.85,
+    root_hz: float = 73.42,
+) -> np.ndarray:
+    """v4.4 heavy resonant Japanese anime shock chord (0.65-0.90s orchestral/tubular-bell doom tail).
+
+    Combines a dark minor-2nd/tritone low brass-string cluster, timpani sub-drop,
+    and metallic tubular-bell toll partials — replaces thin dry 'gaan' tap.
+    """
+    n = int(round(max(0.65, min(1.2, dur_s)) * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+
+    # 1. Timpani / taiko sub punch (pitch drops smoothly to root)
+    f_sub = (root_hz * 0.82) + (root_hz * 1.45) * np.exp(-t * 16.0)
+    sub = np.sin(2.0 * np.pi * np.cumsum(f_sub / sr)) * np.exp(-t * 3.8) * 0.62
+
+    # 2. Dark orchestral cluster (root, minor 2nd tension, tritone, minor 9th/fifth bell)
+    ratios_l = (1.0, 1.0595, 1.4142, 2.0, 2.9966, 4.0)
+    ratios_r = (1.002, 1.0615, 1.4112, 2.003, 3.001, 4.006)
+    cl_l = np.zeros(n, dtype=np.float64)
+    cl_r = np.zeros(n, dtype=np.float64)
+    for idx, (rl, rr) in enumerate(zip(ratios_l, ratios_r)):
+        fl = root_hz * 2.0 * rl
+        fr = root_hz * 2.0 * rr
+        decay = 2.5 + idx * 0.35
+        amp = 0.28 / (1.0 + 0.25 * idx)
+        # Warm brass-like odd+even harmonic blend (filtered to avoid piercing 2.5-5 kHz harshness)
+        wl = np.sin(2.0 * np.pi * fl * t) + 0.35 * np.sin(4.0 * np.pi * fl * t) + 0.14 * np.sin(6.0 * np.pi * fl * t)
+        wr = np.sin(2.0 * np.pi * fr * t) + 0.35 * np.sin(4.0 * np.pi * fr * t) + 0.14 * np.sin(6.0 * np.pi * fr * t)
+        cl_l += wl * np.exp(-t * decay) * amp
+        cl_r += wr * np.exp(-t * decay) * amp
+
+    # 3. Tubular bell metallic toll (inharmonic overtones decaying 0.75-0.90s)
+    bell_hz = root_hz * 4.0
+    bell = (
+        0.22 * np.sin(2.0 * np.pi * bell_hz * t) * np.exp(-t * 2.1)
+        + 0.15 * np.sin(2.0 * np.pi * bell_hz * 1.498 * t) * np.exp(-t * 2.7)
+        + 0.11 * np.sin(2.0 * np.pi * bell_hz * 2.004 * t) * np.exp(-t * 3.4)
+        + 0.06 * np.sin(2.0 * np.pi * bell_hz * 2.756 * t) * np.exp(-t * 4.6)
+    )
+
+    attack = np.minimum(1.0, t / 0.008)
+    fade_out = np.minimum(1.0, np.maximum(0.0, (dur_s - t) / 0.09))
+    env = attack * fade_out
+
+    l_ch = (sub + cl_l + bell * 0.92) * env
+    r_ch = (sub + cl_r + bell * 1.08) * env
+    arr = np.column_stack([l_ch, r_ch])
+
+    # Gentle low-pass at 3.8 kHz to keep it massive, rich, and zero ear-pierce
+    arr = sosfilt(butter(2, 3800.0 / (sr * 0.5), btype="low", output="sos"), arr, axis=0)
+    pk = float(np.max(np.abs(arr))) + 1e-9
+    return (arr / pk) * 0.92
+
 
 def find_fluidsynth() -> Path:
     """Locate portable tools/fluidsynth/**/fluidsynth.exe or system fluidsynth on PATH."""
@@ -48,12 +127,18 @@ def find_fluidsynth() -> Path:
 
 
 def find_soundfont(preferred: Path | None = None) -> Path:
-    """Locate an installed .sf2/.sf3 SoundFont under tools/audio/soundfonts/."""
+    """Locate an installed .sf2/.sf3 SoundFont under tools/audio/soundfonts/ (v4.4 prefers GeneralUser-GS)."""
     if preferred is not None and preferred.is_file():
         return preferred
     sf_dir = ROOT / "tools" / "audio" / "soundfonts"
     if sf_dir.is_dir():
-        for name in ("MuseScore_General.sf2", "FluidR3_GM.sf2", "GeneralUser_GS.sf2", "GeneralUser GS v1.471.sf2"):
+        for name in (
+            "GeneralUser-GS.sf2",
+            "GeneralUser_GS.sf2",
+            "GeneralUser GS v1.471.sf2",
+            "MuseScore_General.sf2",
+            "FluidR3_GM.sf2",
+        ):
             cand = sf_dir / name
             if cand.is_file():
                 return cand
@@ -202,12 +287,18 @@ def render_midi_to_wav(
     chorus: bool = False,
     polish: bool = True,
     wet_mix: float = 0.24,
+    strict_v44: bool = False,
 ) -> Path:
-    """Render multi-track MIDI to stereo PCM WAV using FluidSynth CLI (+ v4.3 de-harsh studio polish)."""
+    """Render multi-track MIDI to stereo PCM WAV using FluidSynth CLI (+ v4.4 de-harsh studio polish)."""
     midi_p = Path(midi_path)
     out_p = Path(out_wav)
     if not midi_p.is_file():
         raise FileNotFoundError(f"MIDI file not found: {midi_p}")
+    if strict_v44:
+        banned_hits = check_midi_banned_programs(midi_p)
+        if banned_hits:
+            desc = ", ".join(f"ch{c}:prog{p}({nm})" for c, p, nm in banned_hits)
+            raise ValueError(f"v4.4 banned GM preset(s) detected in {midi_p.name}: {desc}")
     out_p.parent.mkdir(parents=True, exist_ok=True)
 
     fs_exe = find_fluidsynth()
@@ -235,6 +326,6 @@ def render_midi_to_wav(
         if polish:
             polish_fluidsynth_wav(target, out_p, sr=sr, wet_mix=wet_mix)
 
-    tag = "POLISHED_V43" if polish else "DRY"
+    tag = "POLISHED_V44" if polish else "DRY"
     print(f"OK  MIDI_SYNTH[{tag}]: {out_p.name} ({out_p.stat().st_size:,} bytes, sf={sf_path.name}, sr={sr}Hz)")
     return out_p

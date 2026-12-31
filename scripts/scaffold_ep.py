@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Scaffold a clean Holy Elite Ball v4.3 (Sharp Anime Post-Mortem Edition) episode.
-
-Defaults to 18.5s (444f @ 24fps, 6 snappy beats <= 3.2s each), `prop_lock`, per-shot
-`face_bbox`, >= 3 anime backdrops, >= 3 varied caption styles (cleanOutline, ribbonSlant,
-stampBar, spikyShout), side_profile anatomy flag, crisp non-wavy wipes (mangaDiagonalSlash,
-speedLineSweep, panelTear), `punchline_drop` audio cue, and IG Pinned Comment <= 1,800 chars.
-"""
+"""Scaffold a clean Holy Elite Ball v4.4 (Blunt Comedy + Outfit Rotation + Anime OST) episode."""
 
 from __future__ import annotations
 
@@ -60,12 +54,19 @@ def scaffold_episode(
     script = {
         "ep": ep,
         "title": title,
-        "format_version": "4.3",
+        "format_version": "4.4",
         "composition_id": comp,
         "native_resolution": [270, 480],
         "fps": 24,
         "duration": d,
         "scale_anchor": scale_anchor,
+        "science_anchors": ["REAL MECHANISM #1", "REAL MECHANISM #2"],
+        "outfit_lock": {
+            "preset": "REPLACE_PER_EPISODE_OUTFIT",
+            "summary": "Rotate Jay_Anime outfit per setting (see characters/jay_anime_profile.md)",
+            "primary_color": "#E63946",
+            "secondary_color": "#12182B",
+        },
         "prop_lock": {
             "hero_prop": {
                 "name": "REPLACE_PROP_NAME",
@@ -103,7 +104,8 @@ def scaffold_episode(
                 "hit_t": b4,
                 "mute_dur": 0.17,
                 "floor_db": -29.0,
-                "sfx": "gaan",
+                "sfx": "gaan_resonant_v44",
+                "tail_s": 0.82,
                 "gain_db": -0.5,
                 "lead_frames": -1,
             },

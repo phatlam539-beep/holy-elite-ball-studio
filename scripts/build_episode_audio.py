@@ -84,9 +84,9 @@ def _build_plan(script: dict) -> dict:
     for pd in punchline_drops:
         t_hit = float(pd.get("hit_t", pd.get("t", dur * 0.88)))
         mute_dur = max(0.15, min(0.20, float(pd.get("mute_dur", 0.17))))
-        sfx_key = str(pd.get("sfx", "gaan")).strip().lower()
-        if sfx_key not in ("gaan", "hyoshigi"):
-            sfx_key = "gaan"
+        sfx_key = str(pd.get("sfx", "gaan_resonant_v44")).strip().lower()
+        if sfx_key not in ("gaan", "gaan_resonant_v44", "hyoshigi"):
+            sfx_key = "gaan_resonant_v44"
         normalized_drops.append({
             "hit_t": t_hit,
             "mute_dur": mute_dur,
@@ -94,6 +94,7 @@ def _build_plan(script: dict) -> dict:
             "sfx": sfx_key,
             "gain_db": float(pd.get("gain_db", -0.5)),
             "lead_frames": int(pd.get("lead_frames", -1)),
+            "tail_s": float(pd.get("tail_s", 0.85)),
         })
 
     return {
@@ -146,14 +147,18 @@ def apply_punchline_drop(
     fps: int = 24,
     mute_dur: float = 0.17,
     floor_db: float = -29.0,
-    sfx_key: str = "gaan",
+    sfx_key: str = "gaan_resonant_v44",
     gain_db: float = -0.5,
     lead_frames: int = -1,
+    root_hz: float = 73.42,
+    tail_s: float = 0.82,
 ) -> str:
-    """v4.3 comedic silence-to-GAAN/hyoshigi helper.
+    """v4.4 comedic silence-to-heavy-resonant-GAAAN/hyoshigi helper.
 
     Cleanly attenuates the music bed down to `<= -28 dB` across `0.15-0.20s` right before
-    `hit_t`, then fires the CC0 `gaan`/`hyoshigi` transient synced at `lead_frames` (-1f default).
+    `hit_t` (deliberate comedic *ma*), then fires either the heavy resonant v4.4 orchestral/
+    tubular-bell `GAAAN!!` chord (0.65-0.90s tail layered with CC0 `gaan_gong.wav`) or
+    CC0 `gaan`/`hyoshigi` synced at `lead_frames` (-1f default).
     """
     mute_len = max(0.15, min(0.20, float(mute_dur)))
     i_end = min(buf.shape[0], int(round(hit_t * SR)))
@@ -162,11 +167,20 @@ def apply_punchline_drop(
         floor_lin = _db_to_lin(min(-28.0, float(floor_db)))
         fade_n = min(int(0.018 * SR), max(1, (i_end - i_start) // 3))
         import numpy as np
-        # Ramp smoothly down to bed floor (never hard 0 click, never dead-air below -35 dB post-master)
         seg = buf[i_start:i_end]
         seg[:fade_n] *= np.linspace(1.0, floor_lin, fade_n)[:, None]
         seg[fade_n:] *= floor_lin
     t_sfx = max(0.0, hit_t + lead_frames / max(1, fps))
+    if sfx_key in ("gaan_resonant_v44", "resonant_gaan"):
+        import midi_synth as ms
+        chord = ms.synth_resonant_gaan_chord(sr=SR, dur_s=max(0.65, min(0.95, tail_s)), root_hz=root_hz)
+        i0 = int(round(t_sfx * SR))
+        if i0 < buf.shape[0]:
+            nc = min(chord.shape[0], buf.shape[0] - i0)
+            buf[i0 : i0 + nc] += chord[:nc] * _db_to_lin(gain_db - 1.0)
+        cc0_tag = asfx_mod.place_anime_sfx(buf, key="gaan", t_cut_s=t_sfx, fps=fps, gain_db=gain_db - 1.5, pan=0.0)
+        asfx_mod.place_anime_sfx(buf, key="hyoshigi", t_cut_s=t_sfx, fps=fps, gain_db=gain_db - 5.5, pan=0.05)
+        return f"resonant_v44({tail_s:.2f}s)+{cc0_tag}"
     return asfx_mod.place_anime_sfx(buf, key=sfx_key, t_cut_s=t_sfx, fps=fps, gain_db=gain_db, pan=0.0)
 
 
@@ -258,7 +272,7 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
             import midi_synth as ms
             with tempfile.TemporaryDirectory(prefix="midbed_") as mtd:
                 mwav = Path(mtd) / "score.wav"
-                ms.render_midi_to_wav(midi_p, mwav, sr=SR, polish=True)
+                ms.render_midi_to_wav(midi_p, mwav, sr=SR, polish=True, strict_v44=bool(midi_spec.get("strict_v44", False)) if isinstance(midi_spec, dict) else False)
                 md, msr = sf.read(str(mwav), always_2d=True)
                 if msr == SR:
                     gain = _db_to_lin(float(midi_spec.get("gain_db", -2.0)) if isinstance(midi_spec, dict) else -2.0)
@@ -320,6 +334,8 @@ def build_audio(plan: dict, out_wav: Path, skip_master: bool = False) -> Path:
             sfx_key=pd["sfx"],
             gain_db=pd["gain_db"],
             lead_frames=pd["lead_frames"],
+            root_hz=plan["base_hz"],
+            tail_s=pd.get("tail_s", 0.82),
         )
         drop_tags.append(f"{pd['sfx']}@{pd['hit_t']:.2f}s({tag})")
 

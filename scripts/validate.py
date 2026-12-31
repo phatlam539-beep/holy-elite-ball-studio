@@ -549,6 +549,49 @@ def check_v43_rules(data: dict, up_txt: str, ep_slug: str, beats: list, fails: l
         warns.append(f"{ep_slug}: duration {data.get('duration')}s > 20.0s soft cap (target 17.0-20.0s unless continuous_action:true)")
 
 
+def check_v44_rules(data: dict, script_path: Path, ep_slug: str, beats: list, fails: list[str], warns: list[str]) -> None:
+    """Strictly gated v4.4 rules (format_version >= '4.4' ONLY — Ep 01-06 & v4.3 stay untouched)."""
+    if not data.get("outfit_lock"):
+        fails.append(f"{ep_slug}: v4.4 requires 'outfit_lock' declaring Jay_Anime's per-episode outfit (separate from Identity Lock)")
+
+    # Require >= 2 blunt real biology callout anchors across beats (or science_anchors list)
+    callout_count = sum(len(b.get("callouts", [])) for b in beats if isinstance(b, dict))
+    anchor_count = len(data.get("science_anchors", [])) if isinstance(data.get("science_anchors"), list) else 0
+    if max(callout_count, anchor_count) < 2:
+        fails.append(f"{ep_slug}: v4.4 requires >= 2 real biology anchors/callouts on screen (found callouts={callout_count}, science_anchors={anchor_count})")
+
+    # Check MIDI file for hard-banned v4.4 GM presets (Overdrive/Distortion Guitar, Slap Bass, Synth Brass)
+    midi_spec = data.get("audio", {}).get("midi_score")
+    midi_file: Path | None = None
+    if isinstance(midi_spec, dict) and midi_spec.get("file"):
+        p = Path(str(midi_spec["file"]))
+        midi_file = p if p.is_absolute() else (ROOT / p)
+    elif isinstance(midi_spec, str) and midi_spec.strip():
+        p = Path(midi_spec.strip())
+        midi_file = p if p.is_absolute() else (ROOT / p)
+    if midi_file is not None and midi_file.is_file():
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            import midi_synth as ms
+            hits = ms.check_midi_banned_programs(midi_file)
+            if hits:
+                desc = ", ".join(f"ch{c}:prog{p}({nm})" for c, p, nm in hits)
+                fails.append(f"{ep_slug}: v4.4 banned GM preset(s) in {midi_file.name}: {desc}")
+        except Exception as exc:
+            warns.append(f"{ep_slug}: MIDI banned-preset check skipped: {exc}")
+
+    # Check audio.bg_music text against banned keywords
+    bgm = str(data.get("audio", {}).get("bg_music", "")).lower()
+    for bad in ("overdrive", "slap_bass", "slapbass", "synth_brass", "distortion_guitar"):
+        if bad in bgm:
+            fails.append(f"{ep_slug}: v4.4 forbids '{bad}' in audio.bg_music ('{bgm}') — see 04_brain/ANIME_AUDIO_BIBLE_v4_4.md")
+
+    # Remind about punchline_drop resonant gaan
+    pd = data.get("audio", {}).get("punchline_drop")
+    if isinstance(pd, dict) and str(pd.get("sfx", "")).lower() == "gaan":
+        warns.append(f"{ep_slug}: v4.4 recommends sfx='gaan_resonant_v44' (0.65-0.90s orchestral/bell shock chord) instead of thin 'gaan'")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate episode script.json (v4.3 Sharp Anime & legacy v2.x-v4.2).")
     parser.add_argument("--ep", required=True, help="Episode folder name under episodes/ or direct path to script.json")
@@ -577,6 +620,7 @@ def main() -> int:
     is_ep05_plus = ep_num is not None and ep_num >= 5
     is_ep06_plus = ep_num is not None and ep_num >= 6
     is_v43 = (ver is not None and ver >= (4, 3)) or (ep_num is not None and ep_num >= 7)
+    is_v44 = ver is not None and ver >= (4, 4)
 
     # Strict version gating — ep04/ep05/ep06 untouched!
     if is_v43 and (ver is None or ver < (4, 3)):
@@ -717,6 +761,8 @@ def main() -> int:
 
     if is_v43 and isinstance(beats, list):
         check_v43_rules(data, up_txt, ep_slug, beats, fails, warns)
+    if is_v44 and isinstance(beats, list):
+        check_v44_rules(data, script_path, ep_slug, beats, fails, warns)
 
     check_tsx_hygiene(data.get("composition_id"), v3_mode, is_v43, fails)
     audit_logs: list[str] = []
@@ -726,7 +772,7 @@ def main() -> int:
     if args.mp4:
         audit_logs.extend(check_mp4_gate(Path(args.mp4), int(data.get("fps", 24 if v3_mode else 30)), is_v43, fails, warns))
 
-    mode_lbl = "v4.3" if is_v43 else ("v4.2" if is_ep06_plus else ("v4.1/v3.x" if v3_mode else "legacy-v2.x"))
+    mode_lbl = "v4.4" if is_v44 else ("v4.3" if is_v43 else ("v4.2" if is_ep06_plus else ("v4.1/v3.x" if v3_mode else "legacy-v2.x")))
     print(f"=== VALIDATE ({mode_lbl}): {script_path.relative_to(ROOT) if script_path.is_relative_to(ROOT) else script_path} ===")
     for line in audit_logs:
         print(line)

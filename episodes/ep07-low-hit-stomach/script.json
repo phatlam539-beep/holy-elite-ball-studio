@@ -1,0 +1,155 @@
+{
+  "ep": "ep07-low-hit-stomach",
+  "title": "Why a Low Hit Hurts Your Stomach",
+  "series_tag": "Body Glitches #07",
+  "format_version": "4.3",
+  "composition_id": "Ep07LowHitStomach",
+  "native_resolution": [270, 480],
+  "output_resolution": [1080, 1920],
+  "fps": 24,
+  "duration": 17.0,
+  "anatomy_view": "side_profile",
+  "scale_anchor": "Unmyelinated C-fibers ~0.4-2.0 m/s (vs A-delta 2-30 m/s) along shared T10-L1 abdominal wiring -> 1-second delay + stomach cramp",
+  "prop_lock": {
+    "jay_skin_mid": "#6E4229",
+    "jay_skin_shadow": "#4A2918",
+    "jay_skin_highlight": "#8C5A3B",
+    "soccer_ball_white": "#FFFFFF",
+    "soccer_ball_ink": "#090C14",
+    "starburst_gold": "#FFD043",
+    "torso_silhouette": "#1D2B4A",
+    "nerve_wire": "#3FE8FF",
+    "pain_surge_bolt": "#FF6B4A",
+    "nausea_wave": "#5CF2B0"
+  },
+  "audio": {
+    "bg_music": "fluidsynth_v43_deharshed_pop_rock_comedy",
+    "bpm": 172,
+    "base_hz": 65.41,
+    "drone_level_db": -22.0,
+    "bed_floor_db": -26.0,
+    "mid_lift_db": -2.0,
+    "phone_hook_ms": 40,
+    "punchline_drop": {
+      "hit_t": 13.33,
+      "mute_dur": 0.18,
+      "floor_db": -29.0,
+      "sfx": "gaan",
+      "gain_db": 0.0,
+      "lead_frames": -1
+    },
+    "cues": [
+      { "type": "hook_punch", "t": 0.04, "gain_db": -1.5 }
+    ],
+    "anime_sfx": [
+      { "sfx": "pop", "t": 0.04, "gain_db": -2.5 },
+      { "sfx": "don", "t": 1.833, "gain_db": -0.5 },
+      { "sfx": "slash", "t": 4.833, "gain_db": -1.8 },
+      { "sfx": "plop", "t": 5.45, "gain_db": -2.5 },
+      { "sfx": "whoosh", "t": 8.0, "gain_db": -1.8 },
+      { "sfx": "sting", "t": 9.2, "gain_db": -1.5 },
+      { "sfx": "hyoshigi", "t": 11.167, "gain_db": -1.8 },
+      { "sfx": "kiran", "t": 14.55, "gain_db": -3.5 },
+      { "sfx": "whoosh", "t": 16.32, "gain_db": -2.0 }
+    ]
+  },
+  "beats": [
+    {
+      "id": "b1_low_hit_freeze",
+      "t_start": 0.0,
+      "t_end": 1.833,
+      "caption": "LOW HIT... NO PAIN YET?!",
+      "caption_style": "cleanOutline",
+      "polarity": "brightBg",
+      "backdrop": "screentoneHalftone",
+      "camera": "zoomPunch",
+      "wipe_in": "cold_open",
+      "face_bbox": [50, 134, 138, 218],
+      "source": "ep07_shot1_low_hit_freeze.mp4"
+    },
+    {
+      "id": "b2_stomach_collapse",
+      "t_start": 1.833,
+      "t_end": 4.833,
+      "shock_hold": true,
+      "caption": "1 SEC LATER: STOMACH DIES!",
+      "caption_style": "spikyShout",
+      "polarity": "darkBg",
+      "backdrop": "shockLightning",
+      "camera": "zoomPunch",
+      "wipe_in": "shutterFlash",
+      "face_bbox": [68, 138, 198, 272],
+      "source": "ep07_shot2_stomach_collapse.mp4"
+    },
+    {
+      "id": "b3_embryo_descent",
+      "t_start": 4.833,
+      "t_end": 8.0,
+      "caption": "THEY GREW NEAR YOUR STOMACH.",
+      "caption_style": "ribbonSlant",
+      "polarity": "darkBg",
+      "backdrop": "bioCutaway",
+      "anatomy_view": "side_profile",
+      "has_anatomy": true,
+      "camera": "wide",
+      "wipe_in": "mangaDiagonalSlash",
+      "callouts": [
+        { "label": "START ZONE", "x": 18, "y": 264 },
+        { "label": "SAME WIRE", "x": 18, "y": 334 }
+      ],
+      "source": "ep07_b3_torso_profile.png"
+    },
+    {
+      "id": "b4_pain_surge",
+      "t_start": 8.0,
+      "t_end": 11.167,
+      "caption": "PAIN FIRES STRAIGHT UP THERE.",
+      "caption_style": "stampBar",
+      "polarity": "darkBg",
+      "backdrop": "speedStripes",
+      "anatomy_view": "side_profile",
+      "has_anatomy": true,
+      "camera": "wide",
+      "wipe_in": "speedLineSweep",
+      "callouts": [
+        { "label": "STOMACH ALARM", "x": 18, "y": 316 },
+        { "label": "NAUSEA SIGNAL", "x": 18, "y": 192 }
+      ],
+      "source": "ep07_b4_torso_glow.png"
+    },
+    {
+      "id": "b5_freekick_wall_dread",
+      "t_start": 11.167,
+      "t_end": 14.333,
+      "caption": "EVERY GUY FELT THAT DELAY.",
+      "caption_style": "spikyShout",
+      "polarity": "brightBg",
+      "backdrop": "sunburstPop",
+      "camera": "panRL",
+      "wipe_in": "panelTear",
+      "face_bbox": [20, 170, 224, 274],
+      "source": "ep07_shot5_freekick_wall_dread.mp4"
+    },
+    {
+      "id": "b6_incoming_ball_loop",
+      "t_start": 14.333,
+      "t_end": 17.0,
+      "caption": "WAIT... NOT ANOTHER ONE!",
+      "caption_style": "cleanOutline",
+      "polarity": "brightBg",
+      "backdrop": "screentoneHalftone",
+      "camera": "zoomPunch",
+      "wipe_in": "shutterFlash",
+      "wipe_out": "matchCutLoop",
+      "face_bbox": [58, 150, 132, 244],
+      "source": "ep07_shot6_incoming_ball_loop.mp4"
+    }
+  ],
+  "upload": {
+    "ig_caption": "Why a soccer ball low hit hits your stomach a second later. Your nerves still wire straight back to where those organs first formed near your kidneys, so a low blow sends delayed referred pain straight up to your gut and triggers sudden nausea.\n\nPart of Body Glitches #07. Send this to the friend who ducks out of the free-kick wall. Follow for the next everyday body glitch.\n\n#bodyscience #anatomy #soccer #holyeliteball",
+    "tiktok_caption": "Ever notice that 1-second delay before a low soccer hit wrecks your stomach? Blame embryo nerve wiring. #bodyscience #soccer #anatomy #holyeliteball",
+    "yt_title": "Why a Low Hit Hurts Your Stomach",
+    "yt_description": "Why a sudden soccer ball hit down low gives you a 1-second delay before your stomach cramps up. During fetal development, those organs form high near the kidneys and keep nerve wiring routed back to the T10-L1 spinal segments shared with your gut. Slow unmyelinated C-fibers and autonomic reflexes turn that low blow into delayed referred abdominal pain and sudden nausea.\n\n#Shorts #bodyscience #anatomy #soccer #holyeliteball",
+    "pinned_comment": "Before birth, the testes form high along the posterior abdominal wall near the kidneys and later descend into the scrotum. They drag their blood supply and visceral sensory/autonomic nerves (superior spermatic nerve) right along with them, staying wired back to spinal segments T10-L1 (shared with the lower/mid abdomen).\n\nWhy the 1-second lag? Sharp surface touch travels on faster myelinated fibers, while deep testicular nociceptors rely heavily on thin, unmyelinated C-fibers (conducting roughly 0.4-2.0 m/s, compared with 2-30 m/s for A-delta fibers). Combined with spinal summation and autonomic/vagal nausea reflexes, a low blow lands as dull referred stomach pain, sweating, or sudden nausea a beat later.\n\nSafety note: mild accidental bumps usually ease off over several minutes. Severe pain that stays bad or worsens, rapid swelling, bruising, or repeated vomiting needs prompt medical evaluation to rule out testicular rupture or torsion (salvage window is typically 4-8 hours).\n\nVerified PubMed PMIDs:\n- Hutson JM et al. (2013), Endocr Rev 725-752. PMID: 23666148\n- Kumazawa T, Mizumura K (1980), J Physiol. PMID: 7381767\n- Kumazawa T, Mizumura K, Sato J (1987), J Neurophysiol. PMID: 3559698\n- McGee SR (1993), J Gen Intern Med 8(12):694-701. PMID: 8120689\n- Sharp VJ, Kieran K, Arlen AM (2013), Am Fam Physician 88(12):835-840. PMID: 24364548\n- Wang Z et al. (2016), Int Urol Nephrol 48(12):1967-1976. PMID: 27567912"
+  }
+}

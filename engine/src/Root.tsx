@@ -14,6 +14,7 @@ import { V4KitSmokeTest } from "./v3/V4KitSmokeTest";
 import { V42AnimeSmokeTest } from "./v3/V42AnimeSmokeTest";
 import { V43AnimeSmokeTest } from "./v3/V43AnimeSmokeTest";
 import { Ep06WasabiNose } from "./v3/Ep06WasabiNose";
+import { Ep07LowHitStomach } from "./v3/Ep07LowHitStomach";
 
 const FPS = 30;
 const SCENE1_FRAMES = Math.ceil(timing.duration_sec * FPS);
@@ -115,6 +116,14 @@ export const RemotionRoot: React.FC = () => {
         id="Ep06WasabiNose"
         component={Ep06WasabiNose}
         durationInFrames={528}
+        fps={24}
+        width={270}
+        height={480}
+      />
+      <Composition
+        id="Ep07LowHitStomach"
+        component={Ep07LowHitStomach}
+        durationInFrames={408}
         fps={24}
         width={270}
         height={480}

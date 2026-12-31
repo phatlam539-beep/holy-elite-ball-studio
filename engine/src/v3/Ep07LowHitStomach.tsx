@@ -8,7 +8,7 @@ import { CinemaCaption } from "./CinemaCaption";
 import { ExcludeBox, JP_PALETTE } from "./jpPalette";
 import { MangaSfxStamp } from "./MangaSfxStamp";
 import { PixelPillCallout } from "./PixelPillCallout";
-import { AnimeCaption, BayerCrossDitherLoop, FlowSeq } from "./pixelPrimitives";
+import { AnimeCaption, FlowSeq } from "./pixelPrimitives";
 
 /**
  * Ep 07 v4.4 (`ep07-low-hit-stomach`) — Why Getting Hit in the Balls Hurts Your Stomach
@@ -29,8 +29,8 @@ export const EP07_V44_PLAN = {
   b3Start: 116,   b3Dur: 76,   // 4.833 - 8.000s  Kidney -> Bottom Pelvic Pouch Descent (0cr X-ray)
   b4Start: 192,   b4Dur: 76,   // 8.000 - 11.167s Pain Fires Up Gut Wire -> Stomach & Vagus (0cr X-ray)
   b5Start: 268,   b5Dur: 76,   // 11.167 - 14.333s Free-Kick Wall Hands-Low Sympathy (Veo #3 1080p, GAAAN f319)
-  b6Start: 344,   b6Dur: 56,   // 14.333 - 16.667s Low Normal-Sized Incoming Ball (Veo #4 1080p)
-  loopStart: 400, loopDur: 6,  // 16.667 - 16.917s 6f Bayer cross-dither into exact f000
+  b6Start: 344,   b6Dur: 60,   // 14.333 - 16.833s Low Normal-Sized Incoming Ball (Veo #4 1080p)
+  loopStart: 404, loopDur: 2,  // 16.833 - 16.917s Crisp 2f shutterFlash (ZERO double-ball overlap!)
   holdStart: 406, holdDur: 2,  // 16.917 - 17.000s Clean exact ep07_v44_shot1_frame0.png (LOOP_MAE < 2.0)
 } as const;
 
@@ -308,21 +308,34 @@ const ReferredPainXrayScene: React.FC = () => {
       ctx.fillRect(cx - 1, cy - 1, 3, 3);
     }
 
-    // Continuous traveling pulse packet up the spine
+    // Two staggered traveling pulse packets running continuously through Beat 4's tail (00:09.7-00:11.0)!
     const [, ...brainRest] = toBrain;
     const allPts = [...upWire, ...brainRest];
-    const cyc = (frame % 24) / 24;
-    const segF = cyc * (allPts.length - 1);
-    const si = Math.min(allPts.length - 2, Math.floor(segF));
-    const su = segF - si;
-    const px = Math.round(allPts[si][0] + (allPts[si + 1][0] - allPts[si][0]) * su);
-    const py = Math.round(allPts[si][1] + (allPts[si + 1][1] - allPts[si][1]) * su);
-    ctx.fillStyle = INK;
-    ctx.fillRect(px - 4, py - 4, 8, 8);
-    ctx.fillStyle = si >= 4 ? VAGUS_GREEN : PAIN_RED;
-    ctx.fillRect(px - 3, py - 3, 6, 6);
-    ctx.fillStyle = GOLD;
-    ctx.fillRect(px - 1, py - 1, 2, 2);
+    for (const phaseOff of [0, 0.5]) {
+      const cyc = ((frame / 22) + phaseOff) % 1;
+      const segF = cyc * (allPts.length - 1);
+      const si = Math.min(allPts.length - 2, Math.floor(segF));
+      const su = segF - si;
+      const px = Math.round(allPts[si][0] + (allPts[si + 1][0] - allPts[si][0]) * su);
+      const py = Math.round(allPts[si][1] + (allPts[si + 1][1] - allPts[si][1]) * su);
+      ctx.fillStyle = INK;
+      ctx.fillRect(px - 4, py - 4, 8, 8);
+      ctx.fillStyle = si >= 4 ? VAGUS_GREEN : PAIN_RED;
+      ctx.fillRect(px - 3, py - 3, 6, 6);
+      ctx.fillStyle = GOLD;
+      ctx.fillRect(px - 1, py - 1, 2, 2);
+    }
+    // Pulsing stomach alarm ring staying lively right to f75
+    if (frame >= 18) {
+      const sr = 12 + ((frame * 3) % 18);
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = PAIN_RED;
+      for (let deg = 0; deg < 360; deg += 20) {
+        const rad = (deg * Math.PI) / 180;
+        ctx.fillRect(Math.round(184 + Math.cos(rad) * sr), Math.round(306 + Math.sin(rad) * (sr * 0.85)), 2, 2);
+      }
+      ctx.globalAlpha = 1;
+    }
 
     // Matcha-mint vagal nausea ripples around stomach (184, 306) <= 20% opacity
     if (frame >= 18) {
@@ -363,6 +376,47 @@ const ReferredPainXrayScene: React.FC = () => {
         height={height}
         style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", imageRendering: "pixelated", pointerEvents: "none" }}
       />
+    </div>
+  );
+};
+
+/** Crisp 2-frame shutterFlash loop transition — ZERO simultaneous double-ball ghosting! */
+const ShutterFlashLoop2F: React.FC = () => {
+  const frame = useCurrentFrame(); // 0 or 1
+  const { width, height } = useVideoConfig();
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width, height, overflow: "hidden" }}>
+      <Img
+        src={staticFile(frame === 0 ? "ep07_v44/shot6/f_060.png" : "ep07_v44/ep07_v44_shot1_frame0.png")}
+        style={{ position: "absolute", left: 0, top: 0, width, height, imageRendering: "pixelated" }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width,
+          height,
+          backgroundColor: frame === 0 ? JP_PALETTE.flashWhite : GOLD,
+          opacity: frame === 0 ? 0.94 : 0.42,
+          pointerEvents: "none",
+        }}
+      />
+      {[28, 72, 118, 166, 212, 246].map((lx, i) => (
+        <div
+          key={lx}
+          style={{
+            position: "absolute",
+            left: lx,
+            top: 0,
+            width: i % 2 === 0 ? 3 : 2,
+            height,
+            backgroundColor: i % 3 === 0 ? GOLD : JP_PALETTE.flashWhite,
+            opacity: frame === 0 ? 0.95 : 0.55,
+            pointerEvents: "none",
+          }}
+        />
+      ))}
     </div>
   );
 };
@@ -439,13 +493,14 @@ export const Ep07LowHitStomach: React.FC = () => {
       </Sequence>
       <Sequence from={P.b2Start + 10} durationInFrames={58}>
         <PixelPillCallout
-          label="SLOW C-FIBERS = 1s LAG"
+          label="SLOW C-FIBERS = 1S LAG"
           x={18}
           y={346}
           targetX={124}
           targetY={336}
+          showLeader={false}
           accentColor={GOLD}
-          fontSize={8}
+          fontSize={9}
         />
       </Sequence>
 
@@ -471,11 +526,11 @@ export const Ep07LowHitStomach: React.FC = () => {
         <PixelPillCallout
           label="KIDNEY ORIGIN"
           x={18}
-          y={244}
+          y={242}
           targetX={156}
           targetY={300}
           accentColor="#A855F7"
-          fontSize={8}
+          fontSize={9}
         />
       </Sequence>
       <Sequence from={P.b3Start + 22} durationInFrames={50}>
@@ -486,7 +541,7 @@ export const Ep07LowHitStomach: React.FC = () => {
           targetX={160}
           targetY={344}
           accentColor={CYAN}
-          fontSize={8}
+          fontSize={9}
         />
       </Sequence>
       <Sequence from={P.b3Start + 6} durationInFrames={54}>
@@ -515,7 +570,8 @@ export const Ep07LowHitStomach: React.FC = () => {
         <CinemaCaption
           text={"PAIN FIRES UP\nTHE GUT WIRE."}
           y={66}
-          fontSize={10}
+          fontSize={11}
+          color="#FFFFFF"
           polarity="darkBg"
           captionStyle="stampBar"
           accentColor={PAIN_RED}
@@ -529,7 +585,7 @@ export const Ep07LowHitStomach: React.FC = () => {
           targetX={180}
           targetY={306}
           accentColor={PAIN_RED}
-          fontSize={8}
+          fontSize={9}
         />
       </Sequence>
       <Sequence from={P.b4Start + 24} durationInFrames={48}>
@@ -540,7 +596,7 @@ export const Ep07LowHitStomach: React.FC = () => {
           targetX={152}
           targetY={166}
           accentColor={VAGUS_GREEN}
-          fontSize={8}
+          fontSize={9}
         />
       </Sequence>
       <Sequence from={P.b4Start + 6} durationInFrames={56}>
@@ -575,30 +631,30 @@ export const Ep07LowHitStomach: React.FC = () => {
       <Sequence from={P.b5Start + 3} durationInFrames={P.b5Dur - 3}>
         <CinemaCaption
           text={"EVERY GUY FELT\nTHAT DELAY."}
-          y={66}
-          fontSize={10}
+          y={68}
+          fontSize={9}
           polarity="brightBg"
           captionStyle="spikyShout"
           accentColor={GOLD}
         />
       </Sequence>
-      {/* Fires at f319 (-1f synced to resonant 0.85s GAAAN!! shock chord @ 13.33s!) */}
+      {/* Fires at f319 (-1f synced to resonant 0.85s GAAAN!!), completely clear ABOVE Jay's head/forehead! */}
       <Sequence from={P.b5Start + 51} durationInFrames={24}>
         <MangaSfxStamp
           text="ガーン!!"
-          x={20}
-          y={130}
+          x={18}
+          y={114}
           size="sm"
           color={GOLD}
           rimColor={PAIN_RED}
-          stepX={13}
+          stepX={12}
           stepY={0}
-          jitter={2}
+          jitter={1}
           excludeBoxes={FACE_B5}
         />
       </Sequence>
 
-      {/* ==================== BEAT 6 (14.333 - 16.667s, f344-f399): Low Normal-Sized Incoming Ball ==================== */}
+      {/* ==================== BEAT 6 (14.333 - 16.833s, f344-f403): Low Normal-Sized Incoming Ball ==================== */}
       <Sequence from={P.b6Start} durationInFrames={P.b6Dur}>
         <AnimeBackdrop2D mood="screentoneHalftone" colorA="#D6FAFF" colorB="#3FE8FF" />
         <div style={{ position: "absolute", left: 0, top: 0, width: 270, height: 480, zIndex: 4 }}>
@@ -608,7 +664,7 @@ export const Ep07LowHitStomach: React.FC = () => {
         </div>
         <AnimeTransitionWipe mode="shutterFlash" durationFrames={2} accentColor={CYAN} />
       </Sequence>
-      <Sequence from={P.b6Start + 2} durationInFrames={50}>
+      <Sequence from={P.b6Start + 2} durationInFrames={54}>
         <AnimeCaption
           lines={[[{ text: "WAIT..." }], [{ text: "NOT AGAIN!!", color: PAIN_RED }]]}
           y={66}
@@ -617,29 +673,25 @@ export const Ep07LowHitStomach: React.FC = () => {
           captionStyle="cleanOutline"
         />
       </Sequence>
-      <Sequence from={P.b6Start + 22} durationInFrames={30}>
+      {/* Repositioned vertically right of Jay's head in open sky-cyan (ZERO ear/sleeve/arm/ball overlap!) */}
+      <Sequence from={P.b6Start + 22} durationInFrames={34}>
         <MangaSfxStamp
           text="ビュン!!"
-          x={18}
-          y={148}
+          x={194}
+          y={118}
           size="sm"
           color={GOLD}
           rimColor={PAIN_RED}
-          stepX={0}
-          stepY={16}
+          stepX={1}
+          stepY={15}
           jitter={1}
           excludeBoxes={FACE_B6}
         />
       </Sequence>
 
-      {/* ==================== matchCutLoop: 6f Bayer Cross-Dither -> Clean Exact f000 Hold ==================== */}
+      {/* ==================== Crisp 2f shutterFlash Loop -> Clean Exact f000 Hold (ZERO double-ball!) ==================== */}
       <Sequence from={P.loopStart} durationInFrames={P.loopDur}>
-        <BayerCrossDitherLoop
-          durationFrames={P.loopDur}
-          fromSrc="ep07_v44/shot6/f_056.png"
-          toSrc="ep07_v44/ep07_v44_shot1_frame0.png"
-          ditherFrames={6}
-        />
+        <ShutterFlashLoop2F />
       </Sequence>
       <Sequence from={P.holdStart} durationInFrames={P.holdDur}>
         <Img

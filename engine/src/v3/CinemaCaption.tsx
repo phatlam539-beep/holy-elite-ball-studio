@@ -208,11 +208,11 @@ export const CinemaCaption: React.FC<CinemaCaptionProps> = ({
   } else if (resolvedStyle === "stampBar") {
     wrapperStyle = {
       ...wrapperStyle,
-      padding: "4px 6px",
-      backgroundColor: JP_PALETTE.indigoDeep,
-      borderTop: `2px solid ${accent}`,
-      borderBottom: `2px solid ${accent}`,
-      boxShadow: `0 2px 0 ${JP_PALETTE.ink}`,
+      padding: "5px 6px",
+      backgroundColor: "#0A0E22",
+      borderTop: `3px solid ${accent}`,
+      borderBottom: `3px solid ${accent}`,
+      boxShadow: `0 3px 0 ${JP_PALETTE.ink}`,
     };
   } else if (resolvedStyle === "spikyShout") {
     wrapperStyle = {

@@ -109,7 +109,7 @@
       "camera": "wide",
       "wipe_in": "mangaDiagonalSlash",
       "callouts": [
-        { "label": "KIDNEY ORIGIN", "x": 18, "y": 244 },
+        { "label": "KIDNEY ORIGIN", "x": 18, "y": 242 },
         { "label": "T10-L1 NERVE", "x": 18, "y": 334 }
       ],
       "source": "ep07_v44_b3_torso_xray.png"
@@ -154,7 +154,7 @@
       "backdrop": "screentoneHalftone",
       "camera": "zoomPunch",
       "wipe_in": "shutterFlash",
-      "wipe_out": "matchCutLoop",
+      "wipe_out": "shutterFlash",
       "source": "ep07_v44_shot6_incoming_low_ball.mp4"
     }
   ],

@@ -14,6 +14,8 @@ export interface PixelPillCalloutProps {
   accentColor?: string;
   /** Minimum readable native font size (default 9px -> 36px final @ 4x). */
   fontSize?: number;
+  /** Optional leader line toggle (default true; pass false for compact standalone v4.4b pills). */
+  showLeader?: boolean;
   /** v4.3 exclusion boxes (`face_bbox` / active cut-in bands) so pills never cover faces. */
   excludeBoxes?: readonly ExcludeBox[];
 }
@@ -45,6 +47,7 @@ export const PixelPillCallout: React.FC<PixelPillCalloutProps> = ({
   targetY,
   accentColor = JP_PALETTE.festivalGold,
   fontSize = 9,
+  showLeader = true,
   excludeBoxes = [],
 }) => {
   const { width, height } = useVideoConfig();
@@ -95,17 +98,19 @@ export const PixelPillCallout: React.FC<PixelPillCalloutProps> = ({
 
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width, height, pointerEvents: "none", zIndex: 18 }}>
-      <svg
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        style={{ position: "absolute", left: 0, top: 0, shapeRendering: "crispEdges" }}
-      >
-        <line x1={startX} y1={startY} x2={tx} y2={ty} stroke={JP_PALETTE.indigoDeep} strokeWidth={3} />
-        <line x1={startX} y1={startY} x2={tx} y2={ty} stroke={JP_PALETTE.flashWhite} strokeWidth={1} />
-        <rect x={tx - 2} y={ty - 2} width={4} height={4} fill={JP_PALETTE.indigoDeep} />
-        <rect x={tx - 1} y={ty - 1} width={2} height={2} fill={accentColor} />
-      </svg>
+      {showLeader ? (
+        <svg
+          width={width}
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          style={{ position: "absolute", left: 0, top: 0, shapeRendering: "crispEdges" }}
+        >
+          <line x1={startX} y1={startY} x2={tx} y2={ty} stroke={JP_PALETTE.indigoDeep} strokeWidth={3} />
+          <line x1={startX} y1={startY} x2={tx} y2={ty} stroke={JP_PALETTE.flashWhite} strokeWidth={1} />
+          <rect x={tx - 2} y={ty - 2} width={4} height={4} fill={JP_PALETTE.indigoDeep} />
+          <rect x={tx - 1} y={ty - 1} width={2} height={2} fill={accentColor} />
+        </svg>
+      ) : null}
 
       <div
         style={{

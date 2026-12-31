@@ -140,20 +140,16 @@ def compose_ep07_v44_midi(out_midi: Path, cuts: dict[str, float]) -> Path:
     drop_hit = cuts["drop_hit"]  # 13.330s
 
     # ==================================================================
-    # BEAT 1 (0.000 - 1.833s): Hollow ball thump + comical deadpan *ma* + ONE "plink?"
+    # BEAT 1 (0.000 - 1.833s): Punchy low hollow thump + CLEAN deadpan *ma* (ZERO clicking ticks 0.2-1.7s!)
     # ==================================================================
-    mb.note(3, NOTE["D3"], 0.02, 0.30, 118)  # Timpani thump
-    mb.note(10, NOTE["D3"], 0.02, 0.28, 116)
-    # Brief hilarious deadpan stillness (soft woodblock ticks + bassoon tiptoe)
-    mb.note(11, NOTE["A5"], 0.45, 0.06, 94)
-    mb.note(8, NOTE["D3"], 0.62, 0.16, 86)
-    mb.note(0, NOTE["D4"], 0.62, 0.14, 84)
-    mb.note(11, NOTE["A5"], 0.92, 0.06, 88)
-    # Cheeky rising "plink?" shamisen/pizzicato questioning motif right before the bomb drops!
-    mb.note(6, NOTE["D5"], 1.18, 0.16, 112)
-    mb.note(0, NOTE["G4"], 1.24, 0.16, 98)
-    mb.note(7, NOTE["A5"], 1.46, 0.22, 102)
-    mb.note(11, NOTE["D6"], 1.66, 0.06, 108)
+    mb.note(3, NOTE["D2"], 0.02, 0.34, 126)   # Deep hollow timpani thump
+    mb.note(10, NOTE["D2"], 0.02, 0.32, 124)  # Taiko body punch
+    # Clean quiet comedic freeze with soft warm low bassoon/contrabass hush (zero woodblock clicks!)
+    mb.note(2, NOTE["D2"], 0.28, 1.05, 62)
+    mb.note(8, NOTE["D3"], 0.90, 0.35, 72)
+    # Single clean shamisen "plink?" question right before Beat 2's strings crash!
+    mb.note(6, NOTE["D5"], 1.38, 0.22, 108)
+    mb.note(0, NOTE["G4"], 1.46, 0.20, 92)
 
     # ==================================================================
     # BEAT 2 (1.833 - 4.833s): MASSIVE Kaguya-sama / Gintama orchestral shock!
@@ -232,24 +228,27 @@ def compose_ep07_v44_midi(out_midi: Path, cuts: dict[str, float]) -> Path:
     mb.note(11, NOTE["B5"], b5 - 0.08, 0.06, 114)
 
     # ==================================================================
-    # BEAT 5 (11.167 - 14.333s): Brisk comedic fanfare -> *ma* -> resonant 0.85s GAAAN!!
+    # BEAT 5 (11.167 - 14.333s): Tight escalating comedic tension (11.3-13.0s) -> *ma* -> resonant 0.85s GAAAN!!
     # ==================================================================
-    mb.note(9, CRASH, b5, 0.65, 96)
-    march = [
-        (b5 + 0.00, "G4"), (b5 + 0.22, "B4"), (b5 + 0.44, "D5"), (b5 + 0.66, "G5"),
-        (b5 + 0.88, "E5"), (b5 + 1.10, "D5"), (b5 + 1.32, "B4"), (b5 + 1.54, "C5"),
-        (b5 + 1.76, "D5"),
+    mb.note(9, CRASH, b5, 0.58, 94)
+    # Tight chromatic/dominant rising tension lead-in (snappy staccato pizz + bassoon + timpani crescendo!)
+    tension_steps = [
+        (11.24, "G4", 88), (11.42, "A4", 90), (11.60, "B4", 94), (11.78, "C5", 98),
+        (11.96, "C#5", 102), (12.14, "D5", 106), (12.32, "Eb5", 110), (12.48, "E5", 114),
+        (12.64, "F5", 116), (12.78, "F#5", 120), (12.92, "G5", 122), (13.02, "A5", 124),
     ]
-    for idx, (ts, nm) in enumerate(march):
+    for idx, (ts, nm, vel) in enumerate(tension_steps):
         if ts >= drop_hit - 0.22:
             break
-        mb.note(8, NOTE[nm] - 12, ts, 0.16, 104)
-        mb.note(0, NOTE[nm], ts, 0.15, 108)
-        mb.note(14, NOTE[nm], ts, 0.18, 92)
-        mb.note(2, NOTE["G2" if idx < 5 else "D2"], ts, 0.18, 104)
-        mb.note(11, NOTE["A5" if idx % 2 == 0 else "D6"], ts, 0.05, 94)
+        mb.note(0, NOTE[nm], ts, 0.11, vel)
+        mb.note(8, NOTE[nm] - 12, ts, 0.12, max(82, vel - 6))
+        mb.note(1, NOTE[nm] - 12, ts, 0.12, max(80, vel - 10))
         if idx % 2 == 0:
-            mb.note(10, NOTE["G2"], ts, 0.18, 102)
+            mb.note(2, NOTE["G2" if idx < 6 else "D2"], ts, 0.15, vel - 4)
+            mb.note(3, NOTE["G2" if idx < 6 else "D3"], ts, 0.13, vel)
+        if idx >= 8:
+            mb.note(14, NOTE[nm], ts, 0.10, vel - 8)
+            mb.note(10, NOTE["D3"], ts, 0.11, vel)
 
     # NOTE: 13.15-13.33s intentionally silent *ma*! Resonant 0.85s GAAAN!! fires in apply_punchline_drop()
     # Post-GAAAN dry comedic woodwind/pizzicato recovery right into Beat 6
@@ -277,14 +276,16 @@ def compose_ep07_v44_midi(out_midi: Path, cuts: dict[str, float]) -> Path:
     return mb.write(out_midi)
 
 
-def _synth_soccer_thump(dur_s: float = 0.24) -> np.ndarray:
+def _synth_soccer_thump(dur_s: float = 0.28) -> np.ndarray:
+    """Punchy deep hollow leather soccer-ball thump at 0.04s (zero sharp click ticks)."""
     n = int(round(dur_s * SR))
     t = np.arange(n, dtype=np.float64) / SR
-    f = 72.0 + 188.0 * np.exp(-t * 36.0)
-    body = np.sin(2.0 * np.pi * np.cumsum(f / SR)) * np.exp(-t * 18.0) * 0.88
+    f = 58.0 + 165.0 * np.exp(-t * 32.0)
+    body = np.sin(2.0 * np.pi * np.cumsum(f / SR)) * np.exp(-t * 14.5) * 0.98
+    harm = 0.34 * np.sin(2.0 * np.pi * 124.0 * t) * np.exp(-t * 24.0)
     rng = np.random.default_rng(744)
-    slap = sa._bp(rng.standard_normal(n), 280.0, 2100.0) * np.exp(-t * 50.0) * 0.44
-    mono = body + slap
+    slap = sa._bp(rng.standard_normal(n), 210.0, 1450.0) * np.exp(-t * 42.0) * 0.36
+    mono = body + harm + slap
     return np.column_stack([mono, mono])
 
 
@@ -391,13 +392,12 @@ def main() -> int:
     music[int(cuts["b5"] * SR) : int(cuts["drop_hit"] * SR)] *= 1.08
     music[int(cuts["b6"] * SR) :] *= 0.78
 
-    # 2. Layer real CC0 anime SFX + custom soccer thump + rising low-kick whoosh
+    # 2. Layer real CC0 anime SFX + punchier hollow soccer thump (zero sharp pop click at 0.04s!) + loop whoosh
     sfx_buf = np.zeros((n_target, 2), dtype=np.float64)
-    sa._place(sfx_buf, _synth_soccer_thump(0.24), 0.04, gain=1.42)
+    sa._place(sfx_buf, _synth_soccer_thump(0.28), 0.04, gain=1.68)
     sa._place(sfx_buf, _synth_incoming_whoosh(0.68), 16.28, gain=0.88)
 
     sfx_plan = [
-        ("pop",      0.04,        -2.5,  0.00),
         ("don",      cuts["b2"],   0.0,  0.00),  # 1 SEC LATER stomach agony slam!
         ("slash",    cuts["b3"],  -1.8,  0.18),  # mangaDiagonalSlash into X-ray
         ("plop",     5.40,        -2.5,  0.08),  # kidney orbs drop
